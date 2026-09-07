@@ -534,7 +534,10 @@
       "juiciness_positive": [
         "juicy",
         "juice",
-        "多汁"
+        "juice-like",
+        "juicy mouthfeel",
+        "多汁",
+        "果汁感"
       ]
     },
     "matching": "NFKC lowercase; ASCII word boundaries; CJK substring"
@@ -742,6 +745,6 @@
       "novelty_penalty": null
     }
   },
-  "profile_id": "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e",
-  "lexicon_version": "4c9f5f6139053b8ecaede447834b256a526664c090a9f6c021536852609691ee"
+  "profile_id": "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5",
+  "lexicon_version": "27d4e223026285f83a98ff6341ead7d773c03f7fc352501b0dc79cb582b8aaad"
 }

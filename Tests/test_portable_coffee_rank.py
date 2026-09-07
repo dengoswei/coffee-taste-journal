@@ -219,6 +219,31 @@ class PortableCoffeeRankTests(unittest.TestCase):
         self.assertEqual(canonical_origin("巴拿马"), "Panama")
         self.assertEqual(canonical_process("二氧化碳浸渍水洗"), "Carbonic Maceration")
 
+    def test_juiciness_aliases_are_recognized_but_unknown_songtang_fails_closed(self) -> None:
+        self.assertEqual(
+            matched_terms(
+                ["果汁感", "juice-like"],
+                self.profile["lexicon"]["quality_terms"],
+            ),
+            ["juiciness_positive"],
+        )
+        base = {
+            "id": "base",
+            "roaster": "Test",
+            "name": "Test",
+            "origin": "Ethiopia",
+            "process": "Washed",
+            "descriptors": ["orange"],
+        }
+        baseline = score_candidate(base, self.profile)
+        aliased = score_candidate(
+            {**base, "id": "aliased", "descriptors": ["orange", "果汁感", "松糖"]},
+            self.profile,
+        )
+        self.assertEqual(aliased["unmatched_descriptors"], ["松糖"])
+        self.assertEqual(aliased["fit_score"], baseline["fit_score"])
+        self.assertEqual(aliased["novelty_score"], baseline["novelty_score"])
+
     def test_estate_signature_bonus_requires_strict_origin_estate_variety_match(self) -> None:
         base = {
             "id": "deborah",

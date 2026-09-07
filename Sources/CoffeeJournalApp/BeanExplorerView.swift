@@ -8,6 +8,46 @@ import UIKit
 enum BeanExplorerWorkScheduling {
     static let maximumConcurrentScans = BeanExplorerSession.maximumImageSources
 
+    static func isRetryableExtractionState(_ state: BeanExplorerSource.RequestState) -> Bool {
+        switch state {
+        case .idle, .failed, .cancelled:
+            return true
+        case .succeeded(let validCount):
+            return validCount == 0
+        case .partialSuccess(let validCount, _):
+            return validCount == 0
+        case .uploading:
+            return false
+        }
+    }
+
+    static func isSuccessfullyReadExtractionState(_ state: BeanExplorerSource.RequestState) -> Bool {
+        switch state {
+        case .succeeded(let validCount):
+            return validCount > 0
+        case .partialSuccess(let validCount, _):
+            return validCount > 0
+        case .idle, .uploading, .cancelled, .failed:
+            return false
+        }
+    }
+
+    static func canRetryExtraction(retryableSourceCount: Int, isScanning: Bool) -> Bool {
+        retryableSourceCount > 0 && !isScanning
+    }
+
+    static func canRetryTasteProfile(
+        retryableSourceCount: Int,
+        scorableCandidateCount: Int,
+        isScanning: Bool,
+        pipelineIsActiveOrComplete: Bool
+    ) -> Bool {
+        retryableSourceCount == 0 &&
+            scorableCandidateCount >= 2 &&
+            !isScanning &&
+            !pipelineIsActiveOrComplete
+    }
+
     static func canRefreshComparison(
         isLoadingPhotoItems: Bool,
         queuedScanCount: Int,
@@ -248,24 +288,45 @@ struct BeanExplorerView: View {
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    workflowStep(.extract, state: extractStepState, compact: true)
+                    workflowStep(
+                        .extract,
+                        state: extractStepState,
+                        compact: true,
+                        retryEnabled: canRetryExtraction,
+                        retryAction: { retryUnreadPhotos() },
+                        retryHint: "Retry unread photos"
+                    )
                     workflowConnector(completed: extractStepState == .complete)
-                    workflowStep(.profile, state: profileStepState, compact: true)
+                    workflowStep(
+                        .profile,
+                        state: profileStepState,
+                        compact: true,
+                        retryEnabled: canRetryTasteProfile,
+                        retryAction: { refreshComparison(force: true) },
+                        retryHint: "Retry taste matching and ranking"
+                    )
                     workflowConnector(completed: profileStepState == .complete || profileStepState == .warning)
                     workflowStep(.rank, state: rankStepState, compact: true)
                 }
                 VStack(alignment: .leading, spacing: 12) {
-                    workflowStep(.extract, state: extractStepState, compact: false)
-                    workflowStep(.profile, state: profileStepState, compact: false)
+                    workflowStep(
+                        .extract,
+                        state: extractStepState,
+                        compact: false,
+                        retryEnabled: canRetryExtraction,
+                        retryAction: { retryUnreadPhotos() },
+                        retryHint: "Retry unread photos"
+                    )
+                    workflowStep(
+                        .profile,
+                        state: profileStepState,
+                        compact: false,
+                        retryEnabled: canRetryTasteProfile,
+                        retryAction: { refreshComparison(force: true) },
+                        retryHint: "Retry taste matching and ranking"
+                    )
                     workflowStep(.rank, state: rankStepState, compact: false)
                 }
-            }
-
-            if case .failed = comparisonPipelineState {
-                Button("Try taste matching again") {
-                    refreshComparison(force: true)
-                }
-                .buttonStyle(.bordered)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -275,28 +336,49 @@ struct BeanExplorerView: View {
     private func workflowStep(
         _ step: WorkflowStep,
         state: WorkflowStepState,
-        compact: Bool
+        compact: Bool,
+        retryEnabled: Bool = false,
+        retryAction: @escaping () -> Void = {},
+        retryHint: String? = nil
     ) -> some View {
         Group {
-            if compact {
-                VStack(spacing: 6) {
-                    workflowStepIcon(state)
-                    Text(step.rawValue)
-                        .font(.caption2.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+            if retryEnabled {
+                Button(action: retryAction) {
+                    workflowStepContent(step, state: state, compact: compact)
+                        .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.plain)
+                .accessibilityHint(retryHint ?? "Retry this step")
             } else {
-                HStack(spacing: 10) {
-                    workflowStepIcon(state)
-                    Text(step.rawValue)
-                        .font(.subheadline.weight(.semibold))
-                }
+                workflowStepContent(step, state: state, compact: compact)
             }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(step.rawValue), \(workflowAccessibilityState(state))")
+    }
+
+    @ViewBuilder
+    private func workflowStepContent(
+        _ step: WorkflowStep,
+        state: WorkflowStepState,
+        compact: Bool
+    ) -> some View {
+        if compact {
+            VStack(spacing: 6) {
+                workflowStepIcon(state)
+                Text(step.rawValue)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            HStack(spacing: 10) {
+                workflowStepIcon(state)
+                Text(step.rawValue)
+                    .font(.subheadline.weight(.semibold))
+            }
+        }
     }
 
     @ViewBuilder
@@ -329,13 +411,10 @@ struct BeanExplorerView: View {
 
     private var extractStepState: WorkflowStepState {
         if isScanning { return .active }
-        if session.activeSources.contains(where: {
-            if case .failed = $0.requestState { return true }
-            return false
-        }) {
+        if !retryableSourceIDs.isEmpty {
             return .warning
         }
-        return completedSourceCount > 0 ? .complete : .pending
+        return successfullyReadSourceCount > 0 ? .complete : .pending
     }
 
     private var profileStepState: WorkflowStepState {
@@ -380,14 +459,20 @@ struct BeanExplorerView: View {
         case .failed(.extract):
             return "Extraction needs attention"
         case .idle:
+            if !retryableSourceIDs.isEmpty { return "Extraction needs attention" }
             return scorableCandidateCount < 2 ? "Add more coffees to compare" : "Ready to match"
         }
     }
 
     private var workflowSubtitle: String {
-        let summary = "\(completedSourceCount)/\(images.count) photos read"
+        let summary = "\(successfullyReadSourceCount)/\(images.count) photos read"
         if isScanning {
             return "\(summary). Taste matching and ranking start after all photos finish."
+        }
+        if !retryableSourceIDs.isEmpty {
+            let count = retryableSourceIDs.count
+            let noun = count == 1 ? "photo" : "photos"
+            return "\(summary). \(count) \(noun) need extraction before taste matching can continue."
         }
         if case .matching(let total) = comparisonPipelineState {
             return "\(summary). Matching \(total) coffees together."
@@ -1019,10 +1104,16 @@ struct BeanExplorerView: View {
                 .controlSize(.small)
                 .accessibilityLabel("Scanning packages")
         case .succeeded(let count):
-            Label("\(count)", systemImage: "checkmark.circle.fill")
-                .font(.caption)
-                .foregroundStyle(.green)
-                .accessibilityLabel("Found \(count) candidates")
+            if count == 0 {
+                Image(systemName: "arrow.clockwise.circle.fill")
+                    .foregroundStyle(.orange)
+                    .accessibilityLabel("No coffees found; tap to retry")
+            } else {
+                Label("\(count)", systemImage: "checkmark.circle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.green)
+                    .accessibilityLabel("Found \(count) candidates")
+            }
         case .partialSuccess(let validCount, let rejectedCount):
             Label("\(validCount)/\(validCount + rejectedCount)", systemImage: "exclamationmark.circle")
                 .font(.caption)
@@ -1042,12 +1133,8 @@ struct BeanExplorerView: View {
     }
 
     private func sourceCanScan(_ sourceID: UUID) -> Bool {
-        switch session.activeSource(id: sourceID)?.requestState {
-        case .idle, .failed, .cancelled:
-            return true
-        default:
-            return false
-        }
+        guard let state = session.activeSource(id: sourceID)?.requestState else { return false }
+        return BeanExplorerWorkScheduling.isRetryableExtractionState(state)
     }
 
     private func sourceStateDescription(_ sourceID: UUID) -> String {
@@ -1055,8 +1142,11 @@ struct BeanExplorerView: View {
         case .uploading:
             return "scanning"
         case .succeeded(let count):
-            return "found \(count) coffees"
+            return count == 0 ? "found no coffees; tap to retry and resend to Ark" : "found \(count) coffees"
         case .partialSuccess(let validCount, let rejectedCount):
+            if validCount == 0 {
+                return "found no coffees, skipped \(rejectedCount); tap to retry and resend to Ark"
+            }
             return "found \(validCount) coffees, skipped \(rejectedCount)"
         case .failed:
             return "scan failed; tap to retry and resend to Ark"
@@ -1126,15 +1216,49 @@ struct BeanExplorerView: View {
         }
     }
 
-    private var completedSourceCount: Int {
-        session.activeSources.filter { source in
-            switch source.requestState {
-            case .succeeded, .partialSuccess, .failed, .cancelled:
-                return true
-            case .idle, .uploading:
-                return false
-            }
+    private var canRetryExtraction: Bool {
+        BeanExplorerWorkScheduling.canRetryExtraction(
+            retryableSourceCount: retryableSourceIDs.count,
+            isScanning: isScanning
+        )
+    }
+
+    private var canRetryTasteProfile: Bool {
+        let pipelineIsActiveOrComplete: Bool
+        switch comparisonPipelineState {
+        case .matching, .ranking, .complete:
+            pipelineIsActiveOrComplete = true
+        case .idle, .failed:
+            pipelineIsActiveOrComplete = false
+        }
+        return BeanExplorerWorkScheduling.canRetryTasteProfile(
+            retryableSourceCount: retryableSourceIDs.count,
+            scorableCandidateCount: scorableCandidateCount,
+            isScanning: isScanning,
+            pipelineIsActiveOrComplete: pipelineIsActiveOrComplete
+        )
+    }
+
+    private var successfullyReadSourceCount: Int {
+        session.activeSources.filter {
+            BeanExplorerWorkScheduling.isSuccessfullyReadExtractionState($0.requestState)
         }.count
+    }
+
+    private var retryableSourceIDs: [UUID] {
+        session.activeSources.compactMap { source in
+            guard source.kind == .image,
+                  BeanExplorerWorkScheduling.isRetryableExtractionState(source.requestState),
+                  images.contains(where: { $0.id == source.id }) else { return nil }
+            return source.id
+        }
+    }
+
+    @MainActor
+    private func retryUnreadPhotos() {
+        for sourceID in retryableSourceIDs {
+            startScan(sourceID: sourceID)
+        }
     }
 
     private func invalidateComparison(keepExisting: Bool) {

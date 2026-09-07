@@ -12,29 +12,29 @@
   "recommendation_snapshot": {
     "scored_at": "2026-09-04",
     "score_mode": "portable_profile",
-    "profile_id": "d07a1854a3bbc7d514f280907ba7b1b48ec499408d405c4bddeb0de4e48cd794",
-    "profile_generated_at": "2026-08-02T14:14:27.021210+00:00",
-    "evidence_base": "53 rated observations: Loved 7, Liked 34, Ok 12.",
+    "profile_id": "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5",
+    "profile_generated_at": "2026-09-05T12:56:44.698562+00:00",
+    "evidence_base": "64 rated observations: Loved 8, Liked 41, Ok 15.",
     "history_adjustment_available": false,
     "safe_match": "sey_keramo_ethiopia_honey",
     "frontier_pick": "sey_sl9_peru_washed",
-    "score_note": "Expected ranking with corrected real bag notes: Keramo (Fit 69.3, Novelty 10.0) > SL9 (Fit 68.4, Novelty 10.0) > Susan (Fit 67.9, Novelty 10.0). All three in similar-fit band (delta < 1.5). Novelty is ~10 when origin/process resolve properly (not 42.5 as in broken lexicon path). This snapshot is the gold standard for alignment testing.",
+    "score_note": "Expected ranking with corrected real bag notes: Keramo (Fit 68.6, Novelty 10.0) > SL9 (Fit 68.0, Novelty 10.0) = Susan (Fit 68.0, Novelty 10.0). All three are in one similar-fit band. Novelty is 10.0 when origin/process resolve properly. This snapshot is the gold standard for alignment testing.",
     "gold_ranking": [
       {
         "candidate_id": "sey_keramo_ethiopia_honey",
-        "fit_score": 69.3,
+        "fit_score": 68.6,
         "novelty_score": 10.0,
         "descriptor_categories": ["fruit.berry", "fruit.citrus", "fruit.tropical"]
       },
       {
         "candidate_id": "sey_sl9_peru_washed",
-        "fit_score": 68.4,
+        "fit_score": 68.0,
         "novelty_score": 10.0,
         "descriptor_categories": ["fruit.berry", "fruit.tropical"]
       },
       {
         "candidate_id": "sey_susan_colombia_washed",
-        "fit_score": 67.9,
+        "fit_score": 68.0,
         "novelty_score": 10.0,
         "descriptor_categories": ["floral", "fruit.berry", "fruit.citrus"]
       }

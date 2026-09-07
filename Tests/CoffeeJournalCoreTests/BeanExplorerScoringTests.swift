@@ -612,6 +612,17 @@ final class BeanExplorerScoringTests: XCTestCase {
             ["floral", "tea"]
         )
         XCTAssertEqual(scorer.unmatchedDescriptors(["热带水果", "未知风味词"]), ["未知风味词"])
+        XCTAssertEqual(scorer.unmatchedDescriptors(["果汁感", "juice-like", "松糖"]), ["松糖"])
+
+        let scoreComparison = try scorer.compare([
+            candidate(id: "without-juiciness", descriptors: ["orange"]),
+            candidate(id: "with-juiciness", descriptors: ["orange", "果汁感"]),
+        ])
+        let scores = Dictionary(uniqueKeysWithValues: scoreComparison.ranking.map { ($0.candidateID, $0) })
+        let withoutJuiciness = try XCTUnwrap(scores["without-juiciness"])
+        let withJuiciness = try XCTUnwrap(scores["with-juiciness"])
+        XCTAssertEqual(withJuiciness.fit, withoutJuiciness.fit)
+        XCTAssertEqual(withJuiciness.novelty, withoutJuiciness.novelty)
 
         let conflictingRemote = BeanExplorerScoreCandidate(
             id: raw.id, roaster: raw.roaster, name: raw.name,

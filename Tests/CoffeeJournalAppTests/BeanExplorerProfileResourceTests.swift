@@ -68,6 +68,73 @@ final class BeanExplorerProfileResourceTests: XCTestCase {
         )
     }
 
+    func testDiscoverTreatsCancelledAndEmptyExtractionsAsRetryableNotRead() {
+        let states: [BeanExplorerSource.RequestState] = [
+            .cancelled,
+            .failed,
+            .succeeded(validCount: 0),
+            .partialSuccess(validCount: 0, rejectedCount: 1),
+            .succeeded(validCount: 2),
+            .partialSuccess(validCount: 1, rejectedCount: 1),
+        ]
+
+        XCTAssertEqual(
+            states.filter(BeanExplorerWorkScheduling.isRetryableExtractionState).count,
+            4
+        )
+        XCTAssertEqual(
+            states.filter(BeanExplorerWorkScheduling.isSuccessfullyReadExtractionState).count,
+            2
+        )
+    }
+
+    func testDiscoverRetriesThroughTheFailedWorkflowStep() {
+        XCTAssertTrue(
+            BeanExplorerWorkScheduling.canRetryExtraction(
+                retryableSourceCount: 1,
+                isScanning: false
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canRetryExtraction(
+                retryableSourceCount: 1,
+                isScanning: true
+            )
+        )
+        XCTAssertTrue(
+            BeanExplorerWorkScheduling.canRetryTasteProfile(
+                retryableSourceCount: 0,
+                scorableCandidateCount: 2,
+                isScanning: false,
+                pipelineIsActiveOrComplete: false
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canRetryTasteProfile(
+                retryableSourceCount: 1,
+                scorableCandidateCount: 2,
+                isScanning: false,
+                pipelineIsActiveOrComplete: false
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canRetryTasteProfile(
+                retryableSourceCount: 0,
+                scorableCandidateCount: 1,
+                isScanning: false,
+                pipelineIsActiveOrComplete: false
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canRetryTasteProfile(
+                retryableSourceCount: 0,
+                scorableCandidateCount: 2,
+                isScanning: false,
+                pipelineIsActiveOrComplete: true
+            )
+        )
+    }
+
     func testBundledTasteProfilePassesManifestIntegrityCheck() throws {
         let profile = try BeanExplorerProfileResource.load()
 

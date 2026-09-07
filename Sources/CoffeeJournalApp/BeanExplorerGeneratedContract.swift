@@ -2,14 +2,14 @@
 import Foundation
 
 enum BeanExplorerGeneratedContract {
-    static let profileID = "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e"
+    static let profileID = "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5"
     static let scorerVersion = "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4"
-    static let lexiconVersion = "4c9f5f6139053b8ecaede447834b256a526664c090a9f6c021536852609691ee"
-    static let manifestSHA256 = "0d7dd05e6aa98f986d77c60cb4609584a1ab6cae678cd3cf5eb09ddb0dfd9e0f"
-    static let profileSHA256 = "e45afea02a43ebc9c62dbe5efe042620b32cdc4e83456afd05b4dd0e29b1ae78"
-    static let canonicalProfileSHA256 = "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e"
-    static let fixtureSHA256 = "dc6e6a9544f8a665040ffd5eae025022e21b136c9b0e360be355f674cfde625d"
+    static let lexiconVersion = "27d4e223026285f83a98ff6341ead7d773c03f7fc352501b0dc79cb582b8aaad"
+    static let manifestSHA256 = "33b47d61c6d99b67638e2a0cdf46265a11ab9403687545874ef641b5db305c4d"
+    static let profileSHA256 = "71c8437480f9c08aeb03481e74e8d4e221087189dc9c90b4e84c5ca51c8f1314"
+    static let canonicalProfileSHA256 = "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5"
+    static let fixtureSHA256 = "dfa7a2f23c55e4c3bd36cee39a1e65b4e4f47968109fd7051d177c38e3bb24af"
     static let swiftScorerSourceSHA256 = "74fbac4352f6b79693a5ce1be92a7452a9c6d9c5f2e58adcf89bb4da397822cf"
     static let pythonScorerSourceSHA256 = "94eff124653f4bb81e6da2a7e7c3962831fe11e210d49f85396d0dd6e40f1840"
-    static let releaseSourceIdentity = "7b68ba83347406d0c00a0b88de565d8dfd4e20f4c030d9873b3260d228793db9"
+    static let releaseSourceIdentity = "14ff88fea26f1efbc2e833e91bc62eab0bd66cdb4f95ba4430699f93e7c2b071"
 }
