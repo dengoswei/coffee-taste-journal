@@ -1,0 +1,776 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-05T04:29:05.710596+00:00",
+  "evaluation": {
+    "name": "coffee_descriptor_normalization_request_shapes",
+    "order": [
+      "full_batch",
+      "individual"
+    ],
+    "trial_count_per_shape": 1,
+    "candidate_count": 11,
+    "max_concurrency": 2,
+    "total_wall_clock_latency_ms": 30133,
+    "model": "ep-20260516191128-js45j",
+    "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+    "currency_cost": null,
+    "currency_cost_note": "No repository-visible endpoint pricing was used.",
+    "human_gold_available": false,
+    "result_status": "partial_batch_mapping_measurement"
+  },
+  "contract": {
+    "normalizer_source_sha256": "3170ab795209e5af81ec956db47fcee9917488315fce0db3b47a64cca5725625",
+    "scanner_source_sha256": "badd16b90efa378acb08453d76876ce6ae324275189eaebd6ec1d612606756b3",
+    "profile_sha256": "5790ab50c1665ba92e693b75bb827cf1f15749bcf6b2bc87893522ae9dc48d7c",
+    "profile_id": "d07a1854a3bbc7d514f280907ba7b1b48ec499408d405c4bddeb0de4e48cd794",
+    "system_prompt_sha256": "da910dfce775ae1fb6c15cf632d54ef1b045c1071d34a21338fae336b4ca8853",
+    "allowed_label_counts": {
+      "flavor_families": 14,
+      "origins": 11,
+      "processes": 7
+    },
+    "payload": {
+      "api": "responses",
+      "temperature": 0,
+      "thinking_type": "disabled",
+      "timeout_seconds_per_attempt": 45,
+      "batch_max_output_tokens_formula": "min(3000, max(800, candidate_count * 220))",
+      "single_max_output_tokens": 800
+    },
+    "retry_policy": {
+      "max_transport_attempts": 2,
+      "transient_transport_only": true,
+      "transient_http_statuses": [
+        "408",
+        "429",
+        "5xx"
+      ],
+      "invalid_output_retries": 0,
+      "cost_bound_note": "The active app path constructs CoffeeDescriptorNormalizer(maxRetries: 2), which can retry invalid model output. This one-trial evaluation suppresses invalid-output correction calls to honor the requested network cost bound."
+    }
+  },
+  "inputs": [
+    {
+      "candidate_id": "candidate-014",
+      "candidate_index": 0,
+      "descriptors": [
+        "甜柑橘皮",
+        "淡焦糖",
+        "杏仁"
+      ],
+      "origin": "巴拿马",
+      "process": "水洗"
+    },
+    {
+      "candidate_id": "candidate-015",
+      "candidate_index": 1,
+      "descriptors": [
+        "热带水果",
+        "烤杏仁",
+        "椰子"
+      ],
+      "origin": "巴拿马",
+      "process": "日晒"
+    },
+    {
+      "candidate_id": "candidate-016",
+      "candidate_index": 2,
+      "descriptors": [
+        "甜柑橘",
+        "麦卢卡蜂蜜",
+        "杏仁黄油"
+      ],
+      "origin": "巴拿马",
+      "process": "水洗"
+    },
+    {
+      "candidate_id": "candidate-017",
+      "candidate_index": 3,
+      "descriptors": [
+        "金银花",
+        "炖樱桃",
+        "玫瑰茶"
+      ],
+      "origin": "巴拿马",
+      "process": "酵母接种日晒"
+    },
+    {
+      "candidate_id": "candidate-018",
+      "candidate_index": 4,
+      "descriptors": [
+        "果香充沛",
+        "酸质明亮",
+        "成熟饱满的果香",
+        "干净多汁的口感"
+      ],
+      "origin": "",
+      "process": "水洗、日晒、蜜处理"
+    },
+    {
+      "candidate_id": "candidate-019",
+      "candidate_index": 5,
+      "descriptors": [
+        "树莓",
+        "葡萄干",
+        "奶油质感"
+      ],
+      "origin": "哥伦比亚",
+      "process": "16小时干发酵水洗"
+    },
+    {
+      "candidate_id": "candidate-020",
+      "candidate_index": 6,
+      "descriptors": [
+        "杏儿",
+        "菠萝",
+        "茉莉花",
+        "菠萝+杏的果汁感",
+        "茉莉花香",
+        "热带风味"
+      ],
+      "origin": "埃塞俄比亚",
+      "process": "水洗"
+    },
+    {
+      "candidate_id": "candidate-021",
+      "candidate_index": 7,
+      "descriptors": [
+        "石榴",
+        "糖煮樱桃",
+        "李子"
+      ],
+      "origin": "肯尼亚",
+      "process": "水洗"
+    },
+    {
+      "candidate_id": "candidate-022",
+      "candidate_index": 8,
+      "descriptors": [
+        "浆果",
+        "热带水果",
+        "佛手柑"
+      ],
+      "origin": "埃塞俄比亚",
+      "process": "蜜处理"
+    },
+    {
+      "candidate_id": "candidate-023",
+      "candidate_index": 9,
+      "descriptors": [
+        "热带水果",
+        "草莓",
+        "柔和酸质"
+      ],
+      "origin": "秘鲁",
+      "process": "水洗"
+    },
+    {
+      "candidate_id": "candidate-024",
+      "candidate_index": 10,
+      "descriptors": [
+        "洛神花",
+        "蓝莓",
+        "手指柠檬"
+      ],
+      "origin": "哥伦比亚",
+      "process": "水洗"
+    }
+  ],
+  "variants": {
+    "full_batch": {
+      "wall_clock_latency_ms": 14820,
+      "logical_request_count": 1,
+      "network_request_count": 1,
+      "valid_item_count": null,
+      "valid_item_rate": null,
+      "tokens": {
+        "reported_attempt_count": 1,
+        "attempt_count": 1,
+        "input_tokens": 923,
+        "output_tokens": 665,
+        "total_tokens": 1588
+      },
+      "requests": [
+        {
+          "request_id": "batch",
+          "candidate_index": null,
+          "max_output_tokens": 2420,
+          "latency_ms": 14819,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 14819,
+              "usage": {
+                "input_tokens": 923,
+                "output_tokens": 665,
+                "total_tokens": 1588
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": null,
+          "error_category": "measurement_unavailable_evaluator_semantic_short_circuit"
+        }
+      ],
+      "outputs_by_candidate_index": {}
+    },
+    "individual": {
+      "wall_clock_latency_ms": 15313,
+      "logical_request_count": 11,
+      "network_request_count": 11,
+      "valid_item_count": 10,
+      "valid_item_rate": 0.909091,
+      "tokens": {
+        "reported_attempt_count": 11,
+        "attempt_count": 11,
+        "input_tokens": 6370,
+        "output_tokens": 728,
+        "total_tokens": 7098
+      },
+      "requests": [
+        {
+          "request_id": "single-0",
+          "candidate_index": 0,
+          "max_output_tokens": 800,
+          "latency_ms": 2874,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2874,
+              "usage": {
+                "input_tokens": 576,
+                "output_tokens": 72,
+                "total_tokens": 648
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-1",
+          "candidate_index": 1,
+          "max_output_tokens": 800,
+          "latency_ms": 2757,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2757,
+              "usage": {
+                "input_tokens": 575,
+                "output_tokens": 64,
+                "total_tokens": 639
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-2",
+          "candidate_index": 2,
+          "max_output_tokens": 800,
+          "latency_ms": 3264,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 3264,
+              "usage": {
+                "input_tokens": 578,
+                "output_tokens": 67,
+                "total_tokens": 645
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-3",
+          "candidate_index": 3,
+          "max_output_tokens": 800,
+          "latency_ms": 2729,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2729,
+              "usage": {
+                "input_tokens": 577,
+                "output_tokens": 63,
+                "total_tokens": 640
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 0,
+          "error_category": "invalid_origin_or_process"
+        },
+        {
+          "request_id": "single-4",
+          "candidate_index": 4,
+          "max_output_tokens": 800,
+          "latency_ms": 2628,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2628,
+              "usage": {
+                "input_tokens": 588,
+                "output_tokens": 60,
+                "total_tokens": 648
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-5",
+          "candidate_index": 5,
+          "max_output_tokens": 800,
+          "latency_ms": 2228,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2227,
+              "usage": {
+                "input_tokens": 580,
+                "output_tokens": 62,
+                "total_tokens": 642
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-6",
+          "candidate_index": 6,
+          "max_output_tokens": 800,
+          "latency_ms": 2575,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2575,
+              "usage": {
+                "input_tokens": 592,
+                "output_tokens": 83,
+                "total_tokens": 675
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-7",
+          "candidate_index": 7,
+          "max_output_tokens": 800,
+          "latency_ms": 2296,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2296,
+              "usage": {
+                "input_tokens": 575,
+                "output_tokens": 58,
+                "total_tokens": 633
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-8",
+          "candidate_index": 8,
+          "max_output_tokens": 800,
+          "latency_ms": 2492,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2492,
+              "usage": {
+                "input_tokens": 578,
+                "output_tokens": 70,
+                "total_tokens": 648
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-9",
+          "candidate_index": 9,
+          "max_output_tokens": 800,
+          "latency_ms": 3435,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 3434,
+              "usage": {
+                "input_tokens": 576,
+                "output_tokens": 64,
+                "total_tokens": 640
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        },
+        {
+          "request_id": "single-10",
+          "candidate_index": 10,
+          "max_output_tokens": 800,
+          "latency_ms": 2253,
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": 200,
+              "latency_ms": 2252,
+              "usage": {
+                "input_tokens": 575,
+                "output_tokens": 65,
+                "total_tokens": 640
+              },
+              "error_category": null
+            }
+          ],
+          "valid_item_count": 1,
+          "error_category": null
+        }
+      ],
+      "outputs_by_candidate_index": {
+        "0": {
+          "flavor_families": [
+            "fruit.citrus",
+            "sweet.browning",
+            "cocoa_nut"
+          ],
+          "origin": "Panama",
+          "process": "Washed",
+          "descriptor_terms_kept_for_display": [
+            "甜柑橘皮",
+            "淡焦糖",
+            "杏仁"
+          ]
+        },
+        "1": {
+          "flavor_families": [
+            "fruit.tropical",
+            "cocoa_nut"
+          ],
+          "origin": "Panama",
+          "process": "Natural",
+          "descriptor_terms_kept_for_display": [
+            "热带水果",
+            "烤杏仁",
+            "椰子"
+          ]
+        },
+        "2": {
+          "flavor_families": [
+            "fruit.citrus",
+            "sweet.browning"
+          ],
+          "origin": "Panama",
+          "process": "Washed",
+          "descriptor_terms_kept_for_display": [
+            "甜柑橘",
+            "麦卢卡蜂蜜",
+            "杏仁黄油"
+          ]
+        },
+        "4": {
+          "flavor_families": [],
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": [
+            "果香充沛",
+            "酸质明亮",
+            "成熟饱满的果香",
+            "干净多汁的口感"
+          ]
+        },
+        "5": {
+          "flavor_families": [
+            "fruit.berry",
+            "fruit.dried"
+          ],
+          "origin": "Colombia",
+          "process": null,
+          "descriptor_terms_kept_for_display": [
+            "树莓",
+            "葡萄干",
+            "奶油质感"
+          ]
+        },
+        "6": {
+          "flavor_families": [
+            "fruit.stone",
+            "fruit.tropical",
+            "floral"
+          ],
+          "origin": "Ethiopia",
+          "process": "Washed",
+          "descriptor_terms_kept_for_display": [
+            "杏儿",
+            "菠萝",
+            "茉莉花",
+            "菠萝+杏的果汁感",
+            "茉莉花香",
+            "热带风味"
+          ]
+        },
+        "7": {
+          "flavor_families": [
+            "fruit.stone"
+          ],
+          "origin": "Kenya",
+          "process": "Washed",
+          "descriptor_terms_kept_for_display": [
+            "石榴",
+            "糖煮樱桃",
+            "李子"
+          ]
+        },
+        "8": {
+          "flavor_families": [
+            "fruit.berry",
+            "fruit.tropical",
+            "fruit.citrus"
+          ],
+          "origin": "Ethiopia",
+          "process": "Honey",
+          "descriptor_terms_kept_for_display": [
+            "浆果",
+            "热带水果",
+            "佛手柑"
+          ]
+        },
+        "9": {
+          "flavor_families": [
+            "fruit.tropical",
+            "fruit.berry"
+          ],
+          "origin": "Peru",
+          "process": "Washed",
+          "descriptor_terms_kept_for_display": [
+            "热带水果",
+            "草莓",
+            "柔和酸质"
+          ]
+        },
+        "10": {
+          "flavor_families": [
+            "fruit.berry",
+            "fruit.citrus"
+          ],
+          "origin": "Colombia",
+          "process": "Washed",
+          "descriptor_terms_kept_for_display": [
+            "洛神花",
+            "蓝莓",
+            "手指柠檬"
+          ]
+        }
+      }
+    }
+  },
+  "agreement": {
+    "comparable_item_count": null,
+    "exact_item_count": null,
+    "exact_item_rate_among_comparable": null,
+    "field_agreement_rate_among_comparable": {
+      "flavor_families": null,
+      "origin": null,
+      "process": null,
+      "descriptor_terms_kept_for_display": null
+    },
+    "overall_field_agreement_rate_among_comparable": null,
+    "by_candidate": [
+      {
+        "candidate_index": 0,
+        "candidate_id": "candidate-014",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 1,
+        "candidate_id": "candidate-015",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 2,
+        "candidate_id": "candidate-016",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 3,
+        "candidate_id": "candidate-017",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 4,
+        "candidate_id": "candidate-018",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 5,
+        "candidate_id": "candidate-019",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 6,
+        "candidate_id": "candidate-020",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 7,
+        "candidate_id": "candidate-021",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 8,
+        "candidate_id": "candidate-022",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 9,
+        "candidate_id": "candidate-023",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      },
+      {
+        "candidate_index": 10,
+        "candidate_id": "candidate-024",
+        "comparable": false,
+        "field_agreement": {
+          "flavor_families": null,
+          "origin": null,
+          "process": null,
+          "descriptor_terms_kept_for_display": null
+        },
+        "all_fields_agree": null
+      }
+    ]
+  },
+  "ratios": {
+    "direction": "individual_over_batch",
+    "logical_requests": 11.0,
+    "network_requests": 11.0,
+    "wall_clock_latency": 1.033266,
+    "input_tokens": 6.901408,
+    "output_tokens": 1.094737,
+    "total_tokens": 4.469773
+  },
+  "caveats": [
+    "There is no human-labeled gold normalization in this A/B.",
+    "Cross-shape agreement measures consistency, not semantic correctness.",
+    "The batch shape ran first, so endpoint load over time is a possible confound.",
+    "One trial per shape cannot estimate latency variance.",
+    "Invalid-output correction retries were disabled by the requested cost bound.",
+    "The run-time evaluator incorrectly short-circuited batch semantic validation on the first invalid item. The script is fixed, but the raw response was intentionally not retained, so the batch valid-item count and cross-shape field agreement are unavailable without another paid batch call."
+  ]
+}

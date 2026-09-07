@@ -1,5 +1,5 @@
 public enum BeanExplorerExtractionContract {
-    public static let contractID = "bean-explorer-extraction-v2"
-    public static let approvedPromptSHA256 = "725214124603eb6c8a0a5ecae3fea7f3bacb043d4089e2d01640f1dafe5f1143"
-    public static let approvedParserSourceSHA256 = "beeccd7e81d8cc3c1a5ec97b277cb9b9786a91d1a50649c090d3975710ccb7f5"
+    public static let contractID = "bean-explorer-extraction-v3"
+    public static let approvedPromptSHA256 = "69be39bd62c02ec5cf01fc12872af9822c6574d6d94687d38111118cf4c6b66a"
+    public static let approvedParserSourceSHA256 = "0e1da1dfc5fc962bf7f5532ab972e31a08c80f2e7259caea12a71706db773368"
 }

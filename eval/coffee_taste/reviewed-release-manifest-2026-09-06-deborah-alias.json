@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "scope": "adopt and install the 2026-09-06 bare-Chinese Finca Deborah alias compatibility fix while preserving strict Panama + estate + Gesha signature matching",
+  "profile_id": "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e",
+  "scorer_version": "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4",
+  "private_dataset_commitment": {
+    "path": "private/coffee_taste/dataset.json",
+    "sha256": "7250dc3c51926def6c4feb68298a0e75e2a8d0d5509ebb388b7228658e5df407",
+    "schema_version": 1,
+    "generated_at": "2026-09-05T12:56:44.698562+00:00",
+    "observation_count": 80,
+    "entity_count": 75
+  },
+  "signing": {
+    "bundle_id": "com.dengos.CoffeeJournal",
+    "bundle_version": "1",
+    "short_version": "0.1.0",
+    "team_id": "R57F7J777H",
+    "entitlements": {
+      "application-identifier": "R57F7J777H.com.dengos.CoffeeJournal",
+      "com.apple.developer.team-identifier": "R57F7J777H",
+      "get-task-allow": true
+    },
+    "provisioning_uuid": "7e8e8502-3d5b-4616-9857-c03bf3363333",
+    "provisioning_name": "iOS Team Provisioning Profile: com.dengos.CoffeeJournal",
+    "provisioning_team_id": "R57F7J777H",
+    "release_source_identity": "7b68ba83347406d0c00a0b88de565d8dfd4e20f4c030d9873b3260d228793db9",
+    "verification_results": [
+      {
+        "path": ".",
+        "exit_code": 0,
+        "output": "<APP>: valid on disk\n<APP>: satisfies its Designated Requirement\n"
+      },
+      {
+        "path": "Coffee Journal",
+        "exit_code": 0,
+        "output": "<APP>/Coffee Journal: valid on disk\n<APP>/Coffee Journal: satisfies its Designated Requirement\n"
+      },
+      {
+        "path": "Coffee Journal.debug.dylib",
+        "exit_code": 0,
+        "output": "<APP>/Coffee Journal.debug.dylib: valid on disk\n<APP>/Coffee Journal.debug.dylib: satisfies its Designated Requirement\n"
+      },
+      {
+        "path": "__preview.dylib",
+        "exit_code": 0,
+        "output": "<APP>/__preview.dylib: valid on disk\n<APP>/__preview.dylib: satisfies its Designated Requirement\n"
+      },
+      {
+        "path": "Frameworks/CoffeeJournalCore.framework",
+        "exit_code": 0,
+        "output": "<APP>/Frameworks/CoffeeJournalCore.framework: valid on disk\n<APP>/Frameworks/CoffeeJournalCore.framework: satisfies its Designated Requirement\n"
+      },
+      {
+        "path": "Frameworks/CoffeeJournalCore.framework/CoffeeJournalCore",
+        "exit_code": 0,
+        "output": "<APP>/Frameworks/CoffeeJournalCore.framework/CoffeeJournalCore: valid on disk\n<APP>/Frameworks/CoffeeJournalCore.framework/CoffeeJournalCore: satisfies its Designated Requirement\n"
+      }
+    ]
+  },
+  "repo_files": {
+    ".claude/skills/coffee-taste/SKILL.md": "6086103b54469e67cafb6f1352ec823e4f156c61caeb2cdae8ac1b90575a9a7b",
+    ".claude/skills/coffee-taste/references/data-schemas.md": "495fe3d87b625db422eb9ca3fce47b9e8ffd475ecaa426c134c791e3808534c8",
+    ".claude/skills/coffee-taste/references/prestige-regions-estates.md": "9fc705548494814a79da7f27ab803b7fb6669c3034ef6ce5add068077baa7d13",
+    ".claude/skills/coffee-taste/scripts/export_portable_skill.py": "2cdff0ef0061bbe83799ca44fef2889e645af77f4ab58d6a4ff27ca36ea77677",
+    ".claude/skills/coffee-taste/scripts/inspect_app_export.py": "60965f1c6b3accdf16cedb6dce210a67fa4a2c4ee127d155ca9acd27e9f9d235",
+    ".claude/skills/coffee-taste/scripts/recommend.py": "81c0158d4439e2abb8083aed39396e741def7766260ec449eec02d2836782bef",
+    ".claude/skills/coffee-taste/scripts/refresh_from_iphone.py": "49cebe405fb22a8d6d36a25aa7b820c73e645f295b0d414044e5f9a8b92984c4",
+    ".claude/skills/coffee-taste/scripts/refresh_profile.py": "85d01e0152708a7e001bfbe3eed176644c7520af42b78b613045c3afa7be22ca",
+    "AGENTS.md": "238f72998a43a73143a6bd884f0835a60fd225c850031f0056f764f048751df1",
+    "CoffeeTasteJournal.xcodeproj/project.pbxproj": "ef12bb12902fc819c723a067dba8562272a546b01b14e1ccfe5fc2589442de7b",
+    "Sources/CoffeeJournalApp/ArkSupport.swift": "a53389ed48f7ec92cdc36abe243d7d5ac60010558a08e96b2a1a22fc7cc879cb",
+    "Sources/CoffeeJournalApp/BagPhotoLibrary.swift": "f1c0749afea152bbc138870e24a8bb7a46b812e4464a03950493faae669e6cd1",
+    "Sources/CoffeeJournalApp/BagPhotoScanner.swift": "badd16b90efa378acb08453d76876ce6ae324275189eaebd6ec1d612606756b3",
+    "Sources/CoffeeJournalApp/BeanExplorerGeneratedContract.swift": "1cf5d608fea6d44e565fa14646f2441a2e5c46eff8ec80b977bb9117c54f7573",
+    "Sources/CoffeeJournalApp/BeanExplorerPersistence.swift": "64b6ef91c92d18fc00e6d2507ef6f2282236d30b20c3c849d65643bd8df96c00",
+    "Sources/CoffeeJournalApp/BeanExplorerProfileResource.swift": "6d485c85e780670834d3a5061d02fc7dbe66583a7eaa65cd9ec3d12dff7c253e",
+    "Sources/CoffeeJournalApp/BeanExplorerView.swift": "b2748891fcf8191cc0efe56b728268033ffd0168e0c7d05ff2d46755213b1bb1",
+    "Sources/CoffeeJournalApp/BeansView.swift": "20289a3781e2ea4c6fccc3296bd8cec84c88a882d48c8f516dbfd4ecb2a8e25b",
+    "Sources/CoffeeJournalApp/CoffeeDescriptorNormalizer.swift": "77e16dbf1e2094a83dd145b2f9948ff71db1f66b431c6282bee330619b04ea35",
+    "Sources/CoffeeJournalApp/CoffeeJournalApp.swift": "d7f7635274f32a79e5719d2333e9698165f2c0b57e8868f8eab647d8d0cb378c",
+    "Sources/CoffeeJournalApp/DiscoverScanLog.swift": "aaaa127349a95944597c9471bbd471c9ad9d67338669888a6c054c53163bffea",
+    "Sources/CoffeeJournalApp/FlavorArtworkBackgroundCoordinator.swift": "253a5112b89740ce56e43af93cc7061d3094984729f251be59acdf2fe78606e6",
+    "Sources/CoffeeJournalApp/FlavorArtworkGenerator.swift": "480b9d3976b9f091812f866de35822e20b61869fef734ae86812aeeea4524617",
+    "Sources/CoffeeJournalApp/JournalView.swift": "3e5e6604696c4fac24015b5a5375906a7cb6ce1777f2d21223215169936f4265",
+    "Sources/CoffeeJournalApp/PersonalTasteProfile.swift": "0556cd37ed4d4ffc792664bbb1ee5c83cc06ed29d3c39792551aef8c17a61ec8",
+    "Sources/CoffeeJournalApp/Resources/Assets.xcassets/AccentColor.colorset/Contents.json": "539059e48084fb9207dcf4be36107be1d7f1f8ba66176fa4e948d8ef621816a1",
+    "Sources/CoffeeJournalApp/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png": "78cd7e80a62a836b97e4167c50a58d2e956635d446e48f066c5c4db48207171a",
+    "Sources/CoffeeJournalApp/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json": "3c6addf3f20972a12a0c33e6f6fe9e0857a0bdb512dce5d59f4bd007b236c157",
+    "Sources/CoffeeJournalApp/Resources/Assets.xcassets/Contents.json": "f5fb0e1f3a8142892ed092efb5955c1c2cc537003a89ad7bbdb9dade7fe8985f",
+    "Sources/CoffeeJournalApp/Resources/Assets.xcassets/TasteProfileHero.imageset/Contents.json": "6ebb675d162bdcda6be4a972515a0634ec8c585b9a48f306893ad01be3c0774c",
+    "Sources/CoffeeJournalApp/Resources/Assets.xcassets/TasteProfileHero.imageset/taste-profile-hero.png": "5ff34e8dd8d3d479e43926223732917396abf737fdfc2404b60ab0c87bb47d61",
+    "Sources/CoffeeJournalApp/Resources/TasteProfile/manifest.json": "0d7dd05e6aa98f986d77c60cb4609584a1ab6cae678cd3cf5eb09ddb0dfd9e0f",
+    "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-canonical.json": "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e",
+    "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-parity-fixtures.json": "dc6e6a9544f8a665040ffd5eae025022e21b136c9b0e360be355f674cfde625d",
+    "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json": "e45afea02a43ebc9c62dbe5efe042620b32cdc4e83456afd05b4dd0e29b1ae78",
+    "Sources/CoffeeJournalApp/TasteView.swift": "f1a2aab6497f7f6cff3f1ac8ef5924ed9781beac84dc063a789f8bca3da5f59f",
+    "Sources/CoffeeJournalCore/BeanExplorerExtraction.swift": "7f0af9cb9408a1a15d8c8ac85eb272a120a00fa6db5b86c0a516a74ee6632543",
+    "Sources/CoffeeJournalCore/BeanExplorerExtractionContract.swift": "dc57ce2755cbd39cf656c492b8a18d1cfb093ca579198b1eeea322fc388f6fc7",
+    "Sources/CoffeeJournalCore/BeanExplorerScoring.swift": "74fbac4352f6b79693a5ce1be92a7452a9c6d9c5f2e58adcf89bb4da397822cf",
+    "Sources/CoffeeJournalCore/BeanExplorerSession.swift": "9c885a9d020d252326600be8cc75f67abbef7f50a09f497d0cc53fffa9b7d1b8",
+    "Sources/CoffeeJournalCore/CoffeeJournalStore.swift": "1060f6aa0689fbc7d1e9e056bd68d1ed0a0ba9d788bd56d9afad80e1d50d4479",
+    "Sources/CoffeeJournalCore/Models.swift": "aff87a7a398b96d5c7546d04374cc8f5e81912d1f90a38ef7af8c063fe290025",
+    "Sources/CoffeeJournalCore/SampleData.swift": "2f5599c277c56c95da1378d2c94a0ac9f980d3da3682ad6598f2d1bf41687eee",
+    "Sources/CoffeeJournalCore/TasteInsights.swift": "7baf7ae91606b728df835923b58d90af51f20309ad766ea3d3548101a123cea8",
+    "Sources/CoffeeJournalCoreChecks/main.swift": "fa7d05cca3e1a7400fd3d43b57871f9a881e0afd39c94017ca6ef30c76256098",
+    "Tests/CoffeeJournalAppTests/BagPhotoScannerTests.swift": "5fe64dbc1d19e2e17c4484bc48b5c53914982515319c055fde0ef38fed59c72d",
+    "Tests/CoffeeJournalAppTests/BeanExplorerProfileResourceTests.swift": "7e4e695333bf0afca067a68006938d8875e6e1eb842efff24f61d447ad2a187d",
+    "Tests/CoffeeJournalCoreTests/BeanExplorerScoringTests.swift": "67b7c9d912dbd38ce28540c027f8096de068b1d2cefe2cee88578f1da8c854d6",
+    "Tests/CoffeeJournalCoreTests/BeanExplorerSessionTests.swift": "9ff5977d5cc8ad0dcc86ec270ba39f5da735023bd0276238c56caff8e57da334",
+    "Tests/test_coffee_taste_pipeline.py": "75f93d3c4695f0c3dc1b1d7e07ab22ef898bb985d8cb3aceced292643ec522c2",
+    "Tests/test_history_identity_contract.py": "399db1e8dce0725cabd5d4a150a34b79b12bc6625b767a13601eae442d7d9d37",
+    "Tests/test_portable_coffee_rank.py": "85eb8e08b32cf42d984bcbed9242910ee0c8afc698dfb3565593ad904e648f18",
+    "Tests/test_release_manifest.py": "fd4f0c76defe91719b0daa9171398257dbb11e45975e0e0ead458d6e2056aec3",
+    "eval/coffee_taste/discover-candidates-2026-09-05.json": "5fd494713b95e85e47443fe114f166df2a5bd7cc8f237a42f41d88ade6c6b29e",
+    "eval/coffee_taste/discover-portable-alignment-2026-09-05.json": "4aacad199f8d37c1bfba2443fe31276d57a6f296233397237a2cef95ba31d70b",
+    "eval/coffee_taste/profile-archives/0baa7bac874e6da3365bdf9778dd760e154f34bf42b2089b5b2ac291c8f9c54d.json": "fe510f24cbc646cd8cff694a01705a264a0cf57250c78ea801c01651bc6f3323",
+    "eval/coffee_taste/profile-archives/ae53989847959cd6f6f7155f9e7901bde16b2de479e120ff0c55143b4bb4ab2d.json": "fd43763b411d26b59c7181c882baaf88db850b8ffe00c278b49beb0c02148d75",
+    "eval/coffee_taste/profile-archives/c72766fea2e3b3cc32ef9d2f9b29b41aab789344ab376fb3ef7d37d332f276b0.json": "4a6f66389ce6ce2a324472afa40dec235fc552cf2422d0bfa0e37087e99ef495",
+    "eval/coffee_taste/profile-score-diff-ae539898-to-c72766fe.md": "814b3eac5f27eb0786b1b07438f459cb562b4cf2982886d098da88772b777280",
+    "eval/coffee_taste/profile-score-diff-c72766fe-to-138452b4.md": "caa27de85c67176f22da23be62eb84fb9fdb50de4c39c3d3e68f57269bd99d8b",
+    "scripts/audit_coffee_release_privacy.py": "b034f5b4431dfce8ef1af17165c650b6e4151d27c35c7c74738f2ad27cb3d735",
+    "scripts/build_coffee_release_manifest.py": "4082f0e365ae54c780914b6415de5a34c7fee04ac69f7be8d0ce4f60834d451d",
+    "scripts/build_coffee_taste_dataset.py": "7602faa8d3de5f1ef81a4d2a53f7f0333a3c4a054b342c40a57080b2e84817cd",
+    "scripts/evaluate_coffee_taste_prompts.py": "619e91be08fb187ff057d381910aeabafc1d6390a8ae927d4c9297e4ad418785",
+    "scripts/evaluate_discover_portable_alignment.py": "d2b633ab6bda3b46da486cfec083dca9cd85aa12b9e4d683ce44aa197078b89a",
+    "scripts/export_app_taste_profile.py": "e008bc57ad8a97cc433aaee77141b81bbbc4d8a85c9d2c9331bc1efddf9ce9c5",
+    "scripts/install_reviewed_coffee_release.py": "c143136f01c8c533f0f4b32933c891a5f930993d0159350526404b2f291e6ae9",
+    "scripts/portable_coffee_rank.py": "94eff124653f4bb81e6da2a7e7c3962831fe11e210d49f85396d0dd6e40f1840",
+    "scripts/record_coffee_release_tests.py": "2aa1721f92674b539a1aa3ec2fbdcb2d961e7b8baa520c739c68ce22f15b2326"
+  },
+  "skill_files": {
+    "SKILL.md": "74547c69adadfa85166e179554678d98a8073c9b035c983571565911b283b0ac",
+    "profile-prior.json": "e45afea02a43ebc9c62dbe5efe042620b32cdc4e83456afd05b4dd0e29b1ae78",
+    "profile-snapshot.md": "d7f45ad34206fc4b7ee646e3fd35d2e21082f985a5153cf7710740ea7a4c0c21",
+    "references/prestige-regions-estates.md": "9fc705548494814a79da7f27ab803b7fb6669c3034ef6ce5add068077baa7d13",
+    "references/scoring-method.md": "3f561df1e072070d20826f2a8cc0bbaef8ec4a34d3fcee527affdea738568e39",
+    "scripts/rank_candidates.py": "94eff124653f4bb81e6da2a7e7c3962831fe11e210d49f85396d0dd6e40f1840",
+    "scripts/refresh_from_iphone.py": "49cebe405fb22a8d6d36a25aa7b820c73e645f295b0d414044e5f9a8b92984c4"
+  },
+  "app_files": {
+    "AppIcon60x60@2x.png": "32f30f53a43f98894eb516271e3a71b5c6066f28b4eb0e735603f25bb7ba1c27",
+    "AppIcon76x76@2x~ipad.png": "c0aa10921a77faf18c7fa6dd606333cc1546a228ebb20c723b3cbd8332330f55",
+    "Assets.car": "aa06fe6ef519e606f93a33338f9a8768f884327b947b79895b8e4cbc3161986f",
+    "Coffee Journal": "5d887603b8b0242c70bef659b414bde6f13488d182b268dce68ad5dc452693c2",
+    "Coffee Journal.debug.dylib": "c9314f8b3a36ba665a88c1a0ddf4eaef3a7e78b30151a8dd4ff72212f7733f79",
+    "Frameworks/CoffeeJournalCore.framework/CoffeeJournalCore": "759796aaf7e315fc094f7f6d791fd0abb9cca2b69b80fb162152b6eba3fe590f",
+    "Frameworks/CoffeeJournalCore.framework/Info.plist": "4ca3c793be68f7daf6a60d1abc0fd481f375f4b838aa8ac8d9e05fad50f7c144",
+    "Frameworks/CoffeeJournalCore.framework/_CodeSignature/CodeResources": "5833367365dd29a579c6769aeab339050efbc31334a9605c56659a30b3a0a8d4",
+    "Info.plist": "e81b9728cab79712ed132053154267ead0b970d939540fe9b9d4d221e3ea908e",
+    "PkgInfo": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0",
+    "_CodeSignature/CodeResources": "f48ca01749303c671aaff3b1f811759533ba8235123fc591e0af69f86a5fdf29",
+    "__preview.dylib": "b6405244f6d7b28388fab7cbd1f13f28794d4d2cbb96b7b3a747643f80e8c501",
+    "embedded.mobileprovision": "a0166100a0360e3e2429854f547a683f2d3bec2ef1e6dc34621bb393d2edeece",
+    "manifest.json": "0d7dd05e6aa98f986d77c60cb4609584a1ab6cae678cd3cf5eb09ddb0dfd9e0f",
+    "profile-canonical.json": "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e",
+    "profile-parity-fixtures.json": "dc6e6a9544f8a665040ffd5eae025022e21b136c9b0e360be355f674cfde625d",
+    "profile-prior.json": "e45afea02a43ebc9c62dbe5efe042620b32cdc4e83456afd05b4dd0e29b1ae78"
+  },
+  "subject_manifest": {
+    "path": "eval/coffee_taste/release-subject-manifest-2026-09-06-deborah-alias.json",
+    "sha256": "1f10d3446e71d87801428547a42ee33c3d5cf1b1a9bd4927e87f90154f04afda"
+  },
+  "evidence_files": {
+    "eval/coffee_taste/profile-score-diff-c72766fe-to-138452b4.md": "caa27de85c67176f22da23be62eb84fb9fdb50de4c39c3d3e68f57269bd99d8b",
+    "eval/coffee_taste/release-test-results-2026-09-06-deborah-alias.json": "6c3e0ebf00e1643e9d93e8a03d85dc91f7432cc18cfe58cfaa28cf0501027f2e",
+    "eval/coffee_taste/release-privacy-audit-2026-09-06-deborah-alias.json": "5219607b7abdfdff9226cf043dc0e09bb48dfadb6c5c2607a833916ada7ab4a4"
+  }
+}

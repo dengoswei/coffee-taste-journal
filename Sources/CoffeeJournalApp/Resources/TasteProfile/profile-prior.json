@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "mode": "portable_profile",
-  "dataset_generated_at": "2026-08-02T14:14:27.021210+00:00",
-  "scorer_version": "0e445b82063751dcecf40beb35d39255a7f219c6b0a00bd0bb1a67aff5a88bd4",
+  "dataset_generated_at": "2026-09-05T12:56:44.698562+00:00",
+  "scorer_version": "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4",
   "privacy": {
     "classification": "derived_personal_preference_aggregates",
     "contains_raw_observations": false,
@@ -12,29 +12,34 @@
     "roaster_affinity_available": false
   },
   "evidence_base": {
-    "rated_observations": 53,
+    "rated_observations": 64,
     "rating_distribution": {
-      "Liked": 34,
-      "Loved": 7,
-      "Ok": 12
+      "Liked": 41,
+      "Loved": 8,
+      "Ok": 15
     }
   },
   "statistics": {
     "category_stats": [
       {
         "feature": "fruit.citrus",
-        "n": 25,
-        "weighted_rating": 1.973
-      },
-      {
-        "feature": "fruit.stone",
-        "n": 22,
-        "weighted_rating": 1.961
+        "n": 30,
+        "weighted_rating": 1.945
       },
       {
         "feature": "fruit.tropical",
-        "n": 15,
-        "weighted_rating": 2.069
+        "n": 19,
+        "weighted_rating": 2.004
+      },
+      {
+        "feature": "fruit.stone",
+        "n": 28,
+        "weighted_rating": 1.902
+      },
+      {
+        "feature": "floral",
+        "n": 21,
+        "weighted_rating": 1.869
       },
       {
         "feature": "sweet.browning",
@@ -42,24 +47,24 @@
         "weighted_rating": 2.006
       },
       {
-        "feature": "floral",
-        "n": 17,
-        "weighted_rating": 1.839
-      },
-      {
         "feature": "fruit.berry",
-        "n": 18,
-        "weighted_rating": 1.844
+        "n": 19,
+        "weighted_rating": 1.852
       },
       {
         "feature": "fruit.grape",
-        "n": 7,
-        "weighted_rating": 2.0
+        "n": 10,
+        "weighted_rating": 1.902
       },
       {
         "feature": "fruit.dried",
-        "n": 7,
-        "weighted_rating": 2.03
+        "n": 8,
+        "weighted_rating": 2.026
+      },
+      {
+        "feature": "cocoa_nut",
+        "n": 3,
+        "weighted_rating": 2.0
       },
       {
         "feature": "fruit.pome",
@@ -67,14 +72,9 @@
         "weighted_rating": 1.713
       },
       {
-        "feature": "cocoa_nut",
-        "n": 2,
-        "weighted_rating": 2.0
-      },
-      {
         "feature": "tea",
-        "n": 7,
-        "weighted_rating": 1.746
+        "n": 8,
+        "weighted_rating": 1.774
       },
       {
         "feature": "spice_herbal",
@@ -95,28 +95,28 @@
     "origin_stats": [
       {
         "feature": "Colombia",
-        "n": 16,
-        "weighted_rating": 1.945
+        "n": 18,
+        "weighted_rating": 1.951
       },
       {
         "feature": "Panama",
-        "n": 8,
-        "weighted_rating": 2.232
+        "n": 11,
+        "weighted_rating": 2.174
       },
       {
         "feature": "Ethiopia",
-        "n": 10,
-        "weighted_rating": 1.709
+        "n": 14,
+        "weighted_rating": 1.72
+      },
+      {
+        "feature": "Peru",
+        "n": 7,
+        "weighted_rating": 1.749
       },
       {
         "feature": "Kenya",
         "n": 3,
         "weighted_rating": 2.0
-      },
-      {
-        "feature": "Peru",
-        "n": 6,
-        "weighted_rating": 1.69
       },
       {
         "feature": "Burundi",
@@ -147,23 +147,28 @@
         "feature": "Guatemala",
         "n": 2,
         "weighted_rating": 1.5
+      },
+      {
+        "feature": "Columbia",
+        "n": 1,
+        "weighted_rating": 1.0
       }
     ],
     "process_stats": [
       {
-        "feature": "Anaerobic Natural",
-        "n": 8,
-        "weighted_rating": 2.244
+        "feature": "Washed",
+        "n": 24,
+        "weighted_rating": 1.807
       },
       {
         "feature": "Natural",
-        "n": 8,
-        "weighted_rating": 2.251
+        "n": 11,
+        "weighted_rating": 2.096
       },
       {
-        "feature": "Washed",
-        "n": 19,
-        "weighted_rating": 1.805
+        "feature": "Anaerobic Natural",
+        "n": 8,
+        "weighted_rating": 2.244
       },
       {
         "feature": "Blend",
@@ -181,6 +186,16 @@
         "weighted_rating": 2.0
       },
       {
+        "feature": "Naturelle",
+        "n": 1,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Anaerobic Washed",
+        "n": 2,
+        "weighted_rating": 2.0
+      },
+      {
         "feature": "Carbonic Maceration",
         "n": 2,
         "weighted_rating": 2.0
@@ -190,11 +205,11 @@
     "top_tier_families": [
       {
         "category": "fruit.citrus",
-        "top_tier_count": 4
+        "top_tier_count": 5
       },
       {
         "category": "fruit.stone",
-        "top_tier_count": 4
+        "top_tier_count": 5
       },
       {
         "category": "fruit.berry",
@@ -233,10 +248,12 @@
         "almond",
         "marzipan",
         "praline",
+        "coconut",
         "巧克力",
         "可可",
         "坚果",
-        "杏仁"
+        "杏仁",
+        "椰子"
       ],
       "fermented_alcoholic": [
         "ferment",
@@ -245,11 +262,15 @@
         "anoxic",
         "carbonic",
         "cognac",
+        "rum",
+        "boozy",
         "winey",
         "wine-like",
         "alcohol",
         "发酵",
         "厌氧",
+        "朗姆",
+        "酒精感",
         "酒"
       ],
       "floral": [
@@ -265,11 +286,15 @@
         "flower",
         "flowers",
         "blossom",
+        "apple blossom",
+        "苹果花",
         "花香",
         "茉莉",
         "金银花",
         "接骨木花",
+        "洛神花",
         "玫瑰",
+        "玫瑰茶",
         "薰衣草",
         "洋甘菊",
         "牡丹"
@@ -287,7 +312,9 @@
         "elderberry",
         "mulberry",
         "pomegranate",
+        "石榴",
         "莓",
+        "浆果",
         "覆盆子",
         "草莓",
         "蓝莓",
@@ -335,9 +362,11 @@
         "grapes",
         "concord",
         "wine",
+        "champagne",
         "葡萄",
         "葡萄酒",
-        "红酒"
+        "红酒",
+        "香槟"
       ],
       "fruit.melon": [
         "melon",
@@ -385,7 +414,8 @@
         "百香果",
         "番石榴",
         "荔枝",
-        "木瓜"
+        "木瓜",
+        "热带水果"
       ],
       "spice_herbal": [
         "spice",
@@ -428,7 +458,10 @@
         "焦糖",
         "果酱",
         "香草",
-        "甜"
+        "甜",
+        "蔗糖",
+        "甘蔗糖",
+        "甘蔗蔗糖"
       ],
       "tea": [
         "tea",
@@ -444,7 +477,8 @@
         "普洱",
         "熟普",
         "乌龙",
-        "白茶"
+        "白茶",
+        "玫瑰茶"
       ]
     },
     "quality_terms": {
@@ -517,18 +551,162 @@
     },
     "unknown_fit": 50.0,
     "quality_bonus": {
-      "cap": 7.0,
-      "signals": {
-        "clarity_positive": 3.0,
-        "cleanliness_positive": 3.0,
-        "acid_sweet_balance_positive": 3.0,
-        "brightness_positive": 1.5,
-        "juiciness_positive": 1.0
-      }
+      "cap": 0.0,
+      "signals": {}
     },
     "top_tier_bonus": {
       "per_family": 2.5,
       "cap": 5.0
+    },
+    "estate_signature_bonus": {
+      "cap": 4.0,
+      "rules": [
+        {
+          "id": "finca_deborah_panama_gesha",
+          "label": "Finca Deborah × Panama Gesha",
+          "origins": [
+            "Panama"
+          ],
+          "estate_aliases": [
+            "finca deborah",
+            "deborah estate",
+            "黛博拉庄园",
+            "黛博拉"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 3.0
+        },
+        {
+          "id": "cgle_cerro_azul_colombia_gesha",
+          "label": "CGLE Cerro Azul × Colombia Gesha",
+          "origins": [
+            "Colombia"
+          ],
+          "estate_aliases": [
+            "cerro azul",
+            "finca cerro azul"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "cgle_las_margaritas_sudan_rume",
+          "label": "CGLE Las Margaritas × Sudan Rume",
+          "origins": [
+            "Colombia"
+          ],
+          "estate_aliases": [
+            "las margaritas",
+            "las margaritas farm"
+          ],
+          "variety_aliases": [
+            "sudan rume",
+            "苏丹汝梅",
+            "苏丹鲁梅"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "hacienda_la_esmeralda_panama_gesha",
+          "label": "Hacienda La Esmeralda × Panama Gesha",
+          "origins": [
+            "Panama"
+          ],
+          "estate_aliases": [
+            "hacienda la esmeralda",
+            "finca esmeralda",
+            "翡翠庄园"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "lamastus_panama_gesha",
+          "label": "Lamastus/Elida/Luito × Panama Gesha",
+          "origins": [
+            "Panama"
+          ],
+          "estate_aliases": [
+            "lamastus family estates",
+            "elida estate",
+            "luito estate"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "finca_el_injerto_signature",
+          "label": "Finca El Injerto × Pacamara/Gesha",
+          "origins": [
+            "Guatemala"
+          ],
+          "estate_aliases": [
+            "finca el injerto",
+            "el injerto"
+          ],
+          "variety_aliases": [
+            "pacamara",
+            "gesha",
+            "geisha",
+            "帕卡马拉",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "gesha_village_ethiopia_gesha",
+          "label": "Gesha Village × Ethiopia Gesha",
+          "origins": [
+            "Ethiopia"
+          ],
+          "estate_aliases": [
+            "gesha village",
+            "瑰夏村"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "ninety_plus_gesha",
+          "label": "Ninety Plus × Gesha",
+          "origins": [
+            "Panama",
+            "Ethiopia"
+          ],
+          "estate_aliases": [
+            "ninety plus",
+            "ninetyplus",
+            "gesha estates",
+            "barú estates"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        }
+      ]
     },
     "roaster_bonus": {
       "scale": 0.09,
@@ -564,6 +742,6 @@
       "novelty_penalty": null
     }
   },
-  "profile_id": "0baa7bac874e6da3365bdf9778dd760e154f34bf42b2089b5b2ac291c8f9c54d",
-  "lexicon_version": "d5968046b7b9736caafbb104fa55086c93645e7f7a25197f4c0b4207a89dc71e"
+  "profile_id": "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e",
+  "lexicon_version": "4c9f5f6139053b8ecaede447834b256a526664c090a9f6c021536852609691ee"
 }

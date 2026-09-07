@@ -405,6 +405,11 @@ struct QuickLogSheet: View {
     @State private var selectedBagID: UUID?
     @State private var verdict: Verdict = .ok
     @State private var tastingNote = ""
+    @State private var bodyObservation = ""
+    @State private var finishObservation = ""
+    @State private var acidityObservation = ""
+    @State private var bitternessObservation = ""
+    @State private var showSensoryDetails = false
     @State private var method: BrewMethod = .oreaV4
     @State private var doseGrams = 15
     @State private var waterGrams = 225
@@ -526,8 +531,62 @@ struct QuickLogSheet: View {
                             }
                         }
                 }
+
+                DisclosureGroup("Sensory details (optional)", isExpanded: $showSensoryDetails) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        sensoryChoiceRow(
+                            title: "Body",
+                            choices: ["tea-like", "silky", "creamy", "heavy"],
+                            selection: $bodyObservation
+                        )
+                        sensoryChoiceRow(
+                            title: "Finish",
+                            choices: ["short", "clean", "sweet", "lingering"],
+                            selection: $finishObservation
+                        )
+                        sensoryChoiceRow(
+                            title: "Acidity",
+                            choices: ["low", "medium", "high"],
+                            selection: $acidityObservation
+                        )
+                        sensoryChoiceRow(
+                            title: "Bitterness",
+                            choices: ["low", "medium", "high"],
+                            selection: $bitternessObservation
+                        )
+                    }
+                    .padding(.top, 10)
+                }
+                .font(.subheadline.weight(.semibold))
             }
             .coffeeCard()
+        }
+    }
+
+    private func sensoryChoiceRow(title: String, choices: [String], selection: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 7) {
+                ForEach(choices, id: \.self) { choice in
+                    Button {
+                        selection.wrappedValue = selection.wrappedValue == choice ? "" : choice
+                    } label: {
+                        Text(choice)
+                            .font(.caption)
+                            .lineLimit(1)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 7)
+                            .background(
+                                selection.wrappedValue == choice ? CoffeeTheme.accent : CoffeeTheme.background,
+                                in: Capsule()
+                            )
+                            .foregroundStyle(selection.wrappedValue == choice ? .white : .primary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 
@@ -682,6 +741,12 @@ struct QuickLogSheet: View {
             waterTemperatureCelsius: Double(waterTemperature),
             grindSetting: grindSetting
         )
+        let sensory = CupSensoryObservation(
+            body: bodyObservation.isEmpty ? nil : bodyObservation,
+            finish: finishObservation.isEmpty ? nil : finishObservation,
+            acidity: acidityObservation.isEmpty ? nil : acidityObservation,
+            bitterness: bitternessObservation.isEmpty ? nil : bitternessObservation
+        )
 
         store.logCup(
             coffeeID: selectedBag.coffeeID,
@@ -689,7 +754,8 @@ struct QuickLogSheet: View {
             verdict: verdict,
             tastingNote: tastingNote.trimmedForLog.nonEmpty ?? "Fresh cup, note later.",
             gramsUsed: Double(doseGrams),
-            details: details
+            details: details,
+            sensoryObservation: sensory
         )
         dismiss()
     }

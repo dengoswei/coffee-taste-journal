@@ -1,30 +1,96 @@
 import CryptoKit
 import Foundation
 import XCTest
+import CoffeeJournalCore
 @testable import Coffee_Journal
 
 final class BeanExplorerProfileResourceTests: XCTestCase {
+    func testDiscoverExtractionUsesTheFullBoundedImageConcurrency() {
+        XCTAssertEqual(
+            BeanExplorerWorkScheduling.maximumConcurrentScans,
+            BeanExplorerSession.maximumImageSources
+        )
+        XCTAssertEqual(BeanExplorerWorkScheduling.maximumConcurrentScans, 10)
+    }
+
+    func testDiscoverComparisonWaitsForTheEntireExtractionBatch() {
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canRefreshComparison(
+                isLoadingPhotoItems: true,
+                queuedScanCount: 0,
+                activeScanCount: 0
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canRefreshComparison(
+                isLoadingPhotoItems: false,
+                queuedScanCount: 1,
+                activeScanCount: 0
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canRefreshComparison(
+                isLoadingPhotoItems: false,
+                queuedScanCount: 0,
+                activeScanCount: 1
+            )
+        )
+        XCTAssertTrue(
+            BeanExplorerWorkScheduling.canRefreshComparison(
+                isLoadingPhotoItems: false,
+                queuedScanCount: 0,
+                activeScanCount: 0
+            )
+        )
+    }
+
+    func testDiscoverReusesRankingWhenRetryProducesNoCandidateChange() {
+        XCTAssertTrue(
+            BeanExplorerWorkScheduling.canReuseComparison(
+                hasComparison: true,
+                previousSignature: "same-candidates",
+                currentSignature: "same-candidates"
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canReuseComparison(
+                hasComparison: true,
+                previousSignature: "before-retry",
+                currentSignature: "after-successful-retry"
+            )
+        )
+        XCTAssertFalse(
+            BeanExplorerWorkScheduling.canReuseComparison(
+                hasComparison: false,
+                previousSignature: "same-candidates",
+                currentSignature: "same-candidates"
+            )
+        )
+    }
+
     func testBundledTasteProfilePassesManifestIntegrityCheck() throws {
         let profile = try BeanExplorerProfileResource.load()
 
         XCTAssertEqual(profile.profileId, BeanExplorerGeneratedContract.profileID)
-        XCTAssertEqual(profile.evidenceBase.ratedObservations, 53)
+        XCTAssertEqual(profile.evidenceBase.ratedObservations, 64)
         XCTAssertTrue(profile.statistics.roasterStats.isEmpty)
     }
 
     func testEveryManifestArtifactFailsClosedAfterTampering() throws {
         let manifest = try BeanExplorerProfileResource.data(named: "manifest")
         let profile = try BeanExplorerProfileResource.data(named: "profile-prior")
+        let canonicalProfile = try BeanExplorerProfileResource.data(named: "profile-canonical")
         let fixtures = try BeanExplorerProfileResource.data(named: "profile-parity-fixtures")
 
-        for target in 0..<3 {
-            var values = [manifest, profile, fixtures]
+        for target in 0..<4 {
+            var values = [manifest, profile, canonicalProfile, fixtures]
             values[target].append(0)
             XCTAssertThrowsError(
                 try BeanExplorerProfileResource.validate(
                     manifestData: values[0],
                     profileData: values[1],
-                    fixtureData: values[2]
+                    canonicalProfileData: values[2],
+                    fixtureData: values[3]
                 )
             )
         }
@@ -35,11 +101,67 @@ final class BeanExplorerProfileResourceTests: XCTestCase {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let swift = try Data(contentsOf: repository.appendingPathComponent("Sources/CoffeeJournalCore/BeanExplorerScoring.swift"))
-        let python = try Data(contentsOf: repository.appendingPathComponent("scripts/portable_coffee_rank.py"))
+        let swiftURL = repository.appendingPathComponent("Sources/CoffeeJournalCore/BeanExplorerScoring.swift")
+        let pythonURL = repository.appendingPathComponent("scripts/portable_coffee_rank.py")
+        guard FileManager.default.fileExists(atPath: swiftURL.path),
+              FileManager.default.fileExists(atPath: pythonURL.path) else {
+            throw XCTSkip("Source hash binding requires host workspace file access.")
+        }
+        let swift = try Data(contentsOf: swiftURL)
+        let python = try Data(contentsOf: pythonURL)
 
         XCTAssertEqual(digest(swift), BeanExplorerGeneratedContract.swiftScorerSourceSHA256)
         XCTAssertEqual(digest(python), BeanExplorerGeneratedContract.pythonScorerSourceSHA256)
+    }
+
+    func testTasteScreenUsesTheBundledProfileInsteadOfStaleHandwrittenCounts() throws {
+        let profile = try BeanExplorerProfileResource.load()
+
+        XCTAssertEqual(PersonalTasteProfile.ratedObservations, profile.evidenceBase.ratedObservations)
+        XCTAssertEqual(PersonalTasteProfile.lovedObservations, profile.evidenceBase.ratingDistribution["Loved"])
+        XCTAssertEqual(
+            PersonalTasteProfile.families.first { $0.id == "fruit.citrus" }?.lovedCount,
+            profile.statistics.topTierFamilies.first { $0.category == "fruit.citrus" }?.topTierCount
+        )
+        XCTAssertEqual(
+            PersonalTasteProfile.families.first { $0.id == "fruit.citrus" }?.ratedCount,
+            profile.statistics.categoryStats.first { $0.feature == "fruit.citrus" }?.n
+        )
+    }
+
+    func testDiscoverCacheInvalidationKeepsExtractionUnlessItsContractChanges() {
+        XCTAssertEqual(
+            BeanExplorerPersistence.cacheReusePolicy(
+                extractionContractHash: BeanExplorerExtractionContract.approvedPromptSHA256,
+                profileID: BeanExplorerGeneratedContract.profileID,
+                scorerVersion: BeanExplorerGeneratedContract.scorerVersion
+            ),
+            .reuseAll
+        )
+        XCTAssertEqual(
+            BeanExplorerPersistence.cacheReusePolicy(
+                extractionContractHash: BeanExplorerExtractionContract.approvedPromptSHA256,
+                profileID: "old-profile",
+                scorerVersion: BeanExplorerGeneratedContract.scorerVersion
+            ),
+            .rerank
+        )
+        XCTAssertEqual(
+            BeanExplorerPersistence.cacheReusePolicy(
+                extractionContractHash: nil,
+                profileID: nil,
+                scorerVersion: nil
+            ),
+            .rerank
+        )
+        XCTAssertEqual(
+            BeanExplorerPersistence.cacheReusePolicy(
+                extractionContractHash: "old-extraction-contract",
+                profileID: BeanExplorerGeneratedContract.profileID,
+                scorerVersion: BeanExplorerGeneratedContract.scorerVersion
+            ),
+            .discardExtraction
+        )
     }
 
     private func digest(_ data: Data) -> String {

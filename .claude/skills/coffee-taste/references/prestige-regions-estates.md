@@ -1,11 +1,14 @@
-# Prestige regions & estates — extrinsic reference (NOT scored)
+# Prestige regions & estates — contextual by default; exact signatures scored
 
-Curated reputation reference for **human judgment only**. Like `accolades`, none
-of this is read by `candidate_prior` — reputation predicts *objective green
-quality*, not *this user's affective fit*, and the history is far too sparse
-(≈1 rated observation per farm) to estimate a region/estate prior. Surface it in
-the 理性 section as context ("这批生豆客观顶尖 / 出自长期口碑庄园"), never as a
-fit driver.
+Generic reputation remains **human-judgment context only**. The scorer has one
+narrow exception: an audited country + estate alias + signature variety rule
+may add a separately displayed, capped, non-stacking bonus. Reputation alone,
+the roaster name, or a non-signature variety never qualifies.
+
+Current scored signatures are the machine-readable rules in
+`profile-prior.json`: Tier 1 signatures receive +4.0; Finca Deborah × Panama
+Gesha receives +3.0. This file explains why those names are allowlisted; the
+profile is the executable source of truth.
 
 Reputation is inherently fuzzy and shifts year to year. This is a short curated
 consensus list from a handful of sources + well-known competition results, not
@@ -150,9 +153,11 @@ competition, so it cannot guarantee a given lot.
 - The model captures none of this axis — `roaster_stats` tracks the roaster,
   there is no `producer_stats`.
 
-## Signals to log per candidate (as provenance, not score)
+## Signals to log per candidate
 
-- Estate is Tier 1 → note it plainly; it means the green is objectively elite.
+- Exact country + estate + signature variety match → report the scorer's
+  separate estate-signature bonus.
+- Estate is Tier 1 without a signature match → note it as context only.
 - Estate is Tier 2 / CoE-BoP regular → "long-standing quality reputation".
 - Competition placing for the *specific lot* → put it in `accolades` (stronger
   than estate reputation, since it's about this lot, still extrinsic).

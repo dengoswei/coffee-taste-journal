@@ -157,7 +157,7 @@ VARIETY_CANONICAL = {
 
 # Checked in order; first hit wins, so put the specific patterns first.
 PROCESS_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("carbonic", "maceration"), "Carbonic Maceration"),
+    (("carbonic", "maceration", "cm果皮", "cm co-ferment"), "Carbonic Maceration"),
     (("anaerobic washed", "厌氧水洗"), "Anaerobic Washed"),
     (("anaerobic", "厌氧", "anoxic"), "Anaerobic Natural"),
     (("semi-washed", "semi washed", "半水洗"), "Semi-washed"),
@@ -234,11 +234,9 @@ CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
         "berry", "berries", "blackberry", "blueberry", "cranberry", "raspberry",
         "strawberry", "redcurrant", "blackcurrant", "elderberry", "mulberry",
         # Pomegranate is WCR "other fruit"; its tart red-fruit character sits
-        # closest to this family. Deliberately English-only: CJK matching is
-        # substring-based, so adding 石榴 would also match 番石榴 (guava,
-        # already mapped to fruit.tropical).
-        "pomegranate",
-        "莓", "覆盆子", "草莓", "蓝莓", "蔓越莓", "黑莓", "红醋栗", "黑醋栗", "桑葚",
+        # closest to this family. Longest-phrase matching keeps 番石榴 as guava.
+        "pomegranate", "石榴",
+        "莓", "浆果", "覆盆子", "草莓", "蓝莓", "蔓越莓", "黑莓", "红醋栗", "黑醋栗", "桑葚",
     ),
     "fruit.citrus": (
         "citrus", "orange", "tangerine", "mandarin", "lemon", "lime", "grapefruit",
@@ -252,14 +250,15 @@ CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
     "fruit.tropical": (
         "mango", "pineapple", "passionfruit", "passion fruit", "guava", "lychee",
         "papaya", "granadilla", "tropical", "芒果", "菠萝", "百香果", "番石榴",
-        "荔枝", "木瓜",
+        "荔枝", "木瓜", "热带水果",
     ),
     "fruit.dried": (
         "raisin", "dried", "date", "prune", "fruit leather", "fig", "figs",
         "果干", "葡萄干", "椰枣", "西梅", "无花果",
     ),
     "fruit.grape": (
-        "grape", "grapes", "concord", "wine", "葡萄", "葡萄酒", "红酒",
+        "grape", "grapes", "concord", "wine", "champagne", "葡萄", "葡萄酒",
+        "红酒", "香槟",
     ),
     "fruit.pome": (
         "apple", "pear", "苹果", "梨",
@@ -270,22 +269,23 @@ CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
     "floral": (
         "floral", "florals", "jasmine", "honeysuckle", "hibiscus", "rose",
         "lavender", "chamomile", "elderflower", "flower", "flowers", "blossom",
+        "apple blossom", "苹果花",
         # No bare 花: CJK matching is substring-based and 花 also appears in
         # 无花果 (fig) and 花生 (peanut).
-        "花香", "茉莉", "金银花", "接骨木花", "玫瑰", "薰衣草", "洋甘菊", "牡丹",
+        "花香", "茉莉", "金银花", "接骨木花", "洛神花", "玫瑰", "玫瑰茶", "薰衣草", "洋甘菊", "牡丹",
     ),
     "tea": (
         "tea", "earl grey", "pu'er", "puer", "black tea", "green tea", "oolong",
-        "红茶", "绿茶", "伯爵茶", "普洱", "熟普", "乌龙", "白茶",
+        "红茶", "绿茶", "伯爵茶", "普洱", "熟普", "乌龙", "白茶", "玫瑰茶",
     ),
     "sweet.browning": (
         "honey", "sugar", "caramel", "molasses", "toffee", "brown sugar", "jam",
         "vanilla", "sweet", "wafer", "candy", "fudge", "蜂蜜", "红糖", "黑糖",
-        "焦糖", "果酱", "香草", "甜",
+        "焦糖", "果酱", "香草", "甜", "蔗糖", "甘蔗糖", "甘蔗蔗糖",
     ),
     "cocoa_nut": (
         "chocolate", "cocoa", "cacao", "nut", "nuts", "almond", "marzipan",
-        "praline", "巧克力", "可可", "坚果", "杏仁",
+        "praline", "coconut", "巧克力", "可可", "坚果", "杏仁", "椰子",
     ),
     "spice_herbal": (
         "spice", "spices", "herbal", "eucalyptus", "anise", "lemon balm",
@@ -295,7 +295,8 @@ CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
     ),
     "fermented_alcoholic": (
         "ferment", "fermented", "anaerobic", "anoxic", "carbonic", "cognac",
-        "winey", "wine-like", "alcohol", "发酵", "厌氧", "酒",
+        "rum", "boozy", "winey", "wine-like", "alcohol", "发酵", "厌氧",
+        "朗姆", "酒精感", "酒",
     ),
 }
 
@@ -333,14 +334,50 @@ def slug(value: str) -> str:
     return text or "unknown"
 
 
-def term_matches(haystack: str, term: str) -> bool:
+def term_match_spans(haystack: str, term: str) -> list[tuple[int, int]]:
     normalized = normalized_text(term)
+    if not normalized:
+        return []
     if re.search(r"[a-z0-9]", normalized):
-        return re.search(
-            rf"(?<![a-z0-9]){re.escape(normalized)}(?![a-z0-9])",
-            haystack,
-        ) is not None
-    return normalized in haystack
+        return [match.span() for match in re.finditer(
+            rf"(?<![a-z0-9]){re.escape(normalized)}(?![a-z0-9])", haystack
+        )]
+    return [match.span() for match in re.finditer(re.escape(normalized), haystack)]
+
+
+def term_matches(haystack: str, term: str) -> bool:
+    return bool(term_match_spans(haystack, term))
+
+
+def longest_nonoverlapping_matches(
+    parts: list[str], vocabulary: dict[str, tuple[str, ...]]
+) -> list[str]:
+    """Prefer a specific phrase over shorter terms inside that phrase.
+
+    This prevents 杏 in 杏仁 from adding stone fruit and apple in apple blossom
+    from adding pome fruit, while still allowing non-overlapping rose + tea.
+    """
+    matched: set[str] = set()
+    for raw_part in parts:
+        part = normalized_text(raw_part)
+        hits: list[tuple[int, int, str]] = []
+        for key, terms in vocabulary.items():
+            for term in terms:
+                for start, end in term_match_spans(part, term):
+                    hits.append((start, end, key))
+        selected: list[tuple[int, int]] = []
+        for start, end, key in sorted(
+            hits, key=lambda hit: (-(hit[1] - hit[0]), hit[0], hit[2])
+        ):
+            if any(
+                start < kept_end and kept_start < end and (start, end) != (kept_start, kept_end)
+                for kept_start, kept_end in selected
+            ):
+                continue
+            if (start, end) not in selected:
+                selected.append((start, end))
+            matched.add(key)
+    return sorted(matched)
 
 
 def category_matches(descriptors: list[str]) -> list[str]:
@@ -356,14 +393,11 @@ def category_matches(descriptors: list[str]) -> list[str]:
             for leaf_term in ("fig leaf", "fig leaves", "无花果叶")
         )
     )
-    return sorted(
-        category
-        for category, terms in CATEGORY_TERMS.items()
-        if any(
-            term_matches(dried_haystack if category == "fruit.dried" else haystack, term)
-            for term in terms
-        )
-    )
+    matched = set(longest_nonoverlapping_matches(descriptors, CATEGORY_TERMS))
+    if "fruit.dried" in matched and dried_haystack != haystack:
+        if not any(term_matches(dried_haystack, term) for term in CATEGORY_TERMS["fruit.dried"]):
+            matched.remove("fruit.dried")
+    return sorted(matched)
 
 
 def quality_matches(parts: list[str]) -> list[str]:
@@ -401,6 +435,11 @@ def coffee_payload(coffee: dict[str, Any]) -> dict[str, Any]:
         "variety": canonical_variety(coffee.get("variety") or ""),
         "process": canonical_process(coffee.get("process") or ""),
     }
+    seller_sensory_archive = coffee.get("sellerSensoryArchive")
+    if seller_sensory_archive:
+        # Archival only. Preserve the App payload verbatim so future profile
+        # versions can reprocess it without rescanning the package.
+        payload["seller_sensory_archive"] = seller_sensory_archive
     # Keep the originals whenever canonicalization actually changed something,
     # so a surprising bucket can always be traced back to the source string.
     for field, original in (
@@ -459,6 +498,8 @@ def parse_app(store: dict[str, Any], source_path: Path) -> list[dict[str, Any]]:
                 "descriptor_categories": category_matches(descriptors),
                 "quality_signals": user_quality_signals,
                 "claimed_quality_signals": claimed_quality_signals,
+                "archived_seller_dimensions": coffee.get("sellerSensoryArchive"),
+                "cup_observation": log.get("sensoryObservation"),
             },
             "user_note": tasting_note,
             "context": {

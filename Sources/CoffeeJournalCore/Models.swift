@@ -34,6 +34,7 @@ public struct Coffee: Identifiable, Codable, Equatable, Sendable {
     public var flavorNotes: [String]
     public var verdict: Verdict?
     public var notes: String
+    public var sellerSensoryArchive: SellerSensoryArchive?
     public var flavorArtwork: FlavorArtwork?
     public var artworkJob: ArtworkJobState?
 
@@ -49,6 +50,7 @@ public struct Coffee: Identifiable, Codable, Equatable, Sendable {
         flavorNotes: [String],
         verdict: Verdict? = nil,
         notes: String = "",
+        sellerSensoryArchive: SellerSensoryArchive? = nil,
         flavorArtwork: FlavorArtwork? = nil,
         artworkJob: ArtworkJobState? = nil
     ) {
@@ -63,6 +65,7 @@ public struct Coffee: Identifiable, Codable, Equatable, Sendable {
         self.flavorNotes = flavorNotes
         self.verdict = verdict
         self.notes = notes
+        self.sellerSensoryArchive = sellerSensoryArchive
         self.flavorArtwork = flavorArtwork
         self.artworkJob = artworkJob
     }
@@ -79,6 +82,7 @@ public struct Coffee: Identifiable, Codable, Equatable, Sendable {
         case flavorNotes
         case verdict
         case notes
+        case sellerSensoryArchive
         case flavorArtwork
         case artworkJob
     }
@@ -96,6 +100,7 @@ public struct Coffee: Identifiable, Codable, Equatable, Sendable {
         flavorNotes = try container.decode([String].self, forKey: .flavorNotes)
         verdict = try container.decodeIfPresent(Verdict.self, forKey: .verdict)
         notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        sellerSensoryArchive = try container.decodeIfPresent(SellerSensoryArchive.self, forKey: .sellerSensoryArchive)
         flavorArtwork = try container.decodeIfPresent(FlavorArtwork.self, forKey: .flavorArtwork)
         artworkJob = try container.decodeIfPresent(ArtworkJobState.self, forKey: .artworkJob)
     }
@@ -113,8 +118,208 @@ public struct Coffee: Identifiable, Codable, Equatable, Sendable {
         try container.encode(flavorNotes, forKey: .flavorNotes)
         try container.encodeIfPresent(verdict, forKey: .verdict)
         try container.encode(notes, forKey: .notes)
+        try container.encodeIfPresent(sellerSensoryArchive, forKey: .sellerSensoryArchive)
         try container.encodeIfPresent(flavorArtwork, forKey: .flavorArtwork)
         try container.encodeIfPresent(artworkJob, forKey: .artworkJob)
+    }
+}
+
+public enum SensoryEvidenceSource: String, Codable, Equatable, Sendable {
+    case sellerClaim
+    case cupObservation
+}
+
+public enum SensoryDimension: String, Codable, Equatable, Sendable {
+    case roastLevel
+    case body
+    case finish
+    case acidity
+    case bitterness
+}
+
+public struct SensoryEvidence: Codable, Equatable, Sendable {
+    public var rawValue: String
+    public var normalizedValue: String?
+    public var source: SensoryEvidenceSource
+    public var confidence: Double?
+
+    public init(
+        rawValue: String,
+        normalizedValue: String? = nil,
+        source: SensoryEvidenceSource,
+        confidence: Double? = nil
+    ) {
+        self.rawValue = rawValue
+        self.normalizedValue = normalizedValue
+        self.source = source
+        self.confidence = confidence
+    }
+
+    public static func bestEffort(
+        rawValue: String,
+        dimension: SensoryDimension,
+        source: SensoryEvidenceSource,
+        confidence: Double? = nil
+    ) -> SensoryEvidence? {
+        let raw = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return nil }
+        return SensoryEvidence(
+            rawValue: raw,
+            normalizedValue: SensoryValueNormalizer.normalized(raw, for: dimension),
+            source: source,
+            confidence: confidence.map { max(0, min(1, $0)) }
+        )
+    }
+}
+
+public struct SellerSensoryArchive: Codable, Equatable, Sendable {
+    public var roastLevel: [SensoryEvidence]
+    public var body: [SensoryEvidence]
+    public var finish: [SensoryEvidence]
+    public var acidity: [SensoryEvidence]
+    public var bitterness: [SensoryEvidence]
+    public var additionalRawText: [String]
+
+    public init(
+        roastLevel: [SensoryEvidence] = [],
+        body: [SensoryEvidence] = [],
+        finish: [SensoryEvidence] = [],
+        acidity: [SensoryEvidence] = [],
+        bitterness: [SensoryEvidence] = [],
+        additionalRawText: [String] = []
+    ) {
+        self.roastLevel = roastLevel
+        self.body = body
+        self.finish = finish
+        self.acidity = acidity
+        self.bitterness = bitterness
+        self.additionalRawText = additionalRawText
+    }
+
+    public var isEmpty: Bool {
+        roastLevel.isEmpty && body.isEmpty && finish.isEmpty && acidity.isEmpty &&
+            bitterness.isEmpty && additionalRawText.isEmpty
+    }
+
+    public static func bestEffort(
+        roastLevel: String? = nil,
+        body: [String] = [],
+        finish: [String] = [],
+        acidity: [String] = [],
+        bitterness: [String] = [],
+        additionalRawText: [String] = [],
+        confidence: [String: Double] = [:]
+    ) -> SellerSensoryArchive? {
+        func evidence(_ values: [String], dimension: SensoryDimension) -> [SensoryEvidence] {
+            values.compactMap {
+                SensoryEvidence.bestEffort(
+                    rawValue: $0,
+                    dimension: dimension,
+                    source: .sellerClaim,
+                    confidence: confidence[dimension.rawValue]
+                )
+            }
+        }
+
+        let archive = SellerSensoryArchive(
+            roastLevel: roastLevel.flatMap {
+                SensoryEvidence.bestEffort(
+                    rawValue: $0,
+                    dimension: .roastLevel,
+                    source: .sellerClaim,
+                    confidence: confidence[SensoryDimension.roastLevel.rawValue]
+                )
+            }.map { [$0] } ?? [],
+            body: evidence(body, dimension: .body),
+            finish: evidence(finish, dimension: .finish),
+            acidity: evidence(acidity, dimension: .acidity),
+            bitterness: evidence(bitterness, dimension: .bitterness),
+            additionalRawText: additionalRawText
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+        )
+        return archive.isEmpty ? nil : archive
+    }
+
+    public func merging(_ other: SellerSensoryArchive) -> SellerSensoryArchive {
+        func merged(_ left: [SensoryEvidence], _ right: [SensoryEvidence]) -> [SensoryEvidence] {
+            var seen = Set<String>()
+            return (left + right).filter { item in
+                seen.insert("\(item.source.rawValue)|\(item.rawValue)|\(item.normalizedValue ?? "")").inserted
+            }
+        }
+        var rawSeen = Set<String>()
+        return SellerSensoryArchive(
+            roastLevel: merged(roastLevel, other.roastLevel),
+            body: merged(body, other.body),
+            finish: merged(finish, other.finish),
+            acidity: merged(acidity, other.acidity),
+            bitterness: merged(bitterness, other.bitterness),
+            additionalRawText: (additionalRawText + other.additionalRawText).filter { rawSeen.insert($0).inserted }
+        )
+    }
+}
+
+public struct CupSensoryObservation: Codable, Equatable, Sendable {
+    public var body: String?
+    public var finish: String?
+    public var acidity: String?
+    public var bitterness: String?
+
+    public init(body: String? = nil, finish: String? = nil, acidity: String? = nil, bitterness: String? = nil) {
+        self.body = body
+        self.finish = finish
+        self.acidity = acidity
+        self.bitterness = bitterness
+    }
+
+    public var isEmpty: Bool {
+        body == nil && finish == nil && acidity == nil && bitterness == nil
+    }
+}
+
+private enum SensoryValueNormalizer {
+    static func normalized(_ rawValue: String, for dimension: SensoryDimension) -> String? {
+        let value = rawValue.folding(
+            options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+            locale: Locale(identifier: "en_US_POSIX")
+        )
+
+        switch dimension {
+        case .roastLevel:
+            if contains(value, any: ["medium-dark", "medium dark", "中深烘"]) { return "medium-dark" }
+            if contains(value, any: ["medium-light", "medium light", "中浅烘", "中淺烘"]) { return "medium-light" }
+            if contains(value, any: ["light", "浅烘", "淺烘", "浅度", "淺度"]) { return "light" }
+            if contains(value, any: ["dark", "深烘", "深度"]) { return "dark" }
+            if contains(value, any: ["medium", "中烘", "中度"]) { return "medium" }
+        case .body:
+            if contains(value, any: ["tea-like", "tea like", "茶感", "茶般"]) { return "tea-like" }
+            if contains(value, any: ["silky", "丝滑", "絲滑"]) { return "silky" }
+            if contains(value, any: ["creamy", "cream", "奶油"]) { return "creamy" }
+            if contains(value, any: ["heavy", "full-bodied", "full bodied", "厚重", "醇厚"]) { return "heavy" }
+        case .finish:
+            if contains(value, any: ["lingering", "long finish", "悠长", "悠長", "持久"]) { return "lingering" }
+            if contains(value, any: ["clean", "干净", "乾淨", "清爽"]) { return "clean" }
+            if contains(value, any: ["sweet", "回甘", "甜感"]) { return "sweet" }
+            if contains(value, any: ["short", "短促", "短暂", "短暫"]) { return "short" }
+        case .acidity, .bitterness:
+            if contains(value, any: ["high", "强", "強", "高"]) { return "high" }
+            if contains(value, any: ["medium", "moderate", "中等", "适中", "適中"]) { return "medium" }
+            if contains(value, any: ["low", "soft", "gentle", "低", "柔和"]) { return "low" }
+        }
+        return nil
+    }
+
+    private static func contains(_ value: String, any terms: [String]) -> Bool {
+        terms.contains { term in
+            let isASCII = term.unicodeScalars.allSatisfy(\.isASCII)
+            guard isASCII else { return value.contains(term) }
+            let escaped = NSRegularExpression.escapedPattern(for: term)
+            return value.range(
+                of: "(^|[^a-z0-9])\(escaped)([^a-z0-9]|$)",
+                options: .regularExpression
+            ) != nil
+        }
     }
 }
 
@@ -349,6 +554,7 @@ public struct BrewLog: Identifiable, Codable, Equatable, Sendable {
     public var tastingNote: String
     public var gramsUsed: Double?
     public var details: BrewDetails?
+    public var sensoryObservation: CupSensoryObservation?
 
     public init(
         id: UUID = UUID(),
@@ -358,7 +564,8 @@ public struct BrewLog: Identifiable, Codable, Equatable, Sendable {
         verdict: Verdict,
         tastingNote: String,
         gramsUsed: Double? = nil,
-        details: BrewDetails? = nil
+        details: BrewDetails? = nil,
+        sensoryObservation: CupSensoryObservation? = nil
     ) {
         self.id = id
         self.coffeeID = coffeeID
@@ -368,6 +575,7 @@ public struct BrewLog: Identifiable, Codable, Equatable, Sendable {
         self.tastingNote = tastingNote
         self.gramsUsed = gramsUsed
         self.details = details
+        self.sensoryObservation = sensoryObservation?.isEmpty == false ? sensoryObservation : nil
     }
 }
 

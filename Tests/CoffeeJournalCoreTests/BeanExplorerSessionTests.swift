@@ -15,17 +15,20 @@ final class BeanExplorerSessionTests: XCTestCase {
         XCTAssertEqual(digest, BeanExplorerExtractionContract.approvedParserSourceSHA256)
     }
 
-    func testMismatchedPromptLineageStillBeginsExtraction() throws {
+    func testMismatchedPromptLineageCannotBeginExtraction() throws {
         var session = BeanExplorerSession()
         let source = try session.addImageSource()
 
-        let request = try session.beginExtraction(sourceID: source.id, promptContractHash: "unapproved")
-        XCTAssertEqual(request.promptContractHash, "unapproved")
-        XCTAssertEqual(session.activeSource(id: source.id)?.requestState, .uploading)
+        XCTAssertThrowsError(
+            try session.beginExtraction(sourceID: source.id, promptContractHash: "unapproved")
+        ) { error in
+            XCTAssertEqual(error as? BeanExplorerSessionError, .promptContractMismatch)
+        }
+        XCTAssertEqual(session.activeSource(id: source.id)?.requestState, .idle)
         XCTAssertTrue(session.activeCandidates.isEmpty)
     }
 
-    func testMismatchedPromptLineageStillCommitsExtraction() throws {
+    func testMismatchedPromptLineageCannotCommitExtraction() throws {
         var session = BeanExplorerSession()
         let source = try session.addImageSource()
         let request = try session.beginExtraction(
@@ -39,14 +42,15 @@ final class BeanExplorerSessionTests: XCTestCase {
             promptContractHash: "unapproved"
         )
 
-        try session.commitExtraction(
+        XCTAssertThrowsError(try session.commitExtraction(
             request: mismatchedRequest,
             drafts: [.init(roaster: "Injected", name: "Recommendation")],
             rejectedCount: 0
-        )
-
-        XCTAssertEqual(session.activeCandidates.count, 1)
-        XCTAssertEqual(session.activeSource(id: source.id)?.requestState, .succeeded(validCount: 1))
+        )) { error in
+            XCTAssertEqual(error as? BeanExplorerSessionError, .promptContractMismatch)
+        }
+        XCTAssertTrue(session.activeCandidates.isEmpty)
+        XCTAssertEqual(session.activeSource(id: source.id)?.requestState, .uploading)
     }
 
     func testExtractionParserReturnsMultipleTemporaryCandidates() throws {
@@ -112,6 +116,71 @@ final class BeanExplorerSessionTests: XCTestCase {
         XCTAssertEqual(result.rejectedCount, 0)
     }
 
+    func testExtractionV3ArchivesSellerSensoryWithoutAddingScoreFields() throws {
+        let json = """
+        {
+          "schema_version": "bean-explorer-extraction-v3",
+          "packages": [{
+            "package_index": 1,
+            "bounding_box": null,
+            "coffee": {
+              "roaster": "SEY", "name": "Example", "origin": "Colombia", "farm": null,
+              "variety": "Chiroso", "process": "Washed", "flavor_notes": ["Lemon"],
+              "seller_sensory": {
+                "roast_level": "浅烘",
+                "body": ["奶油质感"],
+                "finish": ["悠长余韵"],
+                "acidity": ["鲜活明亮酸质"],
+                "bitterness": [],
+                "additional_raw_text": ["层次丰富"]
+              }
+            },
+            "evidence": {"roaster": "SEY", "name": "Example", "origin": "Colombia", "variety": "Chiroso", "process": "Washed"},
+            "uncertain_fields": []
+          }],
+          "rejected_regions": []
+        }
+        """
+
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 1)
+        let archive = try XCTUnwrap(result.candidates.first?.sellerSensoryArchive)
+
+        XCTAssertEqual(archive.roastLevel.first?.rawValue, "浅烘")
+        XCTAssertEqual(archive.roastLevel.first?.normalizedValue, "light")
+        XCTAssertEqual(archive.body.first?.rawValue, "奶油质感")
+        XCTAssertEqual(archive.body.first?.normalizedValue, "creamy")
+        XCTAssertNil(archive.acidity.first?.normalizedValue)
+        XCTAssertEqual(archive.additionalRawText, ["层次丰富"])
+        XCTAssertFalse(result.candidates[0].evidence.keys.contains("seller_sensory"))
+        XCTAssertFalse(result.candidates[0].uncertainFields.contains("seller_sensory"))
+    }
+
+    func testMalformedSellerSensoryDoesNotInvalidateStandardExtraction() throws {
+        let json = """
+        {
+          "schema_version": "bean-explorer-extraction-v3",
+          "packages": [{
+            "package_index": 1,
+            "bounding_box": null,
+            "coffee": {
+              "roaster": "SEY", "name": "Example", "origin": "Colombia", "farm": null,
+              "variety": "Chiroso", "process": "Washed", "flavor_notes": ["Lemon"],
+              "seller_sensory": "not-an-object"
+            },
+            "evidence": {"roaster": "SEY", "name": "Example", "origin": "Colombia", "variety": "Chiroso", "process": "Washed"},
+            "uncertain_fields": []
+          }],
+          "rejected_regions": []
+        }
+        """
+
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 1)
+
+        XCTAssertEqual(result.candidates.first?.name, "Example")
+        XCTAssertNil(result.candidates.first?.sellerSensoryArchive)
+        XCTAssertEqual(result.rejectedCount, 0)
+    }
+
     func testExtractionParserKeepsValidPackagesAndCountsInvalidOnes() throws {
         let json = """
         {
@@ -169,7 +238,8 @@ final class BeanExplorerSessionTests: XCTestCase {
         let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)
 
         XCTAssertEqual(result.candidates.map(\.roaster), ["April"])
-        XCTAssertEqual(result.rejectedCount, 2)
+        XCTAssertEqual(result.rejectedCount, 1)
+        XCTAssertEqual(result.rejectDetails.map(\.kind), [.modelRejectedRegion, .invalidPackage])
     }
 
     func testExtractionParserRejectsUnsupportedUncertaintyAndMissingEvidence() throws {
@@ -381,7 +451,7 @@ final class BeanExplorerSessionTests: XCTestCase {
         XCTAssertNotNil(session.activeSource(id: source.id))
     }
 
-    func testExtractionParserRejectsDuplicatePackageIndexesAsInvalidEnvelope() {
+    func testExtractionParserTreatsDuplicatePackageIndexesAsPackageRejects() throws {
         let package = """
         {
           "package_index": 1,
@@ -405,12 +475,14 @@ final class BeanExplorerSessionTests: XCTestCase {
         }
         """
 
-        XCTAssertThrowsError(try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)) { error in
-            XCTAssertEqual(error as? BeanExplorerExtractionError, .invalidEnvelope)
-        }
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)
+
+        XCTAssertEqual(result.candidates.count, 1)
+        XCTAssertEqual(result.rejectedCount, 1)
+        XCTAssertEqual(result.rejectDetails.last?.kind, .duplicatePackageIndex)
     }
 
-    func testExtractionParserRejectsUnknownEnvelopeFields() {
+    func testExtractionParserIgnoresUnknownEnvelopeFields() throws {
         let json = """
         {
           "schema_version": "bean-explorer-extraction-v2",
@@ -420,12 +492,13 @@ final class BeanExplorerSessionTests: XCTestCase {
         }
         """
 
-        XCTAssertThrowsError(try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)) { error in
-            XCTAssertEqual(error as? BeanExplorerExtractionError, .invalidEnvelope)
-        }
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)
+
+        XCTAssertTrue(result.candidates.isEmpty)
+        XCTAssertEqual(result.rejectedCount, 0)
     }
 
-    func testExtractionParserRejectsUnknownNestedCoffeeFields() {
+    func testExtractionParserIgnoresUnknownNestedCoffeeFieldsWithoutPromotingThem() throws {
         let json = """
         {
           "schema_version": "bean-explorer-extraction-v2",
@@ -447,12 +520,13 @@ final class BeanExplorerSessionTests: XCTestCase {
         }
         """
 
-        XCTAssertThrowsError(try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)) { error in
-            XCTAssertEqual(error as? BeanExplorerExtractionError, .invalidEnvelope)
-        }
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)
+
+        XCTAssertEqual(result.candidates.map(\.roaster), ["April"])
+        XCTAssertFalse(result.candidates[0].evidence.keys.contains("recommendation"))
     }
 
-    func testExtractionParserRejectsUnknownRejectedRegionReason() {
+    func testExtractionParserKeepsUnknownRejectedRegionReasonDiagnosticOnly() throws {
         let json = """
         {
           "schema_version": "bean-explorer-extraction-v2",
@@ -461,9 +535,125 @@ final class BeanExplorerSessionTests: XCTestCase {
         }
         """
 
-        XCTAssertThrowsError(try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)) { error in
-            XCTAssertEqual(error as? BeanExplorerExtractionError, .invalidEnvelope)
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)
+
+        XCTAssertTrue(result.candidates.isEmpty)
+        XCTAssertEqual(result.rejectedCount, 0)
+        XCTAssertEqual(result.rejectDetails.first?.kind, .invalidRejectedRegion)
+    }
+
+    func testExtractionParserKeepsOnlyExplicitlyRoleLabeledFarms() throws {
+        let json = """
+        {
+          "schema_version": "bean-explorer-extraction-v2",
+          "packages": [
+            {
+              "package_index": 1,
+              "coffee": {"roaster": "Savage", "farm": "黛博拉"},
+              "evidence": {"roaster": "Savage", "farm": "黛博拉"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 2,
+              "coffee": {"roaster": "Savage", "farm": "Savage小农项目"},
+              "evidence": {"roaster": "Savage", "farm": "Savage小农项目"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 3,
+              "coffee": {"roaster": "Savage", "farm": "Finca Deborah"},
+              "evidence": {"roaster": "Savage", "farm": "Finca Deborah"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 4,
+              "coffee": {"roaster": "Apartment", "farm": "Juan Herrera"},
+              "evidence": {"roaster": "Apartment", "farm": "Farm: Juan Herrera"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 5,
+              "coffee": {"roaster": "Savage", "farm": "Don Eduardo庄园"},
+              "evidence": {"roaster": "Savage", "farm": "Don Eduardo庄园"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 6,
+              "coffee": {"roaster": "Mirra", "farm": "Hacienda San Isidro Labrador"},
+              "evidence": {"roaster": "Mirra", "farm": "Hacienda San Isidro Labrador"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 7,
+              "coffee": {"roaster": "Brazil", "farm": "Sítio Tomazini"},
+              "evidence": {"roaster": "Brazil", "farm": "Sítio Tomazini"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 8,
+              "coffee": {"roaster": "Brand", "farm": "Farmhouse Blend"},
+              "evidence": {"roaster": "Brand", "farm": "Farmhouse Blend"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 9,
+              "coffee": {"roaster": "Brand", "farm": "Farmers Cooperative"},
+              "evidence": {"roaster": "Brand", "farm": "Farmers Cooperative"},
+              "uncertain_fields": []
+            },
+            {
+              "package_index": 10,
+              "coffee": {"roaster": "April", "farm": "Volcan Azul"},
+              "evidence": {"roaster": "April", "farm": "Farm: Volcan Azul"},
+              "uncertain_fields": []
+            }
+          ],
+          "rejected_regions": []
         }
+        """
+
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 12)
+
+        XCTAssertEqual(
+            result.candidates.map(\.farm),
+            [
+                "", "", "Finca Deborah", "Juan Herrera", "Don Eduardo庄园",
+                "Hacienda San Isidro Labrador", "Sítio Tomazini", "", "", "Volcan Azul",
+            ]
+        )
+        XCTAssertNil(result.candidates[0].evidence["farm"])
+        XCTAssertNil(result.candidates[1].evidence["farm"])
+    }
+
+    func testExtractionParserAcceptsFencedJSONWithPreamble() throws {
+        let json = """
+        Here is the extraction:
+        ```json
+        {
+          "schema_version": "bean-explorer-extraction-v2",
+          "packages": [{
+            "package_index": 1,
+            "bounding_box": null,
+            "coffee": {
+              "roaster": "SEY", "name": "Mate Matiwos Keramo", "origin": "Ethiopia", "farm": null,
+              "variety": "74158", "process": "Honey", "flavor_notes": ["Berries", "Bergamot"]
+            },
+            "evidence": {
+              "roaster": "SEY", "name": "Mate Matiwos Keramo", "origin": "Ethiopia", "farm": null,
+              "variety": "74158", "process": "Honey"
+            },
+            "uncertain_fields": []
+          }],
+          "rejected_regions": []
+        }
+        ```
+        """
+
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 8)
+
+        XCTAssertEqual(result.candidates.count, 1)
+        XCTAssertEqual(result.candidates[0].name, "Mate Matiwos Keramo")
+        XCTAssertEqual(result.rejectedCount, 0)
     }
 
     func testExtractionParserCapsValuesAtUnicodeScalarBoundary() throws {

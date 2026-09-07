@@ -6,15 +6,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from portable_coffee_rank import (
+    FAMILY_NAMES,
     build_portable_profile,
     bridge_qualifies,
     compare_explorer_candidates,
     explorer_exclusion_reason,
     normalized_text,
     profile_digest,
+    recommendation_reason,
     resolve_scored_rows,
     round_tenth,
     scorer_contract_version,
@@ -28,6 +31,10 @@ REFERENCE_SCORER = ROOT / "scripts" / "portable_coffee_rank.py"
 SWIFT_SCORER = ROOT / "Sources" / "CoffeeJournalCore" / "BeanExplorerScoring.swift"
 DEFAULT_OUT = ROOT / "Sources" / "CoffeeJournalApp" / "Resources" / "TasteProfile"
 GENERATED_SWIFT = ROOT / "Sources" / "CoffeeJournalApp" / "BeanExplorerGeneratedContract.swift"
+APP_IDENTITY_SOURCES = sorted([
+    path for path in (ROOT / "Sources/CoffeeJournalApp").glob("*.swift")
+    if path != GENERATED_SWIFT
+] + list((ROOT / "Sources/CoffeeJournalCore").glob("*.swift")))
 
 
 FIXTURE_CANDIDATES = [
@@ -75,6 +82,22 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def synchronize_compiled_scorer_version(scorer_version: str) -> None:
+    """Keep Swift's fail-closed runtime gate aligned with this contract export."""
+    source = SWIFT_SCORER.read_text()
+    updated, replacements = re.subn(
+        r'(public static let compiledScorerVersion = ")[0-9a-f]{64}("$)',
+        rf'\g<1>{scorer_version}\2',
+        source,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if replacements != 1:
+        raise RuntimeError("expected exactly one Swift compiled scorer version")
+    if updated != source:
+        SWIFT_SCORER.write_text(updated)
+
+
 def role_fixture(name: str, rows: list[dict], profile: dict) -> dict:
     resolved = resolve_scored_rows(rows, profile)
     return {
@@ -87,9 +110,14 @@ def role_fixture(name: str, rows: list[dict], profile: dict) -> dict:
     }
 
 
-def export(out: Path) -> dict[str, object]:
-    dataset = json.loads(PRIVATE_DATASET.read_text())
+def export(
+    out: Path,
+    generated_swift: Path = GENERATED_SWIFT,
+    dataset_path: Path = PRIVATE_DATASET,
+) -> dict[str, object]:
+    dataset = json.loads(dataset_path.read_text())
     scorer_version = scorer_contract_version()
+    synchronize_compiled_scorer_version(scorer_version)
     profile = build_portable_profile(
         dataset["observations"],
         dataset_generated_at=dataset["generated_at"],
@@ -119,6 +147,32 @@ def export(out: Path) -> dict[str, object]:
     }
     stateful_candidates = [{**candidate, **state} for candidate in FIXTURE_CANDIDATES]
     comparison = compare_explorer_candidates(stateful_candidates, profile)
+    adversarial_candidates = [
+        {
+            **stateful_candidates[0],
+            "id": "remote-only-family",
+            "name": "Remote-only descriptor",
+            "descriptors": ["unmapped remote descriptor"],
+            "pre_matched_families": ["fruit.tropical"],
+        },
+        {**stateful_candidates[0], "id": "cocoa-label", "name": "Cocoa", "descriptors": ["cocoa"]},
+        {**stateful_candidates[0], "id": "pome-label", "name": "Pome", "descriptors": ["green apple"]},
+        {
+            **stateful_candidates[0],
+            "id": "multi-origin-no-origin-reason",
+            "name": "Multi-origin blend",
+            "origin": "",
+            "is_multi_origin_blend": True,
+            "confirmed_fields": ["roaster", "name", "process", "flavor_notes"],
+            "field_provenance": {
+                "roaster": "userEntered", "name": "userEntered",
+                "process": "userEntered", "flavor_notes": "userEntered",
+            },
+        },
+    ]
+    all_score_candidates = stateful_candidates + adversarial_candidates
+    all_scores = compare_explorer_candidates(all_score_candidates, profile)
+    all_scores_by_id = {row["candidate_id"]: row for row in all_scores["ranking"]}
     null_frontier_candidates = [
         {**stateful_candidates[0], "id": "tea-a", "name": "Tea A", "descriptors": ["black tea"]},
         {**stateful_candidates[1], "id": "tea-b", "name": "Tea B", "descriptors": ["oolong"]},
@@ -130,6 +184,25 @@ def export(out: Path) -> dict[str, object]:
         {**stateful_candidates[0], "id": "unresolved", "unresolved_fields": ["origin"]},
         {**stateful_candidates[0], "id": "missing-provenance", "field_provenance": {}},
         {**stateful_candidates[0], "id": "unknown-note", "descriptors": ["silky"]},
+        {
+            **stateful_candidates[0], "id": "invalid-remote-family",
+            "descriptors": ["unmapped remote descriptor"],
+            "pre_matched_families": ["invented.family"],
+        },
+        {
+            **stateful_candidates[0],
+            "id": "explicit-multi-origin-blend",
+            "name": "Boulder Blend",
+            "origin": "",
+            "is_multi_origin_blend": True,
+            "confirmed_fields": ["roaster", "name", "process", "flavor_notes"],
+            "field_provenance": {
+                "roaster": "userEntered",
+                "name": "userEntered",
+                "process": "userEntered",
+                "flavor_notes": "userEntered",
+            },
+        },
     ]
     fixtures = {
         "schema_version": 1,
@@ -138,12 +211,26 @@ def export(out: Path) -> dict[str, object]:
         "score_cases": [
             {
                 "candidate": candidate,
-                "expected": next(
-                    row for row in comparison["ranking"]
+                "expected": {
+                    **next(
+                    row for row in all_scores["ranking"]
                     if row["candidate_id"] == candidate["id"]
-                ),
+                    ),
+                    "recommendation_reason": recommendation_reason(
+                        next(row for row in all_scores["ranking"] if row["candidate_id"] == candidate["id"]),
+                        frontier=False,
+                    ),
+                    "family_labels": [
+                        FAMILY_NAMES.get(family, family)
+                        for family in next(
+                            row for row in all_scores["ranking"]
+                            if row["candidate_id"] == candidate["id"]
+                        )["descriptor_categories"]
+                    ],
+                },
             }
-            for candidate in stateful_candidates
+            for candidate in all_score_candidates
+            if candidate["id"] in all_scores_by_id
         ],
         "comparison_cases": [
             {
@@ -242,8 +329,12 @@ def export(out: Path) -> dict[str, object]:
 
     out.mkdir(parents=True, exist_ok=True)
     profile_data = pretty_bytes(profile)
+    unsigned_profile = dict(profile)
+    unsigned_profile.pop("profile_id", None)
+    canonical_profile_data = canonical_bytes(unsigned_profile)
     fixture_data = pretty_bytes(fixtures)
     (out / "profile-prior.json").write_bytes(profile_data)
+    (out / "profile-canonical.json").write_bytes(canonical_profile_data)
     (out / "profile-parity-fixtures.json").write_bytes(fixture_data)
 
     manifest = {
@@ -253,8 +344,13 @@ def export(out: Path) -> dict[str, object]:
         "lexicon_version": profile["lexicon_version"],
         "swift_scorer_source_sha256": sha256(SWIFT_SCORER.read_bytes()),
         "python_scorer_source_sha256": sha256(REFERENCE_SCORER.read_bytes()),
+        "release_source_identity": sha256(canonical_bytes({
+            path.relative_to(ROOT).as_posix(): sha256(path.read_bytes())
+            for path in APP_IDENTITY_SOURCES
+        })),
         "files": {
             "profile-prior.json": sha256(profile_data),
+            "profile-canonical.json": sha256(canonical_profile_data),
             "profile-parity-fixtures.json": sha256(fixture_data),
         },
     }
@@ -270,27 +366,32 @@ enum BeanExplorerGeneratedContract {{
     static let lexiconVersion = "{profile["lexicon_version"]}"
     static let manifestSHA256 = "{sha256(manifest_data)}"
     static let profileSHA256 = "{manifest["files"]["profile-prior.json"]}"
+    static let canonicalProfileSHA256 = "{manifest["files"]["profile-canonical.json"]}"
     static let fixtureSHA256 = "{manifest["files"]["profile-parity-fixtures.json"]}"
     static let swiftScorerSourceSHA256 = "{manifest["swift_scorer_source_sha256"]}"
     static let pythonScorerSourceSHA256 = "{manifest["python_scorer_source_sha256"]}"
+    static let releaseSourceIdentity = "{manifest["release_source_identity"]}"
 }}
 '''
-    GENERATED_SWIFT.write_text(swift_contract)
+    generated_swift.parent.mkdir(parents=True, exist_ok=True)
+    generated_swift.write_text(swift_contract)
     return {
         "out": str(out),
         "profile_id": profile["profile_id"],
         "rated_observations": profile["evidence_base"]["rated_observations"],
         "files": manifest["files"],
         "manifest_sha256": sha256(manifest_data),
-        "swift_contract": str(GENERATED_SWIFT),
+        "swift_contract": str(generated_swift),
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--swift-contract", type=Path, default=GENERATED_SWIFT)
+    parser.add_argument("--dataset", type=Path, default=PRIVATE_DATASET)
     args = parser.parse_args()
-    print(json.dumps(export(args.out), ensure_ascii=False, indent=2))
+    print(json.dumps(export(args.out, args.swift_contract, args.dataset), ensure_ascii=False, indent=2))
     return 0
 
 

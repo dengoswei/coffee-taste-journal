@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rank a candidate bean list against the current profile, deterministically.
+"""Rank candidates against the App-aligned profile, with optional private sensitivity.
 
 Every number comes from the deterministic prior + ground_recommendation
 (lock_to_prior=True) — the same grounded path the eval harness scores. The
@@ -23,6 +23,7 @@ from evaluate_coffee_taste_prompts import (  # noqa: E402
     TOP_TIER_MIN_OBSERVATIONS,
     build_evidence_packet,
     build_profile_contract,
+    candidate_prior,
     enrich_candidates_with_analogs,
     ground_profile,
     ground_recommendation,
@@ -30,6 +31,14 @@ from evaluate_coffee_taste_prompts import (  # noqa: E402
     score_recommendation,
     shortlist_live_candidates,
     validate_model_narrative,
+)
+from portable_coffee_rank import (  # noqa: E402
+    compare_explorer_candidates,
+    normalized_candidate,
+    recommendation_reason,
+    resolve_scored_rows,
+    scorer_contract_version,
+    validate_profile,
 )
 
 PRIVATE = REPO / "private" / "coffee_taste"
@@ -42,6 +51,12 @@ def main() -> int:
         type=Path,
         default=PRIVATE / "live_candidates.json",
         help="Candidate list JSON ({'candidates': [...]}).",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("portable_profile", "private_full"),
+        default="portable_profile",
+        help="App-aligned portable baseline (default) or separately labeled private sensitivity.",
     )
     parser.add_argument(
         "--narrative",
@@ -57,113 +72,50 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    dataset = json.loads((PRIVATE / "dataset.json").read_text())
     live = json.loads(args.candidates.read_text())
+    if args.mode == "portable_profile":
+        profile_path = REPO / "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json"
+        portable_profile = json.loads(profile_path.read_text())
+        validate_profile(portable_profile, scorer_version=scorer_contract_version())
+        candidates = [dict(raw) for raw in live["candidates"]]
+        result = compare_explorer_candidates(candidates, portable_profile)
+        result["scope"] = args.scope
+        out = PRIVATE / "current_portable_recommendations.json"
+        out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+        print(json.dumps({**result, "report": str(out)}, ensure_ascii=False, indent=2))
+        return 0
+
+    dataset = json.loads((PRIVATE / "dataset.json").read_text())
     observations = dataset["observations"]
-    valid_ids = {item["id"] for item in observations}
-    packet = build_evidence_packet(observations)
-    contract = build_profile_contract(observations)
-    cases_path = PRIVATE / "eval_cases.json"
-    assertions = (
-        json.loads(cases_path.read_text()).get("profile_assertions", {})
-        if cases_path.exists() else {}
+    app_profile = json.loads(
+        (REPO / "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json").read_text()
     )
+    validate_profile(app_profile, scorer_version=scorer_contract_version())
+    portable = compare_explorer_candidates(live["candidates"], app_profile)
+    portable_by_id = {row["candidate_id"]: row for row in portable["ranking"]}
+    allowed_ids = set(portable_by_id)
+    scored_candidates = []
+    for raw_candidate in live["candidates"]:
+        if raw_candidate["id"] not in allowed_ids:
+            continue
+        candidate = normalized_candidate(raw_candidate, app_profile)
+        scored_candidates.append(candidate_prior(
+            candidate, {}, observations, portable_profile=app_profile,
+        ))
 
-    profile = ground_profile({"summary": {}}, contract, keep_model_summary=False)
-    if args.narrative is not None:
-        summary = json.loads(args.narrative.read_text())
-        if validate_model_narrative(summary, contract, assertions) == []:
-            profile = ground_profile(
-                {"summary": summary}, contract,
-                keep_model_summary=True, assertions=assertions,
-            )
-
-    shortlisted = shortlist_live_candidates(live["candidates"], packet, observations)
-    shortlisted = enrich_candidates_with_analogs(shortlisted, observations)
-
-    rows = []
-    for candidate in shortlisted:
+    resolution_rows = []
+    for candidate in scored_candidates:
         prior = candidate["deterministic_prior"]
-        rows.append({
-            "candidate_id": candidate["id"],
-            "fit_score": prior["fit_score"],
-            "novelty_score": prior["novelty_score"],
-            "confidence": prior.get("confidence", 0.55),
-            "short_reason": "deterministic prior",
+        baseline = portable_by_id[candidate["id"]]
+        resolution_rows.append({
+            **baseline,
+            "profile_fit_score": prior["personalized_fit_score"],
+            "profile_novelty_score": prior["personalized_novelty_score"],
         })
-    if not rows:
-        print(json.dumps({"error": "no candidate passed the shortlist gate"}))
-        return 1
-    rows.sort(key=lambda row: -row["fit_score"])
-    safe_id = rows[0]["candidate_id"]
-    frontier_pool = [row for row in rows if row["candidate_id"] != safe_id]
-    frontier_id = (
-        max(
-            frontier_pool,
-            key=lambda row: row["novelty_score"] * 0.55 + row["fit_score"] * 0.45,
-        )["candidate_id"]
-        if frontier_pool else safe_id
-    )
-
-    raw = {
-        "safe_match": {
-            "candidate_id": safe_id,
-            "expected_liking": int(round(rows[0]["fit_score"])),
-            "confidence": rows[0]["confidence"],
-            "reasons": ["generation stand-in"],
-            "evidence_ids": [],
-            "risks": [],
-            "brew_watchpoints": [],
-        },
-        "frontier_pick": {
-            "candidate_id": frontier_id,
-            "expected_liking": 0,
-            "confidence": 0.5,
-            "reasons": ["generation stand-in"],
-            "evidence_ids": [],
-            "risks": [],
-            "brew_watchpoints": [],
-            "novelty_dimensions": ["stand-in"],
-            "bridge_to_profile": ["stand-in"],
-        },
-        "ranking": rows,
-        "caveats": [],
-    }
-    constraints = {
-        "different_roasters": False,
-        "purchase_scope": args.scope,
-        "roles": ["safe_match", "frontier_pick"],
-    }
-    grounded = ground_recommendation(
-        raw, shortlisted, valid_ids, constraints, profile, lock_to_prior=True,
-    )
-    score = score_recommendation(
-        grounded,
-        {item["id"] for item in shortlisted},
-        {item["id"]: item["roaster"] for item in shortlisted},
-        valid_ids,
-        None,
-        constraints,
-        ordering_source=raw,
-    )
-
-    out_md = PRIVATE / "current_profile_and_recommendations.md"
-    render_current_report(
-        out_md, dataset, profile, grounded, shortlisted,
-        "deterministic grounding (lock_to_prior)",
-    )
-    (PRIVATE / "current_recommendations.json").write_text(
-        json.dumps({"grounded": grounded, "score": score}, ensure_ascii=False, indent=2) + "\n"
-    )
-
-    top_tier_families = {
-        row["category"]
-        for row in packet.get("top_tier_family_stats", [])
-        if row["top_tier_count"] >= TOP_TIER_MIN_OBSERVATIONS
-    }
-    by_id = {item["id"]: item for item in shortlisted}
+    resolved = resolve_scored_rows(resolution_rows, app_profile)
+    by_id = {item["id"]: item for item in scored_candidates}
     breakdown = []
-    for row in grounded["ranking"]:
+    for row in resolved["ranking"]:
         candidate = by_id[row["candidate_id"]]
         prior = candidate["deterministic_prior"]
         match = candidate.get("direct_history_match") or {}
@@ -171,21 +123,24 @@ def main() -> int:
             "id": row["candidate_id"],
             "roaster": candidate.get("roaster"),
             "name": candidate.get("name"),
-            "fit": round(row["fit_score"], 1),
-            "novelty": round(row["novelty_score"], 1),
-            "profile_fit": prior["profile_fit_score"],
-            "profile_novelty": prior["profile_novelty_score"],
+            "fit": prior["personalized_fit_score"],
+            "novelty": prior["personalized_novelty_score"],
+            "baseline": {
+                "score_mode": "portable_profile",
+                "profile_fit": prior["profile_fit_score"],
+                "profile_novelty": prior["profile_novelty_score"],
+            },
             "history_adjustment": prior["history_adjustment"],
             "descriptor_categories": candidate.get("descriptor_categories", []),
-            "top_tier_hits": sorted(
-                top_tier_families.intersection(
-                    candidate.get("descriptor_categories", [])
-                )
-            ),
+            "unmatched_descriptors": portable_by_id[row["candidate_id"]].get("unmatched_descriptors", []),
+            "top_tier_hits": portable_by_id[row["candidate_id"]]["top_tier_hits"],
+            "familiar_bridges": portable_by_id[row["candidate_id"]]["familiar_bridges"],
+            "novelty_dimensions": portable_by_id[row["candidate_id"]]["novelty_dimensions"],
             "bonuses": {
                 "quality_claim": prior["quality_claim_bonus"],
                 "direct_history": prior["direct_history_bonus"],
                 "top_tier_affinity": prior["top_tier_affinity_bonus"],
+                "estate_signature": portable_by_id[row["candidate_id"]]["components"]["estate_signature_bonus"],
                 "roaster_affinity": prior["roaster_affinity_bonus"],
             },
             "history_match": {
@@ -196,16 +151,34 @@ def main() -> int:
             },
         })
 
-    print(json.dumps({
+    reason_rows = {row["candidate_id"]: row for row in resolved["ranking"]}
+    result = {
         "score_mode": "private_full",
-        "safe_match": grounded["safe_match"]["candidate_id"],
-        "frontier_pick": grounded["frontier_pick"]["candidate_id"],
-        "contract_score": score["score"],
-        "grounding_adjustments": grounded["grounding_adjustments"],
-        "top_tier_families": sorted(top_tier_families),
+        "baseline_score_mode": "portable_profile",
+        "profile_id": app_profile["profile_id"],
+        "scorer_version": app_profile["scorer_version"],
+        "history_adjustment_available": True,
+        "scope": args.scope,
+        "excluded": portable["excluded"],
+        "best_supported_match": resolved["best_supported_match"],
+        "top_fit_candidates": resolved["top_fit_candidates"],
+        "frontier_pick": resolved["frontier_pick"],
+        "similar_fit_bands": resolved["similar_fit_bands"],
+        "recommendation_reasons": {
+            "top_fit_candidates": {
+                candidate_id: recommendation_reason(reason_rows[candidate_id], frontier=False)
+                for candidate_id in resolved["top_fit_candidates"]
+            },
+            "frontier_pick": (
+                recommendation_reason(reason_rows[resolved["frontier_pick"]], frontier=True)
+                if resolved["frontier_pick"] else None
+            ),
+        },
         "ranking": breakdown,
-        "report": str(out_md),
-    }, ensure_ascii=False, indent=2))
+    }
+    out = PRIVATE / "current_recommendations.json"
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps({**result, "report": str(out)}, ensure_ascii=False, indent=2))
     return 0
 
 

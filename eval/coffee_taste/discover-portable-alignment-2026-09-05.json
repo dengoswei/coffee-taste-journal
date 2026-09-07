@@ -1,0 +1,1025 @@
+{
+  "schema_version": 1,
+  "profile_id": "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e",
+  "scorer_version": "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4",
+  "candidates": [
+    {
+      "id": "monogram_takesi_java_washed",
+      "roaster": "Monogram Coffee",
+      "name": "Takesi Java Washed",
+      "origin": "Bolivia",
+      "farm": "Finca Takesi / Agro Takesi",
+      "variety": "Java",
+      "process": "Washed",
+      "descriptors": [
+        "苹果花",
+        "apple blossom",
+        "蜜橘",
+        "mandarin",
+        "甘蔗蔗糖",
+        "cane sugar"
+      ],
+      "descriptors_zh": [
+        "苹果花",
+        "蜜橘",
+        "甘蔗蔗糖"
+      ],
+      "descriptors_en": [
+        "apple blossom",
+        "mandarin",
+        "cane sugar"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "prodigal_boulder_blend",
+      "roaster": "Prodigal Coffee",
+      "name": "Boulder Blend",
+      "origin": "Unknown",
+      "farm": null,
+      "variety": "Blend",
+      "process": "Blend",
+      "descriptors": [
+        "果香充沛",
+        "酸质明亮",
+        "整体均衡",
+        "bright acidity",
+        "balanced"
+      ],
+      "descriptors_zh": [
+        "果香充沛",
+        "酸质明亮",
+        "整体均衡"
+      ],
+      "descriptors_en": [
+        "bright fruit",
+        "bright acidity",
+        "balanced"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": true,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "prodigal_jorge_rojas_16_hour_gesha",
+      "roaster": "Prodigal Coffee",
+      "name": "Jorge Rojas 16-Hour Gesha",
+      "origin": "Colombia",
+      "region": "Tolima",
+      "farm": "El Jardín",
+      "variety": "Gesha",
+      "process": "Washed",
+      "descriptors": [
+        "树莓",
+        "raspberry",
+        "葡萄干",
+        "raisin",
+        "奶油质感",
+        "creamy mouthfeel"
+      ],
+      "descriptors_zh": [
+        "树莓",
+        "葡萄干",
+        "奶油质感"
+      ],
+      "descriptors_en": [
+        "raspberry",
+        "raisin",
+        "creamy mouthfeel"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "prodigal_habtamu_danche_washed",
+      "roaster": "Prodigal Coffee",
+      "name": "Habtamu Danche Washed",
+      "origin": "Ethiopia",
+      "region": "Kiambu (seller card; conflicts with Ethiopia title/body)",
+      "farm": "Habtamu Fikadu Aga",
+      "variety": "SL28 / Ruiru 11 (seller card)",
+      "process": "Washed",
+      "descriptors": [
+        "杏",
+        "apricot",
+        "菠萝",
+        "pineapple",
+        "茉莉花",
+        "jasmine"
+      ],
+      "descriptors_zh": [
+        "杏",
+        "菠萝",
+        "茉莉花"
+      ],
+      "descriptors_en": [
+        "apricot",
+        "pineapple",
+        "jasmine"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "prodigal_muburi_ab_washed",
+      "roaster": "Prodigal Coffee",
+      "name": "Muburi AB Washed",
+      "origin": "Kenya",
+      "region": "Kiambu",
+      "farm": "Muburi",
+      "variety": "SL28 / Ruiru 11",
+      "process": "Washed",
+      "descriptors": [
+        "石榴",
+        "pomegranate",
+        "糖煮樱桃",
+        "candied cherry",
+        "李子",
+        "plum"
+      ],
+      "descriptors_zh": [
+        "石榴",
+        "糖煮樱桃",
+        "李子"
+      ],
+      "descriptors_en": [
+        "pomegranate",
+        "candied cherry",
+        "plum"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_don_eduardo_washed_catuai",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Don Eduardo Estate Washed Catuai",
+      "origin": "Panama",
+      "region": "Boquete",
+      "farm": "Don Eduardo Estate",
+      "variety": "Catuai",
+      "process": "Washed",
+      "descriptors": [
+        "甜柑橘皮",
+        "sweet orange peel",
+        "淡焦糖",
+        "light caramel",
+        "杏仁",
+        "almond"
+      ],
+      "descriptors_zh": [
+        "甜柑橘皮",
+        "淡焦糖",
+        "杏仁"
+      ],
+      "descriptors_en": [
+        "sweet orange peel",
+        "light caramel",
+        "almond"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_natural_caturra",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Savage Natural Caturra",
+      "origin": "Panama",
+      "region": "Boquete",
+      "farm": null,
+      "variety": "Caturra",
+      "process": "Natural",
+      "descriptors": [
+        "热带水果",
+        "tropical fruit",
+        "烤杏仁",
+        "roasted almond",
+        "椰子",
+        "coconut"
+      ],
+      "descriptors_zh": [
+        "热带水果",
+        "烤杏仁",
+        "椰子"
+      ],
+      "descriptors_en": [
+        "tropical fruit",
+        "roasted almond",
+        "coconut"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_washed_caturra",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Savage Washed Caturra",
+      "origin": "Panama",
+      "region": "Boquete",
+      "farm": null,
+      "variety": "Caturra",
+      "process": "Washed",
+      "descriptors": [
+        "甜柑橘",
+        "sweet orange",
+        "麦卢卡蜂蜜",
+        "manuka honey",
+        "杏仁黄油",
+        "almond butter"
+      ],
+      "descriptors_zh": [
+        "甜柑橘",
+        "麦卢卡蜂蜜",
+        "杏仁黄油"
+      ],
+      "descriptors_en": [
+        "sweet orange",
+        "manuka honey",
+        "almond butter"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_finca_deborah_interstellar_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Interstellar Gesha",
+      "origin": "Panama",
+      "region": "Chiriquí",
+      "farm": "Finca Deborah",
+      "variety": "Gesha",
+      "process": "Natural",
+      "descriptors": [
+        "金银花",
+        "honeysuckle",
+        "炖樱桃",
+        "stewed cherry",
+        "玫瑰茶",
+        "rose tea"
+      ],
+      "descriptors_zh": [
+        "金银花",
+        "炖樱桃",
+        "玫瑰茶"
+      ],
+      "descriptors_en": [
+        "honeysuckle",
+        "stewed cherry",
+        "rose tea"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_finca_deborah_afterglow_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Afterglow Gesha",
+      "origin": "Panama",
+      "region": "Chiriquí",
+      "farm": "Finca Deborah",
+      "variety": "Gesha",
+      "process": "Natural",
+      "descriptors": [
+        "香槟",
+        "champagne",
+        "草莓",
+        "strawberry",
+        "奶油",
+        "cream"
+      ],
+      "descriptors_zh": [
+        "香槟",
+        "草莓",
+        "奶油"
+      ],
+      "descriptors_en": [
+        "champagne",
+        "strawberry",
+        "cream"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_finca_deborah_terroir_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Terroir Gesha",
+      "origin": "Panama",
+      "region": "Chiriquí",
+      "farm": "Finca Deborah",
+      "variety": "Gesha",
+      "process": "Washed",
+      "descriptors": [
+        "佛手柑",
+        "bergamot",
+        "茉莉",
+        "jasmine",
+        "桃子",
+        "peach",
+        "红茶",
+        "black tea"
+      ],
+      "descriptors_zh": [
+        "佛手柑",
+        "茉莉",
+        "桃子",
+        "红茶"
+      ],
+      "descriptors_en": [
+        "bergamot",
+        "jasmine",
+        "peach",
+        "black tea"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_finca_deborah_echo_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Echo Gesha",
+      "origin": "Panama",
+      "region": "Chiriquí",
+      "farm": "Finca Deborah",
+      "variety": "Gesha",
+      "process": "CM果皮茶共发酵混合水洗",
+      "descriptors": [
+        "覆盆子",
+        "raspberry",
+        "血橙",
+        "blood orange",
+        "茉莉花",
+        "jasmine"
+      ],
+      "descriptors_zh": [
+        "覆盆子",
+        "血橙",
+        "茉莉花"
+      ],
+      "descriptors_en": [
+        "raspberry",
+        "blood orange",
+        "jasmine"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "savage_finca_deborah_illumination_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Illumination Gesha",
+      "origin": "Panama",
+      "region": "Chiriquí",
+      "farm": "Finca Deborah",
+      "variety": "Gesha",
+      "process": "Carbonic Maceration",
+      "descriptors": [
+        "成熟浆果",
+        "ripe berries",
+        "热带水果",
+        "tropical fruit",
+        "柑橘皮",
+        "citrus peel"
+      ],
+      "descriptors_zh": [
+        "成熟浆果",
+        "热带水果",
+        "柑橘皮"
+      ],
+      "descriptors_en": [
+        "ripe berries",
+        "tropical fruit",
+        "citrus peel"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "sey_alejandrina_maytan_sl9_washed",
+      "roaster": "SEY",
+      "name": "Alejandrina Maytan SL9 Washed",
+      "origin": "Peru",
+      "region": "Cusco, Amaybamba, Inkawasi",
+      "farm": "Kukipata",
+      "variety": "SL9",
+      "process": "Washed",
+      "descriptors": [
+        "热带水果",
+        "yellow tropical fruit",
+        "草莓",
+        "strawberry",
+        "柔和酸质",
+        "soft but lifting acidity"
+      ],
+      "descriptors_zh": [
+        "热带水果",
+        "草莓",
+        "柔和酸质"
+      ],
+      "descriptors_en": [
+        "yellow tropical fruit",
+        "strawberry",
+        "soft but lifting acidity"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "sey_mate_matiwos_keramo_honey",
+      "roaster": "SEY",
+      "name": "Mate Matiwos Keramo 74158 Honey",
+      "origin": "Ethiopia",
+      "region": "Sidama",
+      "farm": "Keramo",
+      "variety": "74158",
+      "process": "Honey",
+      "descriptors": [
+        "浆果",
+        "berries",
+        "热带水果",
+        "tropical fruit",
+        "佛手柑",
+        "bergamot"
+      ],
+      "descriptors_zh": [
+        "浆果",
+        "热带水果",
+        "佛手柑"
+      ],
+      "descriptors_en": [
+        "berries",
+        "tropical fruit",
+        "bergamot"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "farm": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "sey_susan_meneses_pink_bourbon_washed",
+      "roaster": "SEY",
+      "name": "Susan Meneses Pink Bourbon Washed",
+      "origin": "Colombia",
+      "region": "Huila, San Adolfo",
+      "farm": null,
+      "variety": "Pink Bourbon",
+      "process": "Washed",
+      "descriptors": [
+        "洛神花",
+        "hibiscus",
+        "蓝莓",
+        "blueberry",
+        "手指柠檬",
+        "finger lime"
+      ],
+      "descriptors_zh": [
+        "洛神花",
+        "蓝莓",
+        "手指柠檬"
+      ],
+      "descriptors_en": [
+        "hibiscus",
+        "blueberry",
+        "finger lime"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "userEntered",
+        "name": "userEntered",
+        "origin": "userEntered",
+        "process": "userEntered",
+        "flavor_notes": "userEntered",
+        "variety": "userEntered"
+      },
+      "unresolved_fields": []
+    }
+  ],
+  "expected": {
+    "ranking": [
+      "savage_finca_deborah_illumination_gesha",
+      "savage_finca_deborah_echo_gesha",
+      "savage_finca_deborah_interstellar_gesha",
+      "savage_finca_deborah_terroir_gesha",
+      "savage_don_eduardo_washed_catuai",
+      "savage_washed_caturra",
+      "savage_natural_caturra",
+      "savage_finca_deborah_afterglow_gesha",
+      "prodigal_jorge_rojas_16_hour_gesha",
+      "sey_mate_matiwos_keramo_honey",
+      "sey_alejandrina_maytan_sl9_washed",
+      "sey_susan_meneses_pink_bourbon_washed",
+      "prodigal_muburi_ab_washed",
+      "prodigal_habtamu_danche_washed",
+      "monogram_takesi_java_washed"
+    ],
+    "best": "savage_finca_deborah_illumination_gesha",
+    "top_fit_candidates": [
+      "savage_finca_deborah_illumination_gesha"
+    ],
+    "frontier": "monogram_takesi_java_washed",
+    "excluded": [
+      {
+        "candidate_id": "prodigal_boulder_blend",
+        "reason": "Add at least one seller flavor note recognized by the profile."
+      }
+    ],
+    "scores": {
+      "savage_finca_deborah_illumination_gesha": {
+        "fit": 73.9,
+        "novelty": 10.0,
+        "families": [
+          "fruit.berry",
+          "fruit.citrus",
+          "fruit.tropical"
+        ],
+        "novelty_dimensions": []
+      },
+      "savage_finca_deborah_echo_gesha": {
+        "fit": 72.8,
+        "novelty": 10.0,
+        "families": [
+          "floral",
+          "fruit.berry",
+          "fruit.citrus"
+        ],
+        "novelty_dimensions": []
+      },
+      "savage_finca_deborah_interstellar_gesha": {
+        "fit": 72.1,
+        "novelty": 10.0,
+        "families": [
+          "floral",
+          "fruit.stone",
+          "tea"
+        ],
+        "novelty_dimensions": []
+      },
+      "savage_finca_deborah_terroir_gesha": {
+        "fit": 71.7,
+        "novelty": 10.0,
+        "families": [
+          "floral",
+          "fruit.citrus",
+          "fruit.stone",
+          "tea"
+        ],
+        "novelty_dimensions": []
+      },
+      "savage_don_eduardo_washed_catuai": {
+        "fit": 71.5,
+        "novelty": 18.3,
+        "families": [
+          "cocoa_nut",
+          "fruit.citrus",
+          "sweet.browning"
+        ],
+        "novelty_dimensions": [
+          "flavor families with sparse snapshot coverage"
+        ]
+      },
+      "savage_washed_caturra": {
+        "fit": 71.5,
+        "novelty": 18.3,
+        "families": [
+          "cocoa_nut",
+          "fruit.citrus",
+          "sweet.browning"
+        ],
+        "novelty_dimensions": [
+          "flavor families with sparse snapshot coverage"
+        ]
+      },
+      "savage_natural_caturra": {
+        "fit": 70.4,
+        "novelty": 22.5,
+        "families": [
+          "cocoa_nut",
+          "fruit.tropical"
+        ],
+        "novelty_dimensions": [
+          "flavor families with sparse snapshot coverage"
+        ]
+      },
+      "savage_finca_deborah_afterglow_gesha": {
+        "fit": 70.3,
+        "novelty": 10.0,
+        "families": [
+          "fruit.berry",
+          "fruit.grape"
+        ],
+        "novelty_dimensions": []
+      },
+      "prodigal_jorge_rojas_16_hour_gesha": {
+        "fit": 69.3,
+        "novelty": 10.0,
+        "families": [
+          "fruit.berry",
+          "fruit.dried"
+        ],
+        "novelty_dimensions": []
+      },
+      "sey_mate_matiwos_keramo_honey": {
+        "fit": 68.6,
+        "novelty": 10.0,
+        "families": [
+          "fruit.berry",
+          "fruit.citrus",
+          "fruit.tropical"
+        ],
+        "novelty_dimensions": []
+      },
+      "sey_alejandrina_maytan_sl9_washed": {
+        "fit": 68.0,
+        "novelty": 10.0,
+        "families": [
+          "fruit.berry",
+          "fruit.tropical"
+        ],
+        "novelty_dimensions": []
+      },
+      "sey_susan_meneses_pink_bourbon_washed": {
+        "fit": 68.0,
+        "novelty": 10.0,
+        "families": [
+          "floral",
+          "fruit.berry",
+          "fruit.citrus"
+        ],
+        "novelty_dimensions": []
+      },
+      "prodigal_muburi_ab_washed": {
+        "fit": 67.9,
+        "novelty": 10.0,
+        "families": [
+          "fruit.berry",
+          "fruit.stone"
+        ],
+        "novelty_dimensions": []
+      },
+      "prodigal_habtamu_danche_washed": {
+        "fit": 67.7,
+        "novelty": 10.0,
+        "families": [
+          "floral",
+          "fruit.stone",
+          "fruit.tropical"
+        ],
+        "novelty_dimensions": []
+      },
+      "monogram_takesi_java_washed": {
+        "fit": 67.0,
+        "novelty": 27.5,
+        "families": [
+          "floral",
+          "fruit.citrus",
+          "sweet.browning"
+        ],
+        "novelty_dimensions": [
+          "an origin absent from this profile snapshot"
+        ]
+      }
+    },
+    "recommendation_reasons": {
+      "best_supported_match": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "frontier_pick": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees, while adding an origin absent from this profile snapshot for exploration. Seller notes are claims, not guaranteed cup results.",
+      "top_fit_candidates": {
+        "savage_finca_deborah_illumination_gesha": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results."
+      }
+    },
+    "all_candidate_reasons": {
+      "savage_finca_deborah_illumination_gesha": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "savage_finca_deborah_echo_gesha": "Why this pick: its seller notes connect to Berries, Citrus, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "savage_finca_deborah_interstellar_gesha": "Why this pick: its seller notes connect to Stone fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "savage_finca_deborah_terroir_gesha": "Why this pick: its seller notes connect to Citrus, Stone fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "savage_don_eduardo_washed_catuai": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "savage_washed_caturra": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "savage_natural_caturra": "Why this pick: its seller notes connect to Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "savage_finca_deborah_afterglow_gesha": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "prodigal_jorge_rojas_16_hour_gesha": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "sey_mate_matiwos_keramo_honey": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "sey_alejandrina_maytan_sl9_washed": "Why this pick: its seller notes connect to Berries, Tropical fruit, which recur in your higher-rated coffees. Unrecognized original seller terms did not affect Fit: 柔和酸质, soft but lifting acidity. Seller notes are claims, not guaranteed cup results.",
+      "sey_susan_meneses_pink_bourbon_washed": "Why this pick: its seller notes connect to Berries, Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "prodigal_muburi_ab_washed": "Why this pick: its seller notes connect to Berries, Stone fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "prodigal_habtamu_danche_washed": "Why this pick: its seller notes connect to Stone fruit, Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "monogram_takesi_java_washed": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results."
+    }
+  },
+  "language_parity": {
+    "status": "passed",
+    "variants": [
+      "zh",
+      "en",
+      "bilingual"
+    ],
+    "asserted_fields": [
+      "families",
+      "fit",
+      "novelty",
+      "ranking",
+      "eligibility"
+    ]
+  }
+}

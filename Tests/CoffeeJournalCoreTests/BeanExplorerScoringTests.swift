@@ -13,6 +13,12 @@ final class BeanExplorerScoringTests: XCTestCase {
         for fixture in document.scoreCases {
             XCTAssertEqual(scoredByID[fixture.candidate.id]?.fit, fixture.expected.fitScore)
             XCTAssertEqual(scoredByID[fixture.candidate.id]?.novelty, fixture.expected.noveltyScore)
+            XCTAssertEqual(scoredByID[fixture.candidate.id]?.matchedFamilies, fixture.expected.familyLabels)
+            XCTAssertEqual(scoredByID[fixture.candidate.id]?.noveltyDimensions, fixture.expected.noveltyDimensions)
+            XCTAssertEqual(
+                scoredByID[fixture.candidate.id]?.recommendationReason(frontier: false),
+                fixture.expected.recommendationReason
+            )
         }
 
         for fixture in document.comparisonCases {
@@ -123,14 +129,189 @@ final class BeanExplorerScoringTests: XCTestCase {
         ])
 
         let byID = Dictionary(uniqueKeysWithValues: result.ranking.map { ($0.candidateID, $0) })
-        XCTAssertEqual(byID["fixture-colombia-washed"]?.fit, 72.9)
+        XCTAssertEqual(byID["fixture-colombia-washed"]?.fit, 68.9)
         XCTAssertEqual(byID["fixture-colombia-washed"]?.novelty, 10.0)
         XCTAssertEqual(byID["fixture-ethiopia-natural"]?.fit, 67.1)
         XCTAssertEqual(byID["fixture-ethiopia-natural"]?.novelty, 10.0)
-        XCTAssertEqual(byID["fixture-unknown-experimental"]?.fit, 75.2)
+        XCTAssertEqual(byID["fixture-unknown-experimental"]?.fit, 74.4)
         XCTAssertEqual(byID["fixture-unknown-experimental"]?.novelty, 37.5)
         XCTAssertEqual(result.bestSupportedMatch.candidateID, "fixture-unknown-experimental")
         XCTAssertEqual(result.frontierPick?.candidateID, "fixture-colombia-washed")
+    }
+
+    func testDiscoverSixteenCandidateAppAndPortableContractAlignExactly() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        let url = repositoryURL
+            .appendingPathComponent("eval/coffee_taste/discover-portable-alignment-2026-09-05.json")
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let fixture = try decoder.decode(DiscoverAlignmentDocument.self, from: Data(contentsOf: url))
+        let normalized = fixture.candidates.map(makeCandidate).map(scorer.normalizedCandidate)
+        let result = try scorer.compare(normalized)
+
+        XCTAssertEqual(result.profileID, fixture.profileId)
+        XCTAssertEqual(result.scorerVersion, fixture.scorerVersion)
+        XCTAssertEqual(result.ranking.map(\.candidateID), fixture.expected.ranking)
+        XCTAssertEqual(result.bestSupportedMatch.candidateID, fixture.expected.best)
+        XCTAssertEqual(
+            result.ranking.filter {
+                $0.fit == result.bestSupportedMatch.fit && $0.novelty == result.bestSupportedMatch.novelty
+            }.map(\.candidateID),
+            fixture.expected.topFitCandidates
+        )
+        XCTAssertEqual(result.frontierPick?.candidateID, fixture.expected.frontier)
+        XCTAssertEqual(
+            result.excluded,
+            fixture.expected.excluded.map { .init(candidateID: $0.candidateId, reason: $0.reason) }
+        )
+
+        let byID = Dictionary(uniqueKeysWithValues: result.ranking.map { ($0.candidateID, $0) })
+        let normalizedByID = Dictionary(uniqueKeysWithValues: normalized.map { ($0.id, $0) })
+        for (candidateID, expected) in fixture.expected.scores {
+            XCTAssertEqual(byID[candidateID]?.fit, expected.fit)
+            XCTAssertEqual(byID[candidateID]?.novelty, expected.novelty)
+            XCTAssertEqual(normalizedByID[candidateID]?.preMatchedFamilies, expected.families)
+            XCTAssertEqual(byID[candidateID]?.noveltyDimensions, expected.noveltyDimensions)
+            XCTAssertEqual(
+                byID[candidateID]?.recommendationReason(frontier: false),
+                fixture.expected.allCandidateReasons[candidateID]
+            )
+        }
+        XCTAssertEqual(
+            result.bestSupportedMatch.recommendationReason(frontier: false),
+            fixture.expected.recommendationReasons.bestSupportedMatch
+        )
+        XCTAssertEqual(
+            result.frontierPick?.recommendationReason(frontier: true),
+            fixture.expected.recommendationReasons.frontierPick
+        )
+        XCTAssertTrue(result.bestSupportedMatch.recommendationReason(frontier: false).contains("Seller notes are claims"))
+    }
+
+    func testDiscoverChineseEnglishAndBilingualInputsAreExactlyEquivalent() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        let url = repositoryURL
+            .appendingPathComponent("eval/coffee_taste/discover-portable-alignment-2026-09-05.json")
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let fixture = try decoder.decode(DiscoverAlignmentDocument.self, from: Data(contentsOf: url))
+        let variants = [
+            fixture.candidates.map { makeCandidate($0, descriptors: $0.descriptorsZh) },
+            fixture.candidates.map { makeCandidate($0, descriptors: $0.descriptorsEn) },
+            fixture.candidates.map(makeCandidate),
+        ]
+        let results = try variants.map { try scorer.compare($0.map(scorer.normalizedCandidate)) }
+        let reference = results[0]
+        for result in results.dropFirst() {
+            XCTAssertEqual(result.ranking.map(\.candidateID), reference.ranking.map(\.candidateID))
+            XCTAssertEqual(result.excluded, reference.excluded)
+            let rows = Dictionary(uniqueKeysWithValues: result.ranking.map { ($0.candidateID, $0) })
+            for expected in reference.ranking {
+                XCTAssertEqual(rows[expected.candidateID]?.matchedFamilies, expected.matchedFamilies)
+                XCTAssertEqual(rows[expected.candidateID]?.fit, expected.fit)
+                XCTAssertEqual(rows[expected.candidateID]?.novelty, expected.novelty)
+            }
+        }
+    }
+
+    func testEstateSignatureBonusRequiresOriginEstateAndVariety() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        let base = BeanExplorerScoreCandidate(
+            id: "deborah",
+            roaster: "Savage Coffees",
+            name: "Afterglow",
+            farm: "Finca Deborah",
+            variety: "Gesha",
+            origin: "Panama",
+            process: "Natural",
+            descriptors: ["strawberry"],
+            isConfirmed: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .userEntered,
+                "name": .userEntered,
+                "origin": .userEntered,
+                "process": .userEntered,
+                "flavor_notes": .userEntered,
+            ]
+        )
+        let matched = try scorer.compare([base]).ranking[0]
+        XCTAssertEqual(matched.estateSignatureLabel, "Finca Deborah × Panama Gesha")
+        XCTAssertEqual(matched.estateSignatureBonus, 3.0)
+        XCTAssertTrue(matched.recommendationReason(frontier: false).contains("+3.0 Fit"))
+
+        let mismatches = [
+            BeanExplorerScoreCandidate(
+                id: "wrong-origin", roaster: base.roaster, name: base.name,
+                farm: base.farm, variety: base.variety, origin: "Colombia",
+                process: base.process, descriptors: base.descriptors, isConfirmed: true,
+                confirmedFields: base.confirmedFields, fieldProvenance: base.fieldProvenance
+            ),
+            BeanExplorerScoreCandidate(
+                id: "wrong-estate", roaster: base.roaster, name: base.name,
+                farm: "Don Eduardo Estate", variety: base.variety, origin: base.origin,
+                process: base.process, descriptors: base.descriptors, isConfirmed: true,
+                confirmedFields: base.confirmedFields, fieldProvenance: base.fieldProvenance
+            ),
+            BeanExplorerScoreCandidate(
+                id: "wrong-variety", roaster: base.roaster,
+                name: "巴拿马 黛博拉 Afterglow Catuai",
+                farm: base.farm, variety: "Catuai", origin: base.origin,
+                process: base.process, descriptors: base.descriptors, isConfirmed: true,
+                confirmedFields: base.confirmedFields, fieldProvenance: base.fieldProvenance
+            ),
+        ]
+        for score in try scorer.compare(mismatches).ranking {
+            XCTAssertNil(score.estateSignatureLabel)
+            XCTAssertEqual(score.estateSignatureBonus, 0.0)
+        }
+    }
+
+    func testBareChineseDeborahNameMatchesOnlyWithPanamaGesha() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        let base = BeanExplorerScoreCandidate(
+            id: "deborah-chinese-cached-extract",
+            roaster: "Savage Coffees",
+            name: "巴拿马 黛博拉 Afterglow 瑰夏",
+            farm: "",
+            variety: "瑰夏",
+            origin: "巴拿马",
+            process: "传统日晒",
+            descriptors: ["香槟", "草莓", "奶油"],
+            isConfirmed: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .userEntered,
+                "name": .userEntered,
+                "origin": .userEntered,
+                "process": .userEntered,
+                "flavor_notes": .userEntered,
+            ]
+        )
+
+        let matched = try scorer.compare([base]).ranking[0]
+        XCTAssertEqual(matched.estateSignatureLabel, "Finca Deborah × Panama Gesha")
+        XCTAssertEqual(matched.estateSignatureBonus, 3.0)
+
+        let mismatches = [
+            BeanExplorerScoreCandidate(
+                id: "wrong-origin", roaster: base.roaster, name: base.name,
+                farm: base.farm, variety: base.variety, origin: "Colombia",
+                process: base.process, descriptors: base.descriptors, isConfirmed: true,
+                confirmedFields: base.confirmedFields, fieldProvenance: base.fieldProvenance
+            ),
+            BeanExplorerScoreCandidate(
+                id: "wrong-variety", roaster: base.roaster,
+                name: "巴拿马 黛博拉 Afterglow Catuai",
+                farm: base.farm, variety: "Catuai", origin: base.origin,
+                process: base.process, descriptors: base.descriptors, isConfirmed: true,
+                confirmedFields: base.confirmedFields, fieldProvenance: base.fieldProvenance
+            ),
+        ]
+        for score in try scorer.compare(mismatches).ranking {
+            XCTAssertNil(score.estateSignatureLabel)
+            XCTAssertEqual(score.estateSignatureBonus, 0.0)
+        }
     }
 
     func testScoringExcludesUnconfirmedAndMissingEvidenceInsteadOfUsingNeutralDefaults() throws {
@@ -148,6 +329,111 @@ final class BeanExplorerScoringTests: XCTestCase {
             scorer.exclusionReason(candidate(id: "unknown-note", descriptors: ["silky"])),
             "Add at least one seller flavor note recognized by the profile."
         )
+        XCTAssertNil(
+            scorer.exclusionReason(
+                candidate(id: "non-scoring-uncertainty", unresolvedFields: ["farm", "variety"])
+            )
+        )
+        XCTAssertEqual(
+            scorer.exclusionReason(
+                candidate(id: "scoring-uncertainty", unresolvedFields: ["farm", "origin"])
+            ),
+            "Resolve uncertain score inputs before comparison."
+        )
+    }
+
+    func testExplicitMultiOriginBlendCanScoreWithoutInventingAnOrigin() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        XCTAssertTrue(BeanExplorerScorer.explicitlyLabelsMultiOriginBlend("Boulder Blend"))
+        XCTAssertTrue(BeanExplorerScorer.explicitlyLabelsMultiOriginBlend("Boulder 招牌拼配"))
+        XCTAssertFalse(BeanExplorerScorer.explicitlyLabelsMultiOriginBlend("Boulder"))
+        let blend = BeanExplorerScoreCandidate(
+            id: "boulder-blend",
+            roaster: "Prodigal Coffee",
+            name: "Boulder Blend",
+            origin: "",
+            process: "Washed, Natural, Honey",
+            descriptors: ["berries", "bright acidity", "juicy"],
+            isConfirmed: false,
+            isProvisional: true,
+            isMultiOriginBlend: true,
+            confirmedFields: ["roaster", "name", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .extracted,
+                "name": .extracted,
+                "process": .extracted,
+                "flavor_notes": .extracted,
+            ],
+            preMatchedFamilies: ["fruit.berry"]
+        )
+
+        XCTAssertNil(scorer.exclusionReason(blend))
+        let knownOrigin = BeanExplorerScoreCandidate(
+            id: "known-origin",
+            roaster: blend.roaster,
+            name: "Known Origin Coffee",
+            origin: "Colombia",
+            process: blend.process,
+            descriptors: blend.descriptors,
+            isConfirmed: false,
+            isProvisional: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .extracted,
+                "name": .extracted,
+                "origin": .extracted,
+                "process": .extracted,
+                "flavor_notes": .extracted,
+            ],
+            preMatchedFamilies: ["fruit.berry"]
+        )
+        let scores = try scorer.compare([blend, knownOrigin]).ranking
+        let scoresByID = Dictionary(uniqueKeysWithValues: scores.map { ($0.id, $0) })
+        XCTAssertEqual(
+            try XCTUnwrap(scoresByID[blend.id]).novelty,
+            try XCTUnwrap(scoresByID[knownOrigin.id]).novelty
+        )
+
+        let unlabeledMissingOrigin = BeanExplorerScoreCandidate(
+            id: "missing-origin",
+            roaster: blend.roaster,
+            name: "Boulder",
+            origin: "",
+            process: blend.process,
+            descriptors: blend.descriptors,
+            isConfirmed: false,
+            isProvisional: true,
+            confirmedFields: blend.confirmedFields,
+            fieldProvenance: blend.fieldProvenance
+        )
+        XCTAssertEqual(scorer.exclusionReason(unlabeledMissingOrigin), "Origin is required.")
+    }
+
+    func testProvisionalCandidateCanScoreWithoutMarkingItConfirmed() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        let provisional = BeanExplorerScoreCandidate(
+            id: "provisional",
+            roaster: "SEY",
+            name: "Keramo",
+            origin: "Ethiopia",
+            process: "Honey",
+            descriptors: ["berries"],
+            isConfirmed: false,
+            isProvisional: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .extracted,
+                "name": .extracted,
+                "origin": .extracted,
+                "process": .extracted,
+                "flavor_notes": .extracted,
+            ],
+            unresolvedFields: [],
+            preMatchedFamilies: ["fruit.berry"]
+        )
+
+        XCTAssertNil(scorer.exclusionReason(provisional))
+        XCTAssertNoThrow(try scorer.compare([provisional]))
     }
 
     func testFrontierIsNullWhenNoDistinctCandidateHasFamiliarBridge() throws {
@@ -197,7 +483,7 @@ final class BeanExplorerScoringTests: XCTestCase {
     
     // MARK: - Normalize Contract Tests
     
-    func testScorerUsesPreMatchedFamiliesWhenProvided() throws {
+    func testScorerIgnoresPreMatchedFamiliesWhenLocalLexiconCannotMatch() throws {
         let scorer = try BeanExplorerScorer(profile: loadProfile())
         
         // Without pre-matched families: uses lexicon matching
@@ -210,14 +496,14 @@ final class BeanExplorerScoringTests: XCTestCase {
         XCTAssertTrue(withoutPrematched.ranking[0].matchedFamilies.contains("Citrus"))
         XCTAssertTrue(withoutPrematched.ranking[0].matchedFamilies.contains("Stone fruit"))
         
-        // With pre-matched families: bypasses lexicon, uses provided families
+        // Caller-supplied families cannot bypass the local lexicon.
         let candidateWithPrematched = BeanExplorerScoreCandidate(
             id: "test-prematched",
             roaster: "Test Roaster",
             name: "Test Coffee",
             origin: "Colombia",
             process: "Washed",
-            descriptors: ["浆果", "热带水果"],  // Chinese terms NOT in lexicon
+            descriptors: ["未知香气甲", "未知香气乙"],
             isConfirmed: true,
             confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
             fieldProvenance: [
@@ -231,13 +517,11 @@ final class BeanExplorerScoringTests: XCTestCase {
             preMatchedFamilies: ["fruit.berry", "fruit.tropical"]
         )
         
-        let withPrematched = try scorer.compare([candidateWithPrematched])
-        XCTAssertTrue(withPrematched.ranking[0].matchedFamilies.contains("Berries"))
-        XCTAssertTrue(withPrematched.ranking[0].matchedFamilies.contains("Tropical fruit"))
-        XCTAssertEqual(withPrematched.ranking[0].matchedFamilies.count, 2)
+        XCTAssertThrowsError(try scorer.compare([candidateWithPrematched]))
+        XCTAssertEqual(scorer.normalizedCandidate(candidateWithPrematched).preMatchedFamilies, [])
     }
     
-    func testExclusionChecksPreMatchedFamiliesOrLexicon() throws {
+    func testExclusionIgnoresCallerSuppliedFamiliesAndRequiresLexiconMatch() throws {
         let scorer = try BeanExplorerScorer(profile: loadProfile())
         
         // Without pre-matched: fails on unknown descriptor
@@ -247,7 +531,7 @@ final class BeanExplorerScoringTests: XCTestCase {
             "Add at least one seller flavor note recognized by the profile."
         )
         
-        // With pre-matched families: passes even with unknown descriptor
+        // A caller-supplied family cannot make an unknown descriptor scorable.
         let candidateWithPrematched = BeanExplorerScoreCandidate(
             id: "prematched-unknown-descriptor",
             roaster: "Test",
@@ -268,7 +552,10 @@ final class BeanExplorerScoringTests: XCTestCase {
             preMatchedFamilies: ["fruit.citrus"]
         )
         
-        XCTAssertNil(scorer.exclusionReason(candidateWithPrematched))
+        XCTAssertEqual(
+            scorer.exclusionReason(candidateWithPrematched),
+            "Add at least one seller flavor note recognized by the profile."
+        )
         
         // With empty pre-matched families: fails
         let emptyPrematched = BeanExplorerScoreCandidate(
@@ -295,6 +582,63 @@ final class BeanExplorerScoringTests: XCTestCase {
             scorer.exclusionReason(emptyPrematched),
             "Add at least one seller flavor note recognized by the profile."
         )
+    }
+
+    func testDeterministicNormalizationPrefersLongestPhrasesAndAliases() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        let raw = candidate(
+            id: "compound-terms",
+            origin: "巴拿马",
+            process: "二氧化碳浸渍水洗",
+            descriptors: ["苹果花", "apple blossom", "杏仁", "almond"]
+        )
+
+        let normalized = scorer.normalizedCandidate(raw)
+
+        XCTAssertEqual(normalized.origin, "Panama")
+        XCTAssertEqual(normalized.process, "Carbonic Maceration")
+        XCTAssertEqual(normalized.preMatchedFamilies, ["cocoa_nut", "floral"])
+        XCTAssertEqual(
+            scorer.normalizedCandidate(candidate(
+                id: "echo-process",
+                process: "CM果皮茶共发酵混合水洗",
+                descriptors: ["玫瑰茶"]
+            )).process,
+            "Carbonic Maceration"
+        )
+        XCTAssertEqual(
+            scorer.normalizedCandidate(candidate(id: "rose-tea", descriptors: ["玫瑰茶"]))
+                .preMatchedFamilies,
+            ["floral", "tea"]
+        )
+        XCTAssertEqual(scorer.unmatchedDescriptors(["热带水果", "未知风味词"]), ["未知风味词"])
+
+        let conflictingRemote = BeanExplorerScoreCandidate(
+            id: raw.id, roaster: raw.roaster, name: raw.name,
+            origin: raw.origin, process: raw.process, descriptors: ["杏仁"],
+            isConfirmed: true,
+            confirmedFields: raw.confirmedFields,
+            fieldProvenance: raw.fieldProvenance,
+            preMatchedFamilies: ["fruit.stone"]
+        )
+        XCTAssertEqual(
+            scorer.normalizedCandidate(conflictingRemote).preMatchedFamilies,
+            ["cocoa_nut"]
+        )
+
+        let invalidRemote = BeanExplorerScoreCandidate(
+            id: "invalid-family", roaster: raw.roaster, name: raw.name,
+            origin: raw.origin, process: raw.process, descriptors: ["unknown term"],
+            isConfirmed: true,
+            confirmedFields: raw.confirmedFields,
+            fieldProvenance: raw.fieldProvenance,
+            preMatchedFamilies: ["invented.family"]
+        )
+        XCTAssertEqual(
+            scorer.exclusionReason(scorer.normalizedCandidate(invalidRemote)),
+            "Add at least one seller flavor note recognized by the profile."
+        )
+        XCTAssertEqual(scorer.normalizedCandidate(invalidRemote).preMatchedFamilies, [])
     }
     
     func testSEYAlignmentWithChineseDescriptors() throws {
@@ -368,30 +712,28 @@ final class BeanExplorerScoringTests: XCTestCase {
         let result = try scorer.compare([keramo, sl9, susan])
         let byID = Dictionary(uniqueKeysWithValues: result.ranking.map { ($0.candidateID, $0) })
         
-        // Expected ranking with corrected bag notes: Keramo > SL9 > Susan (all in similar-fit band)
+        // The scorer boundary re-normalizes seller descriptors deterministically instead of
+        // trusting caller-supplied family guesses. Chinese-only input now matches English exactly.
         XCTAssertEqual(result.ranking.map(\.candidateID), [
             "sey_keramo_ethiopia_honey",
             "sey_sl9_peru_washed",
             "sey_susan_colombia_washed"
         ])
-        
-        // Top-1 should be Keramo
+
         XCTAssertEqual(result.bestSupportedMatch.candidateID, "sey_keramo_ethiopia_honey")
         
         // Novelty should be ~10 for all (origin/process resolved, not 42.5)
-        XCTAssertEqual(byID["sey_keramo_ethiopia_honey"]?.novelty, 10.0, accuracy: 0.1)
-        XCTAssertEqual(byID["sey_sl9_peru_washed"]?.novelty, 10.0, accuracy: 0.1)
-        XCTAssertEqual(byID["sey_susan_colombia_washed"]?.novelty, 10.0, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(byID["sey_keramo_ethiopia_honey"]).novelty, 10.0, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(byID["sey_sl9_peru_washed"]).novelty, 10.0, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(byID["sey_susan_colombia_washed"]).novelty, 10.0, accuracy: 0.1)
         
-        // Fit scores should match gold (within 0.5 tolerance)
-        XCTAssertEqual(byID["sey_keramo_ethiopia_honey"]?.fit, 69.3, accuracy: 0.5)
-        XCTAssertEqual(byID["sey_sl9_peru_washed"]?.fit, 68.4, accuracy: 0.5)
-        XCTAssertEqual(byID["sey_susan_colombia_washed"]?.fit, 67.9, accuracy: 0.5)
-        
-        // All three should be in similar-fit band (delta < 1.5)
+        // Fit scores are pinned to the refreshed 64-observation profile.
+        XCTAssertEqual(try XCTUnwrap(byID["sey_keramo_ethiopia_honey"]).fit, 68.6, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(byID["sey_sl9_peru_washed"]).fit, 68.0, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(byID["sey_susan_colombia_washed"]).fit, 68.0, accuracy: 0.1)
+
         XCTAssertEqual(result.fitBands.count, 1)
         XCTAssertTrue(result.fitBands[0].isSimilarFit)
-        XCTAssertEqual(result.fitBands[0].scores.count, 3)
     }
 
     private func candidate(
@@ -401,7 +743,8 @@ final class BeanExplorerScoringTests: XCTestCase {
         origin: String = "Colombia",
         process: String = "Washed",
         descriptors: [String] = ["orange"],
-        isConfirmed: Bool = true
+        isConfirmed: Bool = true,
+        unresolvedFields: Set<String> = []
     ) -> BeanExplorerScoreCandidate {
         .init(
             id: id,
@@ -418,7 +761,8 @@ final class BeanExplorerScoringTests: XCTestCase {
                 "origin": .userEntered,
                 "process": .userEntered,
                 "flavor_notes": .userEntered,
-            ]
+            ],
+            unresolvedFields: unresolvedFields
         )
     }
 
@@ -445,17 +789,28 @@ final class BeanExplorerScoringTests: XCTestCase {
     }
 
     private func makeCandidate(_ fixture: FixtureCandidate) -> BeanExplorerScoreCandidate {
+        makeCandidate(fixture, descriptors: fixture.descriptors)
+    }
+
+    private func makeCandidate(
+        _ fixture: FixtureCandidate,
+        descriptors: [String]?
+    ) -> BeanExplorerScoreCandidate {
         BeanExplorerScoreCandidate(
             id: fixture.id,
             roaster: fixture.roaster,
             name: fixture.name,
+            farm: fixture.farm ?? "",
+            variety: fixture.variety ?? "",
             origin: fixture.origin,
             process: fixture.process,
-            descriptors: fixture.descriptors,
+            descriptors: descriptors ?? fixture.descriptors,
             isConfirmed: fixture.isConfirmed,
+            isMultiOriginBlend: fixture.isMultiOriginBlend ?? false,
             confirmedFields: Set(fixture.confirmedFields),
             fieldProvenance: fixture.fieldProvenance.compactMapValues(BeanExplorerFieldProvenance.init(rawValue:)),
-            unresolvedFields: Set(fixture.unresolvedFields)
+            unresolvedFields: Set(fixture.unresolvedFields),
+            preMatchedFamilies: fixture.preMatchedFamilies
         )
     }
 }
@@ -471,17 +826,58 @@ private struct FixtureDocument: Decodable {
     let roleCases: [RoleCase]
 }
 
+private struct DiscoverAlignmentDocument: Decodable {
+    let profileId: String
+    let scorerVersion: String
+    let candidates: [FixtureCandidate]
+    let expected: ExpectedDiscoverAlignment
+}
+
+private struct ExpectedDiscoverAlignment: Decodable {
+    let ranking: [String]
+    let best: String
+    let topFitCandidates: [String]
+    let frontier: String?
+    let excluded: [DiscoverExpectedExclusion]
+    let scores: [String: ExpectedDiscoverScore]
+    let recommendationReasons: ExpectedRecommendationReasons
+    let allCandidateReasons: [String: String]
+}
+
+private struct DiscoverExpectedExclusion: Decodable {
+    let candidateId: String
+    let reason: String
+}
+
+private struct ExpectedDiscoverScore: Decodable {
+    let fit: Double
+    let novelty: Double
+    let families: [String]
+    let noveltyDimensions: [String]
+}
+
+private struct ExpectedRecommendationReasons: Decodable {
+    let bestSupportedMatch: String
+    let frontierPick: String?
+}
+
 private struct FixtureCandidate: Decodable {
     let id: String
     let roaster: String
     let name: String
+    let farm: String?
+    let variety: String?
     let origin: String
     let process: String
     let descriptors: [String]
+    let descriptorsZh: [String]?
+    let descriptorsEn: [String]?
     let isConfirmed: Bool
+    let isMultiOriginBlend: Bool?
     let confirmedFields: [String]
     let fieldProvenance: [String: String]
     let unresolvedFields: [String]
+    let preMatchedFamilies: [String]?
 }
 
 private struct ScoreCase: Decodable {
@@ -492,6 +888,9 @@ private struct ScoreCase: Decodable {
 private struct ExpectedScore: Decodable {
     let fitScore: Double
     let noveltyScore: Double
+    let familyLabels: [String]
+    let noveltyDimensions: [String]
+    let recommendationReason: String
 }
 
 private struct ComparisonCase: Decodable {

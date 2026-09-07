@@ -27,6 +27,17 @@ xcodebuild -project CoffeeTasteJournal.xcodeproj \
   build
 ```
 
+To quickly refresh the app on a connected, unlocked iPhone, run:
+
+```bash
+scripts/install-iphone.sh
+```
+
+The script installs over the existing app so its data container is preserved.
+It reuses a compiled device `.app` from `.build/xcode-derived` when available,
+and builds one automatically otherwise. Pass `--rebuild` to force a fresh build,
+or `--app /path/to/Coffee\ Journal.app` to install a specific build.
+
 ## Personal Taste Profile Evaluation
 
 The repository includes an evidence-grounded profile and recommendation

@@ -16,18 +16,45 @@ public struct BeanExplorerBoundingBox: Equatable, Sendable, Codable {
 
 public struct BeanExplorerExtractionResult: Equatable, Sendable {
     public let candidates: [BeanExplorerCandidateDraft]
+    /// User-relevant rejected packages. Model-declared background regions stay in rejectDetails.
     public let rejectedCount: Int
+    public let rejectDetails: [BeanExplorerExtractionRejectDetail]
 
-    public init(candidates: [BeanExplorerCandidateDraft], rejectedCount: Int) {
+    public init(
+        candidates: [BeanExplorerCandidateDraft],
+        rejectedCount: Int,
+        rejectDetails: [BeanExplorerExtractionRejectDetail] = []
+    ) {
         self.candidates = candidates
         self.rejectedCount = rejectedCount
+        self.rejectDetails = rejectDetails
     }
 }
 
 public enum BeanExplorerExtractionError: Error, Equatable, Sendable {
     case invalidEnvelope
     case unsupportedSchema
-    case invalidPackage
+    case invalidPackage(reason: String)
+}
+
+public struct BeanExplorerExtractionRejectDetail: Equatable, Sendable {
+    public enum Kind: String, Equatable, Sendable {
+        case modelRejectedRegion
+        case invalidRejectedRegion
+        case invalidPackage
+        case capacityDropped
+        case duplicatePackageIndex
+    }
+
+    public let kind: Kind
+    public let reason: String
+    public let packageIndex: Int?
+
+    public init(kind: Kind, reason: String, packageIndex: Int? = nil) {
+        self.kind = kind
+        self.reason = reason
+        self.packageIndex = packageIndex
+    }
 }
 
 public struct BeanExplorerExtractionParser: Sendable {
@@ -37,11 +64,11 @@ public struct BeanExplorerExtractionParser: Sendable {
         _ json: String,
         remainingCapacity: Int
     ) throws -> BeanExplorerExtractionResult {
-        guard let data = json.data(using: .utf8) else {
+        let jsonText = extractJSONObjectText(from: json)
+        guard let data = jsonText.data(using: .utf8) else {
             throw BeanExplorerExtractionError.invalidEnvelope
         }
-        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              hasExactExtractionShape(object) else {
+        guard (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) != nil else {
             throw BeanExplorerExtractionError.invalidEnvelope
         }
         let envelope: Envelope
@@ -50,37 +77,59 @@ public struct BeanExplorerExtractionParser: Sendable {
         } catch {
             throw BeanExplorerExtractionError.invalidEnvelope
         }
-        guard envelope.schemaVersion == "bean-explorer-extraction-v2" else {
+        guard ["bean-explorer-extraction-v2", BeanExplorerExtractionContract.contractID].contains(envelope.schemaVersion) else {
             throw BeanExplorerExtractionError.unsupportedSchema
         }
-        guard envelope.packages.count <= 8, envelope.rejectedRegions.count <= 8,
-              envelope.rejectedRegions.allSatisfy(\.isValid) else {
-            throw BeanExplorerExtractionError.invalidEnvelope
-        }
-        let packageIndexes = envelope.packages.map(\.packageIndex)
-        guard packageIndexes.allSatisfy({ $0 > 0 }),
-              Set(packageIndexes).count == packageIndexes.count,
-              packageIndexes.enumerated().allSatisfy({ $0.element == $0.offset + 1 }) else {
+        guard envelope.packages.count <= 100, envelope.rejectedRegions.count <= 100 else {
             throw BeanExplorerExtractionError.invalidEnvelope
         }
 
         let capacity = max(0, remainingCapacity)
         var candidates: [BeanExplorerCandidateDraft] = []
-        var rejectedCount = envelope.rejectedRegions.count
+        var rejectDetails: [BeanExplorerExtractionRejectDetail] = envelope.rejectedRegions.map { region in
+            if region.isValid {
+                return BeanExplorerExtractionRejectDetail(
+                    kind: .modelRejectedRegion,
+                    reason: region.reason ?? "unknown",
+                    packageIndex: nil
+                )
+            }
+            return BeanExplorerExtractionRejectDetail(
+                kind: .invalidRejectedRegion,
+                reason: region.reason ?? "invalid_rejected_region",
+                packageIndex: nil
+            )
+        }
+        var rejectedCount = 0
+        var seenPackageIndexes: Set<Int> = []
         for package in envelope.packages {
+            guard seenPackageIndexes.insert(package.packageIndex).inserted else {
+                rejectedCount += 1
+                rejectDetails.append(
+                    .init(kind: .duplicatePackageIndex, reason: "duplicate_package_index", packageIndex: package.packageIndex)
+                )
+                continue
+            }
             guard candidates.count < capacity else {
                 rejectedCount += 1
+                rejectDetails.append(
+                    .init(kind: .capacityDropped, reason: "remaining_capacity", packageIndex: package.packageIndex)
+                )
                 continue
             }
             do {
                 candidates.append(try package.candidateDraft())
-            } catch BeanExplorerExtractionError.invalidPackage {
+            } catch BeanExplorerExtractionError.invalidPackage(let reason) {
                 rejectedCount += 1
+                rejectDetails.append(
+                    .init(kind: .invalidPackage, reason: reason, packageIndex: package.packageIndex)
+                )
             }
         }
         return BeanExplorerExtractionResult(
             candidates: candidates,
-            rejectedCount: rejectedCount
+            rejectedCount: rejectedCount,
+            rejectDetails: rejectDetails
         )
     }
 }
@@ -94,6 +143,13 @@ private struct Envelope: Decodable {
         case schemaVersion = "schema_version"
         case packages
         case rejectedRegions = "rejected_regions"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decode(String.self, forKey: .schemaVersion)
+        packages = try container.decodeIfPresent([Package].self, forKey: .packages) ?? []
+        rejectedRegions = try container.decodeIfPresent([RejectedRegion].self, forKey: .rejectedRegions) ?? []
     }
 }
 
@@ -112,9 +168,18 @@ private struct Package: Decodable {
         case uncertainFields = "uncertain_fields"
     }
 
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        packageIndex = try container.decodeIfPresent(Int.self, forKey: .packageIndex) ?? 0
+        boundingBox = try container.decodeIfPresent([Double].self, forKey: .boundingBox)
+        coffee = try container.decodeIfPresent(CoffeeFields.self, forKey: .coffee) ?? CoffeeFields()
+        evidence = try container.decodeIfPresent([String: String?].self, forKey: .evidence) ?? [:]
+        uncertainFields = try container.decodeIfPresent([String].self, forKey: .uncertainFields) ?? []
+    }
+
     func candidateDraft() throws -> BeanExplorerCandidateDraft {
         guard packageIndex > 0 else {
-            throw BeanExplorerExtractionError.invalidPackage
+            throw BeanExplorerExtractionError.invalidPackage(reason: "package_index_invalid")
         }
         let box = try validatedBoundingBox()
         var normalizedEvidence = evidence.compactMapValues(clean)
@@ -122,21 +187,31 @@ private struct Package: Decodable {
             "roaster", "name", "origin", "farm", "variety", "process", "flavor_notes"
         ]
         let uncertainty = Set(uncertainFields)
-        guard uncertainty.isSubset(of: allowedFields),
-              Set(evidence.keys).isSubset(of: allowedFields.subtracting(["flavor_notes"])) else {
-            throw BeanExplorerExtractionError.invalidPackage
+        guard uncertainty.isSubset(of: allowedFields) else {
+            throw BeanExplorerExtractionError.invalidPackage(reason: "uncertain_fields_unsupported")
+        }
+        guard Set(evidence.keys).isSubset(of: allowedFields.subtracting(["flavor_notes"])) else {
+            throw BeanExplorerExtractionError.invalidPackage(reason: "evidence_keys_unsupported")
+        }
+        let extractedFarm = clean(coffee.farm)
+        let farm = explicitlyLabeledFarm(
+            value: extractedFarm,
+            evidence: normalizedEvidence["farm"]
+        )
+        if extractedFarm != nil, farm == nil {
+            normalizedEvidence.removeValue(forKey: "farm")
         }
         let scalarValues: [(field: String, value: String?)] = [
             ("roaster", clean(coffee.roaster)),
             ("name", clean(coffee.name)),
             ("origin", clean(coffee.origin)),
-            ("farm", clean(coffee.farm)),
+            ("farm", farm),
             ("variety", clean(coffee.variety)),
             ("process", clean(coffee.process)),
         ]
         for (field, value) in scalarValues {
             if uncertainty.contains(field), value != nil {
-                throw BeanExplorerExtractionError.invalidPackage
+                throw BeanExplorerExtractionError.invalidPackage(reason: "uncertain_field_has_value:\(field)")
             }
             // Align with Add Bean: readable scalar values do not require separate evidence spans.
             if let value, normalizedEvidence[field] == nil {
@@ -147,11 +222,14 @@ private struct Package: Decodable {
             item.value.map { (item.field, $0) }
         })
         guard !uncertainty.contains("flavor_notes") || coffee.flavorNotes.isEmpty else {
-            throw BeanExplorerExtractionError.invalidPackage
+            throw BeanExplorerExtractionError.invalidPackage(reason: "uncertain_flavor_notes_nonempty")
         }
         let notes = coffee.flavorNotes.compactMap(clean)
-        guard notes.count == coffee.flavorNotes.count, notes.count <= 12 else {
-            throw BeanExplorerExtractionError.invalidPackage
+        guard notes.count == coffee.flavorNotes.count else {
+            throw BeanExplorerExtractionError.invalidPackage(reason: "flavor_notes_unreadable")
+        }
+        guard notes.count <= 12 else {
+            throw BeanExplorerExtractionError.invalidPackage(reason: "flavor_notes_too_many")
         }
         var noteEvidence = normalizedEvidence
         for (offset, note) in notes.enumerated() {
@@ -165,6 +243,7 @@ private struct Package: Decodable {
             variety: valueByField["variety"] ?? "",
             process: valueByField["process"] ?? "",
             flavorNotes: notes,
+            sellerSensoryArchive: coffee.sellerSensory?.archive,
             evidence: noteEvidence,
             uncertainFields: uncertainty,
             boundingBox: box
@@ -172,15 +251,53 @@ private struct Package: Decodable {
         guard !draft.roaster.isEmpty || !draft.name.isEmpty || !draft.origin.isEmpty ||
                 !draft.farm.isEmpty || !draft.variety.isEmpty || !draft.process.isEmpty ||
                 !draft.flavorNotes.isEmpty else {
-            throw BeanExplorerExtractionError.invalidPackage
+            throw BeanExplorerExtractionError.invalidPackage(reason: "no_readable_coffee_fields")
         }
         return draft
+    }
+
+    private func explicitlyLabeledFarm(value: String?, evidence: String?) -> String? {
+        guard let value else { return nil }
+        if containsFarmRoleMarker(value) {
+            return value
+        }
+        guard let evidence, containsFarmRoleMarker(evidence) else {
+            return nil
+        }
+        let normalizedValue = normalizedRoleText(value)
+        let normalizedEvidence = normalizedRoleText(evidence)
+        guard !normalizedValue.isEmpty, normalizedEvidence.contains(normalizedValue) else {
+            return nil
+        }
+        return value
+    }
+
+    private func containsFarmRoleMarker(_ text: String) -> Bool {
+        let chineseMarkers = ["庄园", "莊園", "农场", "農場"]
+        if chineseMarkers.contains(where: text.contains) {
+            return true
+        }
+        let folded = text.folding(
+            options: [.caseInsensitive, .diacriticInsensitive],
+            locale: Locale(identifier: "en_US_POSIX")
+        )
+        let englishRolePattern = #"(?i)(^|[^a-z])(farm|finca|estate|hacienda|fazenda|sitio|granja)([^a-z]|$)"#
+        return folded.range(of: englishRolePattern, options: .regularExpression) != nil
+    }
+
+    private func normalizedRoleText(_ text: String) -> String {
+        text.folding(
+            options: [.caseInsensitive, .diacriticInsensitive],
+            locale: Locale(identifier: "en_US_POSIX")
+        )
+        .components(separatedBy: CharacterSet.alphanumerics.inverted)
+        .joined()
     }
 
     private func validatedBoundingBox() throws -> BeanExplorerBoundingBox? {
         guard let boundingBox else { return nil }
         guard boundingBox.count == 4 else {
-            throw BeanExplorerExtractionError.invalidPackage
+            throw BeanExplorerExtractionError.invalidPackage(reason: "bounding_box_arity")
         }
         let box = BeanExplorerBoundingBox(
             top: boundingBox[0],
@@ -191,7 +308,7 @@ private struct Package: Decodable {
         guard (0...1).contains(box.top), (0...1).contains(box.left),
               (0...1).contains(box.bottom), (0...1).contains(box.right),
               box.top < box.bottom, box.left < box.right else {
-            throw BeanExplorerExtractionError.invalidPackage
+            throw BeanExplorerExtractionError.invalidPackage(reason: "bounding_box_range")
         }
         return box
     }
@@ -205,6 +322,7 @@ private struct CoffeeFields: Decodable {
     let variety: String?
     let process: String?
     let flavorNotes: [String]
+    let sellerSensory: SellerSensoryFields?
 
     enum CodingKeys: String, CodingKey {
         case roaster
@@ -214,12 +332,84 @@ private struct CoffeeFields: Decodable {
         case variety
         case process
         case flavorNotes = "flavor_notes"
+        case sellerSensory = "seller_sensory"
+    }
+
+    init(
+        roaster: String? = nil,
+        name: String? = nil,
+        origin: String? = nil,
+        farm: String? = nil,
+        variety: String? = nil,
+        process: String? = nil,
+        flavorNotes: [String] = [],
+        sellerSensory: SellerSensoryFields? = nil
+    ) {
+        self.roaster = roaster
+        self.name = name
+        self.origin = origin
+        self.farm = farm
+        self.variety = variety
+        self.process = process
+        self.flavorNotes = flavorNotes
+        self.sellerSensory = sellerSensory
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        roaster = try container.decodeIfPresent(String.self, forKey: .roaster)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+        origin = try container.decodeIfPresent(String.self, forKey: .origin)
+        farm = try container.decodeIfPresent(String.self, forKey: .farm)
+        variety = try container.decodeIfPresent(String.self, forKey: .variety)
+        process = try container.decodeIfPresent(String.self, forKey: .process)
+        flavorNotes = try container.decodeIfPresent([String].self, forKey: .flavorNotes) ?? []
+        sellerSensory = try? container.decodeIfPresent(SellerSensoryFields.self, forKey: .sellerSensory)
+    }
+}
+
+private struct SellerSensoryFields: Decodable {
+    let roastLevel: String?
+    let body: [String]
+    let finish: [String]
+    let acidity: [String]
+    let bitterness: [String]
+    let additionalRawText: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case roastLevel = "roast_level"
+        case body
+        case finish
+        case acidity
+        case bitterness
+        case additionalRawText = "additional_raw_text"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        roastLevel = try? container.decodeIfPresent(String.self, forKey: .roastLevel)
+        body = (try? container.decodeIfPresent([String].self, forKey: .body)) ?? []
+        finish = (try? container.decodeIfPresent([String].self, forKey: .finish)) ?? []
+        acidity = (try? container.decodeIfPresent([String].self, forKey: .acidity)) ?? []
+        bitterness = (try? container.decodeIfPresent([String].self, forKey: .bitterness)) ?? []
+        additionalRawText = (try? container.decodeIfPresent([String].self, forKey: .additionalRawText)) ?? []
+    }
+
+    var archive: SellerSensoryArchive? {
+        SellerSensoryArchive.bestEffort(
+            roastLevel: roastLevel,
+            body: body,
+            finish: finish,
+            acidity: acidity,
+            bitterness: bitterness,
+            additionalRawText: additionalRawText
+        )
     }
 }
 
 private struct RejectedRegion: Decodable {
     let boundingBox: [Double]?
-    let reason: String
+    let reason: String?
 
     enum CodingKeys: String, CodingKey {
         case boundingBox = "bounding_box"
@@ -227,7 +417,7 @@ private struct RejectedRegion: Decodable {
     }
 
     var isValid: Bool {
-        guard ["not_coffee_package", "duplicate_in_image", "too_unclear"].contains(reason) else {
+        guard let reason, ["not_coffee_package", "duplicate_in_image", "too_unclear"].contains(reason) else {
             return false
         }
         guard let boundingBox else { return true }
@@ -237,39 +427,24 @@ private struct RejectedRegion: Decodable {
     }
 }
 
+private func extractJSONObjectText(from content: String) -> String {
+    var text = content.trimmingCharacters(in: .whitespacesAndNewlines)
+    if text.hasPrefix("```") {
+        text = text.replacingOccurrences(of: "```json", with: "")
+            .replacingOccurrences(of: "```JSON", with: "")
+            .replacingOccurrences(of: "```", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"), start <= end else {
+        return text
+    }
+    return String(text[start...end])
+}
+
 private func clean(_ value: String?) -> String? {
     guard let value else { return nil }
     let cleaned = value.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !cleaned.isEmpty, cleaned.lowercased() != "null" else { return nil }
     return String(cleaned.unicodeScalars.prefix(160))
-}
-
-private func hasExactExtractionShape(_ object: [String: Any]) -> Bool {
-    guard Set(object.keys) == ["schema_version", "packages", "rejected_regions"],
-          let packages = object["packages"] as? [[String: Any]],
-          let rejectedRegions = object["rejected_regions"] as? [[String: Any]] else {
-        return false
-    }
-    let packageKeys: Set<String> = [
-        "package_index", "bounding_box", "coffee", "evidence", "uncertain_fields"
-    ]
-    let coffeeKeys: Set<String> = [
-        "roaster", "name", "origin", "farm", "variety", "process", "flavor_notes"
-    ]
-    let evidenceKeys: Set<String> = ["roaster", "name", "origin", "farm", "variety", "process"]
-    let rejectedRegionKeys: Set<String> = ["bounding_box", "reason"]
-
-    for package in packages {
-        guard Set(package.keys) == packageKeys,
-              let coffee = package["coffee"] as? [String: Any],
-              Set(coffee.keys) == coffeeKeys,
-              let evidence = package["evidence"] as? [String: Any],
-              Set(evidence.keys) == evidenceKeys,
-              let flavorNotes = coffee["flavor_notes"] as? [Any],
-              flavorNotes.allSatisfy({ $0 is String }),
-              package["uncertain_fields"] is [String] else {
-            return false
-        }
-    }
-    return rejectedRegions.allSatisfy { Set($0.keys) == rejectedRegionKeys }
 }

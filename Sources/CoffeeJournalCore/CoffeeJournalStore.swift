@@ -8,7 +8,7 @@ public struct CoffeeJournalSnapshot: Codable, Equatable, Sendable {
     public var brewLogs: [BrewLog]
 
     public init(
-        schemaVersion: Int = 1,
+        schemaVersion: Int = 2,
         coffees: [Coffee],
         bags: [CoffeeBag],
         brewLogs: [BrewLog]
@@ -132,7 +132,12 @@ public final class CoffeeJournalStore {
     public func addCoffee(from draft: BagScanDraft) -> CoffeeBag {
         let matchedCoffee = matchingCoffee(for: draft.coffee)
         let coffeeID = matchedCoffee?.id ?? draft.coffee.id
-        if matchedCoffee == nil {
+        if let matchedCoffee,
+           let incomingArchive = draft.coffee.sellerSensoryArchive,
+           let index = coffees.firstIndex(where: { $0.id == matchedCoffee.id }) {
+            coffees[index].sellerSensoryArchive = coffees[index].sellerSensoryArchive?
+                .merging(incomingArchive) ?? incomingArchive
+        } else if matchedCoffee == nil {
             var newCoffee = draft.coffee
             if newCoffee.addedAt == nil {
                 newCoffee.addedAt = Date()
@@ -196,6 +201,7 @@ public final class CoffeeJournalStore {
         tastingNote: String,
         gramsUsed: Double? = nil,
         details: BrewDetails? = nil,
+        sensoryObservation: CupSensoryObservation? = nil,
         date: Date = Date()
     ) -> BrewLog {
         let log = BrewLog(
@@ -205,7 +211,8 @@ public final class CoffeeJournalStore {
             verdict: verdict,
             tastingNote: tastingNote,
             gramsUsed: gramsUsed,
-            details: details
+            details: details,
+            sensoryObservation: sensoryObservation
         )
         brewLogs.append(log)
 

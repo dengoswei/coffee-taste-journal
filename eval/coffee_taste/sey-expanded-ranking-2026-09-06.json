@@ -1,0 +1,1491 @@
+{
+  "score_mode": "portable_profile",
+  "profile_id": "c72766fea2e3b3cc32ef9d2f9b29b41aab789344ab376fb3ef7d37d332f276b0",
+  "scorer_version": "7703b7cc566550ab91dd18b0890d74cf3c01675ef7bdee614c41b572f7f3def5",
+  "history_adjustment_available": false,
+  "excluded": [
+    {
+      "candidate_id": "prodigal_boulder_blend",
+      "reason": "Add at least one seller flavor note recognized by the profile."
+    }
+  ],
+  "ranking": [
+    {
+      "candidate_id": "savage_finca_deborah_illumination_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Illumination Gesha",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 73.9,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 73.9,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 64.5,
+        "origin_fit": 72.5,
+        "process_fit": 66.7,
+        "base_fit": 65.9,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 3.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": {
+        "id": "finca_deborah_panama_gesha",
+        "label": "Finca Deborah × Panama Gesha"
+      },
+      "descriptor_categories": [
+        "fruit.berry",
+        "fruit.citrus",
+        "fruit.tropical"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "fruit.tropical",
+          "n": 19,
+          "weighted_rating": 2.004,
+          "score": 66.8
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.berry",
+        "fruit.citrus",
+        "fruit.tropical"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        },
+        {
+          "category": "fruit.tropical",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "savage_finca_deborah_echo_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Echo Gesha",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 72.8,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 72.8,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 63.0,
+        "origin_fit": 72.5,
+        "process_fit": 66.7,
+        "base_fit": 64.8,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 3.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": {
+        "id": "finca_deborah_panama_gesha",
+        "label": "Finca Deborah × Panama Gesha"
+      },
+      "descriptor_categories": [
+        "floral",
+        "fruit.berry",
+        "fruit.citrus"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.berry",
+        "fruit.citrus"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "savage_finca_deborah_interstellar_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Interstellar Gesha",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 72.1,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 72.1,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 61.6,
+        "origin_fit": 72.5,
+        "process_fit": 69.9,
+        "base_fit": 64.1,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 3.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": {
+        "id": "finca_deborah_panama_gesha",
+        "label": "Finca Deborah × Panama Gesha"
+      },
+      "descriptor_categories": [
+        "floral",
+        "fruit.stone",
+        "tea"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.stone",
+          "n": 28,
+          "weighted_rating": 1.902,
+          "score": 63.4
+        },
+        {
+          "category": "tea",
+          "n": 8,
+          "weighted_rating": 1.774,
+          "score": 59.1
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.stone"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.stone",
+          "top_tier_count": 5,
+          "observations": 28
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "savage_finca_deborah_terroir_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Terroir Gesha",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 71.7,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 71.7,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 62.4,
+        "origin_fit": 72.5,
+        "process_fit": 60.2,
+        "base_fit": 63.7,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 3.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": {
+        "id": "finca_deborah_panama_gesha",
+        "label": "Finca Deborah × Panama Gesha"
+      },
+      "descriptor_categories": [
+        "floral",
+        "fruit.citrus",
+        "fruit.stone",
+        "tea"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "fruit.stone",
+          "n": 28,
+          "weighted_rating": 1.902,
+          "score": 63.4
+        },
+        {
+          "category": "tea",
+          "n": 8,
+          "weighted_rating": 1.774,
+          "score": 59.1
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.citrus",
+        "fruit.stone"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        },
+        {
+          "category": "fruit.stone",
+          "top_tier_count": 5,
+          "observations": 28
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "savage_don_eduardo_washed_catuai",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Don Eduardo Estate Washed Catuai",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 71.5,
+      "profile_novelty_score": 18.3,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 71.5,
+      "novelty_score": 18.3,
+      "components": {
+        "sensory_fit": 66.1,
+        "origin_fit": 72.5,
+        "process_fit": 60.2,
+        "base_fit": 66.5,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "cocoa_nut",
+        "fruit.citrus",
+        "sweet.browning"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "cocoa_nut",
+          "n": 3,
+          "weighted_rating": 2.0,
+          "score": 66.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "sweet.browning",
+          "n": 14,
+          "weighted_rating": 2.006,
+          "score": 66.9
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.citrus",
+        "sweet.browning"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        }
+      ],
+      "novelty_dimensions": [
+        "flavor families with sparse snapshot coverage"
+      ],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "savage_washed_caturra",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Savage Washed Caturra",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 71.5,
+      "profile_novelty_score": 18.3,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 71.5,
+      "novelty_score": 18.3,
+      "components": {
+        "sensory_fit": 66.1,
+        "origin_fit": 72.5,
+        "process_fit": 60.2,
+        "base_fit": 66.5,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "cocoa_nut",
+        "fruit.citrus",
+        "sweet.browning"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "cocoa_nut",
+          "n": 3,
+          "weighted_rating": 2.0,
+          "score": 66.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "sweet.browning",
+          "n": 14,
+          "weighted_rating": 2.006,
+          "score": 66.9
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.citrus",
+        "sweet.browning"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        }
+      ],
+      "novelty_dimensions": [
+        "flavor families with sparse snapshot coverage"
+      ],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "savage_natural_caturra",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Savage Natural Caturra",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 70.4,
+      "profile_novelty_score": 22.5,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 70.4,
+      "novelty_score": 22.5,
+      "components": {
+        "sensory_fit": 66.7,
+        "origin_fit": 72.5,
+        "process_fit": 69.9,
+        "base_fit": 67.9,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 2.5,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "cocoa_nut",
+        "fruit.tropical"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "cocoa_nut",
+          "n": 3,
+          "weighted_rating": 2.0,
+          "score": 66.7
+        },
+        {
+          "category": "fruit.tropical",
+          "n": 19,
+          "weighted_rating": 2.004,
+          "score": 66.8
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.tropical"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.tropical",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [
+        "flavor families with sparse snapshot coverage"
+      ],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "savage_finca_deborah_afterglow_gesha",
+      "roaster": "SAVAGE COFFEES",
+      "name": "Finca Deborah Afterglow Gesha",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 70.3,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 70.3,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 62.6,
+        "origin_fit": 72.5,
+        "process_fit": 69.9,
+        "base_fit": 64.8,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 2.5,
+        "estate_signature_bonus": 3.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": {
+        "id": "finca_deborah_panama_gesha",
+        "label": "Finca Deborah × Panama Gesha"
+      },
+      "descriptor_categories": [
+        "fruit.berry",
+        "fruit.grape"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.grape",
+          "n": 10,
+          "weighted_rating": 1.902,
+          "score": 63.4
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.berry"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "prodigal_jorge_rojas_16_hour_gesha",
+      "roaster": "Prodigal Coffee",
+      "name": "Jorge Rojas 16-Hour Gesha",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 69.3,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 69.3,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 64.6,
+        "origin_fit": 65.0,
+        "process_fit": 60.2,
+        "base_fit": 64.3,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "fruit.berry",
+        "fruit.dried"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.dried",
+          "n": 8,
+          "weighted_rating": 2.026,
+          "score": 67.5
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.berry",
+        "fruit.dried"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_mate_matiwos_keramo_honey",
+      "roaster": "SEY",
+      "name": "Mate Matiwos Keramo 74158 Honey",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 68.6,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 68.6,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 64.5,
+        "origin_fit": 57.3,
+        "process_fit": 66.7,
+        "base_fit": 63.6,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "fruit.berry",
+        "fruit.citrus",
+        "fruit.tropical"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "fruit.tropical",
+          "n": 19,
+          "weighted_rating": 2.004,
+          "score": 66.8
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.berry",
+        "fruit.citrus",
+        "fruit.tropical"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        },
+        {
+          "category": "fruit.tropical",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_carmen_montoya_chiroso_washed",
+      "roaster": "SEY Coffee",
+      "name": "Carmen Montoya Chiroso Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 68.3,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 68.3,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 63.3,
+        "origin_fit": 65.0,
+        "process_fit": 60.2,
+        "base_fit": 63.3,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "fruit.berry",
+        "fruit.citrus",
+        "fruit.stone"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "fruit.stone",
+          "n": 28,
+          "weighted_rating": 1.902,
+          "score": 63.4
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.berry",
+        "fruit.citrus",
+        "fruit.stone"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        },
+        {
+          "category": "fruit.stone",
+          "top_tier_count": 5,
+          "observations": 28
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_alejandrina_maytan_sl9_washed",
+      "roaster": "SEY",
+      "name": "Alejandrina Maytan SL9 Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 68.0,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 68.0,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 64.3,
+        "origin_fit": 58.3,
+        "process_fit": 60.2,
+        "base_fit": 63.0,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "fruit.berry",
+        "fruit.tropical"
+      ],
+      "unmatched_descriptors": [
+        "柔和酸质",
+        "soft but lifting acidity"
+      ],
+      "family_breakdown": [
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.tropical",
+          "n": 19,
+          "weighted_rating": 2.004,
+          "score": 66.8
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.berry",
+        "fruit.tropical"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.tropical",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+      "roaster": "SEY Coffee",
+      "name": "Guiliar Pérez Cuéllar Pink Bourbon Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 68.0,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 68.0,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 63.0,
+        "origin_fit": 65.0,
+        "process_fit": 60.2,
+        "base_fit": 63.0,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "floral",
+        "fruit.berry",
+        "fruit.citrus"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.berry",
+        "fruit.citrus"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_susan_meneses_pink_bourbon_washed",
+      "roaster": "SEY",
+      "name": "Susan Meneses Pink Bourbon Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 68.0,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 68.0,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 63.0,
+        "origin_fit": 65.0,
+        "process_fit": 60.2,
+        "base_fit": 63.0,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "floral",
+        "fruit.berry",
+        "fruit.citrus"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.berry",
+        "fruit.citrus"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "prodigal_muburi_ab_washed",
+      "roaster": "Prodigal Coffee",
+      "name": "Muburi AB Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 67.9,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 67.9,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 62.6,
+        "origin_fit": 66.7,
+        "process_fit": 60.2,
+        "base_fit": 62.9,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "fruit.berry",
+        "fruit.stone"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.berry",
+          "n": 19,
+          "weighted_rating": 1.852,
+          "score": 61.7
+        },
+        {
+          "category": "fruit.stone",
+          "n": 28,
+          "weighted_rating": 1.902,
+          "score": 63.4
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.berry",
+        "fruit.stone"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.berry",
+          "top_tier_count": 3,
+          "observations": 19
+        },
+        {
+          "category": "fruit.stone",
+          "top_tier_count": 5,
+          "observations": 28
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_william_ortiz_chiroso_end_of_season_washed",
+      "roaster": "SEY Coffee",
+      "name": "William Ortiz Chiroso End of Season Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 67.7,
+      "profile_novelty_score": 18.3,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 67.7,
+      "novelty_score": 18.3,
+      "components": {
+        "sensory_fit": 62.5,
+        "origin_fit": 65.0,
+        "process_fit": 60.2,
+        "base_fit": 62.7,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "fruit.citrus",
+        "fruit.melon",
+        "fruit.tropical"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "fruit.melon",
+          "n": 3,
+          "weighted_rating": 1.676,
+          "score": 55.9
+        },
+        {
+          "category": "fruit.tropical",
+          "n": 19,
+          "weighted_rating": 2.004,
+          "score": 66.8
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.citrus",
+        "fruit.tropical"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        },
+        {
+          "category": "fruit.tropical",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [
+        "flavor families with sparse snapshot coverage"
+      ],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "prodigal_habtamu_danche_washed",
+      "roaster": "Prodigal Coffee",
+      "name": "Habtamu Danche Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 67.7,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 67.7,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 64.2,
+        "origin_fit": 57.3,
+        "process_fit": 60.2,
+        "base_fit": 62.7,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "floral",
+        "fruit.stone",
+        "fruit.tropical"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.stone",
+          "n": 28,
+          "weighted_rating": 1.902,
+          "score": 63.4
+        },
+        {
+          "category": "fruit.tropical",
+          "n": 19,
+          "weighted_rating": 2.004,
+          "score": 66.8
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.stone",
+        "fruit.tropical"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.stone",
+          "top_tier_count": 5,
+          "observations": 28
+        },
+        {
+          "category": "fruit.tropical",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "monogram_takesi_java_washed",
+      "roaster": "Monogram Coffee",
+      "name": "Takesi Java Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 67.0,
+      "profile_novelty_score": 27.5,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 67.0,
+      "novelty_score": 27.5,
+      "components": {
+        "sensory_fit": 64.7,
+        "origin_fit": 50.0,
+        "process_fit": 60.2,
+        "base_fit": 62.0,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "floral",
+        "fruit.citrus",
+        "sweet.browning"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "sweet.browning",
+          "n": 14,
+          "weighted_rating": 2.006,
+          "score": 66.9
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.citrus",
+        "sweet.browning"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        }
+      ],
+      "novelty_dimensions": [
+        "an origin absent from this profile snapshot"
+      ],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_demeka_becha_landrace_washed",
+      "roaster": "SEY Coffee",
+      "name": "Demeka Becha Ethiopian Landrace Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 66.7,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 66.7,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 62.7,
+        "origin_fit": 57.3,
+        "process_fit": 60.2,
+        "base_fit": 61.7,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "floral",
+        "fruit.tropical",
+        "tea"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        },
+        {
+          "category": "fruit.tropical",
+          "n": 19,
+          "weighted_rating": 2.004,
+          "score": 66.8
+        },
+        {
+          "category": "tea",
+          "n": 8,
+          "weighted_rating": 1.774,
+          "score": 59.1
+        }
+      ],
+      "top_tier_hits": [
+        "floral",
+        "fruit.tropical"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.tropical",
+          "top_tier_count": 3,
+          "observations": 19
+        }
+      ],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_sike_bokasso_landrace_washed",
+      "roaster": "SEY Coffee",
+      "name": "Sike Bokasso Ethiopian Landrace Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 65.6,
+      "profile_novelty_score": 18.3,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 65.6,
+      "novelty_score": 18.3,
+      "components": {
+        "sensory_fit": 61.4,
+        "origin_fit": 57.3,
+        "process_fit": 60.2,
+        "base_fit": 60.6,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 5.0,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "fruit.citrus",
+        "fruit.melon",
+        "fruit.stone"
+      ],
+      "unmatched_descriptors": [],
+      "family_breakdown": [
+        {
+          "category": "fruit.citrus",
+          "n": 30,
+          "weighted_rating": 1.945,
+          "score": 64.8
+        },
+        {
+          "category": "fruit.melon",
+          "n": 3,
+          "weighted_rating": 1.676,
+          "score": 55.9
+        },
+        {
+          "category": "fruit.stone",
+          "n": 28,
+          "weighted_rating": 1.902,
+          "score": 63.4
+        }
+      ],
+      "top_tier_hits": [
+        "fruit.citrus",
+        "fruit.stone"
+      ],
+      "familiar_bridges": [
+        {
+          "category": "fruit.citrus",
+          "top_tier_count": 5,
+          "observations": 30
+        },
+        {
+          "category": "fruit.stone",
+          "top_tier_count": 5,
+          "observations": 28
+        }
+      ],
+      "novelty_dimensions": [
+        "flavor families with sparse snapshot coverage"
+      ],
+      "missing_signals": [
+        "direct_history"
+      ]
+    },
+    {
+      "candidate_id": "sey_raro_boda_uraga_landrace_washed",
+      "roaster": "SEY Coffee",
+      "name": "Raro Boda Uraga Ethiopian Landrace Washed",
+      "score_mode": "portable_profile",
+      "profile_fit_score": 63.8,
+      "profile_novelty_score": 10.0,
+      "history_adjustment": null,
+      "personalized_fit_score": null,
+      "personalized_novelty_score": null,
+      "fit_score": 63.8,
+      "novelty_score": 10.0,
+      "components": {
+        "sensory_fit": 62.3,
+        "origin_fit": 57.3,
+        "process_fit": 60.2,
+        "base_fit": 61.3,
+        "quality_claim_bonus": 0.0,
+        "top_tier_affinity_bonus": 2.5,
+        "estate_signature_bonus": 0.0,
+        "roaster_affinity_bonus": 0.0
+      },
+      "estate_signature": null,
+      "descriptor_categories": [
+        "floral"
+      ],
+      "unmatched_descriptors": [
+        "成熟核果"
+      ],
+      "family_breakdown": [
+        {
+          "category": "floral",
+          "n": 21,
+          "weighted_rating": 1.869,
+          "score": 62.3
+        }
+      ],
+      "top_tier_hits": [
+        "floral"
+      ],
+      "familiar_bridges": [],
+      "novelty_dimensions": [],
+      "missing_signals": [
+        "direct_history"
+      ]
+    }
+  ],
+  "best_supported_match": "savage_finca_deborah_illumination_gesha",
+  "top_fit_candidates": [
+    "savage_finca_deborah_illumination_gesha"
+  ],
+  "frontier_pick": "monogram_takesi_java_washed",
+  "similar_fit_bands": [
+    [
+      "savage_finca_deborah_illumination_gesha",
+      "savage_finca_deborah_echo_gesha"
+    ],
+    [
+      "savage_finca_deborah_interstellar_gesha",
+      "savage_finca_deborah_terroir_gesha",
+      "savage_don_eduardo_washed_catuai",
+      "savage_washed_caturra"
+    ],
+    [
+      "savage_natural_caturra",
+      "savage_finca_deborah_afterglow_gesha",
+      "prodigal_jorge_rojas_16_hour_gesha"
+    ],
+    [
+      "sey_mate_matiwos_keramo_honey",
+      "sey_carmen_montoya_chiroso_washed",
+      "sey_alejandrina_maytan_sl9_washed",
+      "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+      "sey_susan_meneses_pink_bourbon_washed",
+      "prodigal_muburi_ab_washed",
+      "sey_william_ortiz_chiroso_end_of_season_washed",
+      "prodigal_habtamu_danche_washed"
+    ],
+    [
+      "monogram_takesi_java_washed",
+      "sey_demeka_becha_landrace_washed",
+      "sey_sike_bokasso_landrace_washed"
+    ],
+    [
+      "sey_raro_boda_uraga_landrace_washed"
+    ]
+  ],
+  "recommendation_reasons": {
+    "best_supported_match": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+    "frontier_pick": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees, while adding an origin absent from this profile snapshot for exploration. Seller notes are claims, not guaranteed cup results.",
+    "top_fit_candidates": {
+      "savage_finca_deborah_illumination_gesha": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results."
+    }
+  }
+}

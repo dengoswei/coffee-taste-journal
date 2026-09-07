@@ -1,53 +1,77 @@
 # Project Working Rules
 
-## Sol Max Review Gate
+## Coffee Taste Release Gate
 
-Use an independent Sol Max review for every substantive decision involving:
+For a release that changes the taste profile, scorer, recommendation logic, or
+their shared vocabulary:
 
-- prompt design, prompt tuning, or prompt-version comparison;
-- judge design, rubrics, labels, thresholds, metrics, or evaluation conclusions;
-- coffee-profile, recommendation, exploration, or taste/product design.
+1. Archive the previous profile and record its profile/scorer identities.
+2. Run the frozen candidate test set against both old and new profiles. Report
+   every rank, Fit, Novelty, eligibility, and recommendation change before
+   adoption, including unchanged results and exact ties.
+3. Explain material changes from concrete incremental observations or an
+   intentional scorer/lexicon change. Treat unexplained changes as regressions.
+4. Run Python, Swift, App/simulator, privacy, recovery, and App-versus-portable
+   parity tests. After an in-place iPhone release, run physical-device E2E and
+   verify that the pre-release user store is preserved.
 
-Before finalizing such a change or treating an evaluation as decision-ready:
+Independent Sol review is optional and never a default release blocker. Run it
+only when the user explicitly asks for it, using the reasoning effort requested
+by the user. Never send raw personal records; review inputs must be audited,
+aggregate, or privacy-sanitized. Treat the reviewer as a critic, not an
+authority, and verify its factual claims against repository evidence.
 
-1. Freeze or identify the exact prompt, evaluator, weights, labels, and dataset
-   version being reviewed.
-2. Write acceptance criteria before inspecting the new result. Report
-   unweighted results before custom weighted summaries.
-3. Prepare a review packet containing the proposed decision, evaluator source,
-   current metrics, alternatives, constraints, leakage boundaries, and known
-   unknowns.
-4. Blind prompt or design identities when comparing alternatives and identity
-   could bias the reviewer.
-5. Run `python3 scripts/consult_sol_max.py --prepare ... --scope <action>` and
-   preserve the returned preregistration path and SHA.
-6. Run `python3 scripts/consult_sol_max.py --preregistration <path>
-   --preregistration-sha256 <sha>`. A changed preregistration, blocked verdict,
-   or malformed verdict returns a non-zero exit code.
-7. Run `python3 scripts/verify_sol_max_gate.py <gate.json> --scope <action>`
-   before adopting the decision downstream.
-8. Read the report under `.generated/sol-max-reviews/`.
-9. Record accepted, rejected, and deferred recommendations with reasons in
-   `docs/sol-max-review-decisions.md`.
-10. Re-run the relevant tests or evaluation after material changes.
+## Taste and Discover Product Rules
 
-Sol Max is an independent critic, not an authority. Verify its factual claims
-against the repository and data. Preserve explicit disagreements instead of
-silently averaging them away.
+- Treat the large taste-profile artwork on the Taste screen as the primary
+  Discover entry point. Do not add a separate redundant Discover card unless a
+  new navigation requirement justifies it.
+- Keep implementation metadata such as profile IDs, scorer versions, snapshot
+  dates, hashes, and cache identities out of user-facing copy. These identities
+  remain available in manifests, diagnostics, and release evidence.
+- Render Taste statistics from the verified bundled profile resource. Do not
+  duplicate profile counts or family statistics as handwritten UI constants.
+- Present uncertain preference dimensions under `Still unknown` as an aligned
+  signal-and-next-evidence table. Give the user a concrete, consistent way to
+  record the missing evidence. Preserve these observations as source data, but
+  do not score them until the profile pipeline intentionally supports the
+  dimension and has sufficient evidence.
+- Extract optional roast level, body, finish, acidity, bitterness, and adjacent
+  seller sensory wording on a best-effort basis. Missing or malformed optional
+  sensory fields must never block bean import, candidate eligibility, or
+  ranking. Preserve the source-language wording alongside any derived
+  normalization so historical records can be reprocessed later.
+- Keep seller claims separate from first-person cup observations. Seller claims
+  may describe a bean, but only rated cup observations count toward `Still
+  unknown` preference coverage; neither source affects scoring until a
+  versioned profile change deliberately enables it.
 
-A `do not approve` or `approve with conditions` verdict blocks the decision.
-Protocol v4 has no automated override. Remediate the conditions and run a new
-preregistered review.
+## Discover Cache Compatibility
 
-Do not send raw personal data by default. The consultation script rejects
-inputs under `private/` and `backups/` unless the user explicitly requests
-otherwise and `--allow-private` is supplied in both phases. It rejects every
-`.generated/` input by default. Move audited aggregate evidence into tracked
-`docs/` or `eval/` files before review.
+Persist the extraction-contract hash, profile ID, and scorer version with each
+Discover session, then choose cache reuse by the identity that changed:
 
-If Sol Max is unavailable, say that the review gate was not completed. Do not
-claim that a prompt, judge, or taste-design decision received independent
-review.
+- Treat photos added together as one extraction batch. Run taste-profile
+  matching and ranking once, only after every photo in that batch has reached a
+  terminal success, failure, or cancellation state. Later additions or retries
+  rerank only when they change the candidate-set signature.
+- Bound extraction concurrency by the product's image-source limit. Do not add
+  a smaller arbitrary concurrency cap without a measured API, memory, or device
+  constraint.
+
+1. If all three identities match, reuse Extract, normalization, and Rank.
+2. If only the profile or scorer identity changed, preserve package photos and
+   extracted candidates, invalidate normalization/profile/ranking results, and
+   rerank with the current verified profile.
+3. If the extraction contract changed incompatibly, discard the Extract cache
+   as well and require fresh extraction. A missing extraction identity in a
+   legacy snapshot is not by itself proof of incompatibility; preserve its
+   extraction and rerank.
+
+Cover every branch with regression tests. After an App update, verify on a
+simulator and, when releasing to iPhone, through an in-place physical-device
+E2E that the expected cache layer was reused or invalidated and the user store
+was preserved.
 
 ## Skill routing
 

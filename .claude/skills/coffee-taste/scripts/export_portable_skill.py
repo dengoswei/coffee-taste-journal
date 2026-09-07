@@ -3,16 +3,18 @@
 
 The project skill (this repo) owns the pipeline, private data, and iteration.
 This exporter freezes a SNAPSHOT of the taste profile plus a portable evaluation
-method into a skill directory that runs ANYWHERE by model reasoning — no journal
-repo, no Python, no private data required.
+method into a skill directory with a standalone Python scorer. The exported
+bundle needs Python, but no journal repository or raw personal data.
 
 Loop: taste a bean -> refresh_profile.py -> export_portable_skill.py -> sync.
 
-Outputs (into --out, default ~/.claude/skills/gos-coffee-taste):
+Outputs (into the explicitly supplied --out directory):
   SKILL.md
+  export-manifest.json        (workflow/profile/scorer identities and file hashes)
   profile-snapshot.md          (data-driven; regenerated each run)
   profile-prior.json           (aggregate sufficient statistics; no raw rows)
   scripts/rank_candidates.py   (standalone deterministic portable scorer)
+  scripts/refresh_from_iphone.py (data-preserving incremental refresh workflow)
   references/scoring-method.md
   references/prestige-regions-estates.md   (copied from this skill)
 
@@ -40,12 +42,16 @@ from evaluate_coffee_taste_prompts import (  # noqa: E402
     build_evidence_packet,
     build_profile_contract,
 )
-from portable_coffee_rank import build_portable_profile  # noqa: E402
+from portable_coffee_rank import (  # noqa: E402
+    build_portable_profile,
+    profile_digest,
+    scorer_contract_version,
+)
 
 TIER_BY_SCORE = {3: "Loved", 2: "Liked", 1: "Ok", 0: "Disliked"}
 
 
-def build_snapshot(observations: list[dict]) -> str:
+def build_snapshot(observations: list[dict], *, dataset_generated_at: str) -> str:
     packet = build_evidence_packet(observations)
     contract = build_profile_contract(observations)
 
@@ -84,12 +90,6 @@ def build_snapshot(observations: list[dict]) -> str:
         default=None,
     )
 
-    roasters = sorted(
-        packet.get("roaster_stats", []),
-        key=lambda r: -r["observations"],
-    )
-    thin_roasters = [r["feature"] for r in roasters if r["observations"] == 1]
-
     def pct(n):
         return f"{round(100 * n / rated)}%" if rated else "—"
 
@@ -97,7 +97,8 @@ def build_snapshot(observations: list[dict]) -> str:
     lines = [
         "# 口味画像快照 (frozen snapshot — NOT live)",
         "",
-        f"导出时间：{today}。**这是快照**：反映导出当刻的口味,不随后续品鉴自动更新。",
+        f"导出时间：{today}；源数据生成时间：{dataset_generated_at}。",
+        "**这是快照**：反映导出当刻的口味，不随后续品鉴自动更新。",
         "真源与迭代在 `coffee-taste-journal` 仓库;喝了新豆需重跑 export 才会更新此处。",
         "",
         "## 证据基础",
@@ -106,7 +107,7 @@ def build_snapshot(observations: list[dict]) -> str:
         f"- 档位分布:**Loved {tiers['Loved']}（{pct(tiers['Loved'])}）· "
         f"Liked {tiers['Liked']}（{pct(tiers['Liked'])}）· "
         f"Ok {tiers['Ok']}（{pct(tiers['Ok'])}）· Disliked {tiers['Disliked']}**。",
-        "- ⚠ **自选样本**:用户只买预期会喜欢的,分布偏正、Disliked=0。能答"
+        f"- ⚠ **自选样本**:用户只买预期会喜欢的,当前 Disliked={tiers['Disliked']}。能答"
         "「哪支更合我」,答不了「我的下限在哪」。",
         "",
         "## 主证据:高分层(Loved)家族集中度",
@@ -147,15 +148,10 @@ def build_snapshot(observations: list[dict]) -> str:
         ),
         "- **均分别过度解读**:自选样本把几乎所有家族的均分压在 2.0 附近,"
         "家族间区分度低——**以 Loved 计数为主信号**,不是均分。",
-        "- **Disliked = 0**:画像只覆盖口味空间上半部,无下限锚点。",
+        f"- **Disliked = {tiers['Disliked']}**:负评证据不足时,画像无法可靠锚定口味下限。",
         "- **价格未建模**:贵豆和便宜豆同等对待,性价比自行判断。",
-        "- ~50 条数据 + 偏斜档位下,**中段排序不稳**:一条 Loved 就能重排中间。"
+        f"- ~{rated} 条数据 + 偏斜档位下,**中段排序不稳**:一条 Loved 就能重排中间。"
         "可信的是两端,别把中段精确名次当真。",
-        "",
-        f"## 覆盖的烘焙商(前几名)",
-        "",
-        f"{', '.join(r['feature'] + '(' + str(r['observations']) + ')' for r in roasters[:8])}。"
-        + (f" 仅 1 条记录的:{', '.join(thin_roasters[:12])}。" if thin_roasters else ""),
         "",
     ]
     return "\n".join(lines)
@@ -179,39 +175,58 @@ for estate/region provenance.
 
 ## Choose the scoring mode
 
-1. If the `coffee-taste-journal` repo and `private/coffee_taste/dataset.json`
-   are available, use its project skill and `recommend.py`. Report
-   `score_mode=private_full`; this includes direct-history adjustments.
-2. Otherwise, normalize the candidates into `{"candidates": [...]}`. Resolve
+1. Always produce the shared `portable_profile` ranking first. Normalize the
+   candidates into `{"candidates": [...]}` with explicit confirmation and
+   provenance fields. Resolve
    paths relative to this `SKILL.md`, then run:
 
    `python3 <skill-dir>/scripts/rank_candidates.py --profile <skill-dir>/profile-prior.json --candidates <file>`
 
-   Report `score_mode=portable_profile`. Its `profile_fit_score` is reproducible
-   from exported aggregates; `history_adjustment` is unavailable, not zero.
-3. Never compare `private_full.fit_score` directly with portable
-   `profile_fit_score` without separating the history adjustment.
+   Its `profile_fit_score` is the App-aligned baseline; `history_adjustment` is
+   unavailable, not zero.
+2. If the journal repo and private dataset are available, a `private_full`
+   result may be shown only as a separately labeled sensitivity view after the
+   portable ranking. Never let it silently replace the baseline.
+3. Never compare `private_full.fit_score` directly with portable Fit without
+   separating direct-history and private roaster adjustments.
+
+## Refresh from Coffee Journal on iPhone
+
+When the user asks to sync new Loved/Liked/Ok/Disliked records, run this from
+the journal repository (source the user's shell environment first):
+
+`python3 <skill-dir>/scripts/refresh_from_iphone.py --repo <journal-repo>`
+
+The workflow copies the app store read-only, reports the increment, keeps a
+private backup, rebuilds the private dataset/profile, exports the aggregate-only
+App profile, and refreshes this installed skill. It never uninstalls the App or
+resets its container. Use `--dry-run` for inspection only and `--device <id>`
+when more than one phone is connected.
 
 ## The one thing to say every time
 
-This is a **snapshot** (its date is in `profile-snapshot.md`). It can lag the
-user's latest tastings until they re-export from the journal repo. And the
-ratings behind it are a **self-selected sample** (they buy what they expect to
-like; 0 Disliked) — great at "which of these suits you better", silent on "your
-lower bound". Say so; never oversell.
+This is a **snapshot** (its date and current tier counts are in
+`profile-snapshot.md`). It can lag the user's latest tastings until they
+re-export from the journal repo. The ratings behind it are a **self-selected
+sample** because they buy what they expect to like. Read the actual negative
+count from the snapshot; do not hard-code it. Say so and never oversell.
 
 ## Workflow — user gives candidate beans
 
 1. For each candidate, map its declared flavor descriptors to flavor **families**
    (see `references/scoring-method.md` for the family list). Seller words are
-   claims, not facts — treat them as such.
+   claims, not facts — treat them as such. Preserve source-language terms; do
+   not add a translation to make scoring pass. Chinese-only, English-only, and
+   bilingual equivalents must resolve to the same canonical family IDs.
 2. Use the scorer output. Do not hand-invent numeric Fit or novelty values.
    Fit is an **ordering signal, not a probability**.
-3. Pick a **稳妥之选**(highest-fit, best-supported) and a **拓展之选**(higher
-   novelty that still bridges to a strong family). If a bean is one the user has
-   already rated, say so — it's a known-good rebuy, not a discovery.
-4. Provenance (estate/region tier, competition accolades) is **context only, not
-   a fit driver** — surface it in 理性, never let it move the ordering.
+3. Pick the **稳妥之选** option(s): every candidate with exactly tied highest
+   Fit and Novelty. Also pick a **拓展之选**(higher novelty that still bridges
+   to a strong family). The portable snapshot has no coffee identities, so it
+   must never claim that a candidate is a repeat purchase or previously rated.
+4. General provenance and accolades remain context only. The only exception is
+   the scorer's audited `estate_signature_bonus`: it requires an exact country +
+   estate alias + signature variety combination and is displayed separately.
 
 ### Output format
 
@@ -220,31 +235,41 @@ For **稳妥之选** and **拓展之选**, each:
 ```
 ### [Roaster - full bean name]
 
-**感性** — 2–3 sentences, second person, evocative: connect this bean's declared
-flavor line to a thread in the snapshot. Only reference families the bean
-actually declares. Never promise the cup will deliver — seller words are claims.
+**推荐理由** — Use only the scorer's matched families, familiar bridges, and
+`novelty_dimensions`. Include the exact disclaimer: "Seller notes are claims,
+not guaranteed cup results." If the top item shares a similar-fit band, call it
+one of the top-fit options rather than a unique winner.
 
-**理性** —
-- 预测匹配 / 新奇度(说明来源:命中哪些高分层家族;是否已评过=复购)
-- 血统/背书(estate tier / region / accolade)——注明「不进分,仅参考」
-- 风险与冲煮观察点
+**非评分背景（可选）** — Estate/region/accolade only when explicitly sourced;
+label it "不进分，仅参考". Do not turn it into a recommendation reason.
 ```
 
-Then a one-line table of the remaining ranking (full bean names).
+Always show one complete table covering every candidate: full roaster and bean
+name, eligibility, Fit /100, Novelty /100, and any exclusion reason. Copy native
+precision and preserve exact ties. Do not omit the recommended rows merely
+because they are explained above the table.
 
 ## Ground rules
 
 - **Ratings are the evidence, notes are not.** Never derive a stated preference
   from the user's written words; the rating distribution is the signal.
-- **Same farm != same coffee.** Farm-only overlap is a weak hint, not a rating of
-  this bean. **Same variety name ≠ same coffee** either (e.g. two different
-  "Sudan Rume" farms).
-- **Provenance/accolades/price do not move fit.** Pedigree predicts objective
-  green quality, not THIS user's liking; the snapshot shows prestigious beans
-  scoring mid or low. Price is not modeled at all.
-- **Trust the extremes, not the middle.** With ~50 ratings and skewed tiers, the
-  middle of any ranking reshuffles on a single new data point. Present the top/
-  bottom as solid and the middle as a near-tie.
+- **Same farm != same coffee.** Exact rebuy credit requires the same complete
+  normalized seller coffee name and roaster. Farm-only overlap is a weak hint,
+  not a rating of this bean. **Same variety name ≠ same coffee** either.
+- **General provenance/accolades/price do not move fit.** Only a bundled,
+  signature-specific country + estate + variety rule may add the separately
+  displayed capped estate bonus. A roaster, broad producer group, or famous
+  estate without its recognized strength receives zero. Price is not modeled.
+- **Do not claim ranking stability without measuring it.** With a finite,
+  self-selected sample, close scores deserve close language. Use versioned
+  old-versus-new frozen-set results to describe observed movement; do not call
+  either end or the middle stable without a sensitivity analysis.
+- Deterministic local descriptor matches win. A remote-only mapping is usable
+  only when every supplied family ID exists in the bundled profile; unknown
+  IDs, unresolved fields, or missing provenance fail closed.
+- Surface `unmatched_descriptors` in the recommendation analysis and local
+  diagnostics. They are preserved seller terms that did not affect Fit and are
+  candidates for a reviewed bilingual alias update.
 - Full identifiers always (full bean names, roasters). If the pipeline/snapshot
   and the user disagree, the user is right — tell them to log it in the journal.
 """
@@ -269,10 +294,18 @@ same profile-fit formula and vocabulary version as the journal export.
 nectarine, plum) · `fruit.berry` (strawberry, raspberry, blueberry, mulberry) ·
 `fruit.tropical` (mango, pineapple, passionfruit, lychee, soursop) ·
 `fruit.dried` (raisin, dried fig, dates) · `fruit.melon` · `fruit.grape` (grape,
-riesling, wine) · `floral` (jasmine, rose, orange blossom, honeysuckle) ·
+riesling, wine, champagne when no boozy/fermented cue is present) · `floral`
+(jasmine, rose, orange blossom, honeysuckle) ·
 `spice_herbal` (cardamom, mint, lavender, eucalyptus, clove) · `tea` (black tea,
 rooibos, oolong) · `sweet.browning` (honey, caramel, sugarcane, chocolate) ·
-`fermented_alcoholic` (rum, wine, boozy). Map both Chinese and English terms.
+`fermented_alcoholic` (rum, boozy, fermented, winey). Map both Chinese and
+English terms. Plain `champagne` / `香槟` is a grape/wine aroma association;
+only explicit alcoholic or fermentation cues add this family.
+
+The original descriptor text remains unchanged for display and audit. Scoring
+uses canonical family IDs rather than English display strings. A release must
+verify equivalent Chinese-only, English-only, and bilingual candidate sets;
+unmatched raw terms are reported instead of silently ignored.
 
 ## Fit ordering (higher = better predicted match)
 
@@ -284,10 +317,11 @@ Exact base blend:
 - **Origin (0.15)** and **Process (0.10)** — small nudges from how that
   origin/process has rated historically; neutral if unknown.
 
-Then the exported config applies exact capped bonuses for top-tier families,
-roaster affinity, and candidate quality claims. Direct history is deliberately
-not exported. When private data is available the journal adds it separately;
-same-farm-only evidence receives one-third credit.
+Then the exported config applies the exact capped top-tier-family bonus.
+Seller quality adjectives and roaster identity do not move portable Fit.
+Direct history is deliberately not exported. When private data is available
+the journal may show it separately as a sensitivity view; same-farm-only
+evidence receives one-third credit.
 
 ## Novelty
 
@@ -295,11 +329,19 @@ Portable novelty is exactly: 50% family familiarity + 25% origin familiarity +
 25% process familiarity, inverted to 0-100. Private mode may reduce novelty for
 positive direct history. Variety is not currently scored.
 
+## Estate signature bonus
+
+The bundled allowlist gives a capped, non-stacking bonus only when country,
+estate alias, and recognized signature variety all match. Tier 1 signatures add
+4.0; Finca Deborah × Panama Gesha adds 3.0. A roaster name alone, a broad group
+name, or a different variety receives zero. The matched signature and bonus must
+be shown in the recommendation reason.
+
 ## What does NOT enter fit
 
-`provenance_reputation` (estate/region tier), `accolades` (competition wins), and
-**price** are all context only — never move the ordering. They answer "is this
-objectively good / expensive", not "will this user like it".
+Generic `provenance_reputation` (estate/region tier), `accolades` (competition
+wins), and **price** are context only. They do not move ordering unless the
+candidate independently satisfies one of the exact signature rules above.
 """
 
 
@@ -307,11 +349,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--out", type=Path,
-        default=Path.home() / ".claude" / "skills" / "gos-coffee-taste",
-        help="Output skill directory.",
+        required=True,
+        help="Explicit output skill directory; no assistant-specific default.",
+    )
+    parser.add_argument(
+        "--dataset", type=Path, default=PRIVATE / "dataset.json",
+        help="Dataset JSON to aggregate into the portable skill.",
     )
     args = parser.parse_args()
-    dataset = json.loads((PRIVATE / "dataset.json").read_text())
+    dataset = json.loads(args.dataset.read_text())
     result = export_skill(dataset, args.out)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
@@ -322,23 +368,71 @@ def export_skill(dataset: dict, out: Path) -> dict:
     (out / "scripts").mkdir(parents=True, exist_ok=True)
 
     observations = dataset["observations"]
-    scorer_version = hashlib.sha256(PORTABLE_SCORER.read_bytes()).hexdigest()
+    scorer_version = scorer_contract_version()
     portable_profile = build_portable_profile(
         observations,
         dataset_generated_at=dataset["generated_at"],
         scorer_version=scorer_version,
     )
+    # Keep the portable skill byte-for-byte equivalent to the App profile.
+    # Private roaster cells and direct identity history remain in private_full
+    # only; otherwise two callers labeled "portable_profile" can legitimately
+    # produce different numbers from the same candidates.
+    portable_profile["statistics"]["roaster_stats"] = []
+    portable_profile["privacy"]["roaster_affinity_available"] = False
+    portable_profile["scoring"]["near_tie_fit_delta"] = 1.5
+    portable_profile["lexicon_version"] = hashlib.sha256(
+        json.dumps(
+            portable_profile["lexicon"], ensure_ascii=False,
+            sort_keys=True, separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    portable_profile["profile_id"] = profile_digest(portable_profile)
 
-    (out / "profile-snapshot.md").write_text(build_snapshot(observations) + "\n")
+    (out / "profile-snapshot.md").write_text(
+        build_snapshot(
+            observations,
+            dataset_generated_at=dataset["generated_at"],
+        ) + "\n"
+    )
     (out / "profile-prior.json").write_text(
         json.dumps(portable_profile, ensure_ascii=False, indent=2) + "\n"
     )
     (out / "SKILL.md").write_text(SKILL_MD)
     (out / "references" / "scoring-method.md").write_text(SCORING_MD)
     shutil.copy2(PORTABLE_SCORER, out / "scripts" / "rank_candidates.py")
+    shutil.copy2(
+        SKILL_DIR / "scripts" / "refresh_from_iphone.py",
+        out / "scripts" / "refresh_from_iphone.py",
+    )
     shutil.copyfile(
         SKILL_DIR / "references" / "prestige-regions-estates.md",
         out / "references" / "prestige-regions-estates.md",
+    )
+    managed_files = [
+        "SKILL.md",
+        "profile-snapshot.md",
+        "profile-prior.json",
+        "scripts/rank_candidates.py",
+        "scripts/refresh_from_iphone.py",
+        "references/scoring-method.md",
+        "references/prestige-regions-estates.md",
+    ]
+    manifest = {
+        "workflow_version": 4,
+        "source_project": "coffee-taste-journal",
+        "exporter_relative_path": str(Path(__file__).resolve().relative_to(REPO)),
+        "exporter_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "dataset_generated_at": dataset["generated_at"],
+        "profile_id": portable_profile["profile_id"],
+        "scorer_contract_version": scorer_version,
+        "files": {
+            name: hashlib.sha256((out / name).read_bytes()).hexdigest()
+            for name in managed_files
+        },
+    }
+    (out / "export-manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     )
     return {
         "out": str(out),

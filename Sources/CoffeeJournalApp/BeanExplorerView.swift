@@ -5,11 +5,59 @@ import SwiftUI
 import PhotosUI
 import UIKit
 
+enum BeanExplorerWorkScheduling {
+    static let maximumConcurrentScans = BeanExplorerSession.maximumImageSources
+
+    static func canRefreshComparison(
+        isLoadingPhotoItems: Bool,
+        queuedScanCount: Int,
+        activeScanCount: Int
+    ) -> Bool {
+        !isLoadingPhotoItems && queuedScanCount == 0 && activeScanCount == 0
+    }
+
+    static func canReuseComparison(
+        hasComparison: Bool,
+        previousSignature: String?,
+        currentSignature: String
+    ) -> Bool {
+        hasComparison && previousSignature == currentSignature
+    }
+}
+
 struct BeanExplorerView: View {
     private struct CollectedImage: Identifiable {
         let id: UUID
         let image: UIImage
         let data: Data
+    }
+
+    private enum WorkflowStep: String, Equatable {
+        case extract = "Extract"
+        case profile = "Taste profile"
+        case rank = "Rank"
+    }
+
+    private enum WorkflowStepState: Equatable {
+        case pending
+        case active
+        case complete
+        case warning
+        case failed
+    }
+
+    private enum ComparisonPipelineState: Equatable {
+        case idle
+        case matching(total: Int)
+        case ranking
+        case complete
+        case failed(WorkflowStep)
+    }
+
+    private struct PendingNormalization: Sendable {
+        let index: Int
+        let key: String
+        let candidate: BeanExplorerScoreCandidate
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -19,11 +67,17 @@ struct BeanExplorerView: View {
     @State private var selectedPhotoItems: [PhotosPickerItem] = []
     @State private var isShowingCamera = false
     @State private var cameraCaptureTrigger = 0
+    @State private var isLoadingPhotoItems = false
     @State private var scanTasks: [UUID: Task<Void, Never>] = [:]
     @State private var scanQueue: [UUID] = []
-    /// One in-flight Ark request per pending image (capped by session image limit).
-    private let maxConcurrentScans = BeanExplorerSession.maximumImageSources
-    private let scanTimeoutSeconds: TimeInterval = 150
+    @State private var comparisonTask: Task<Void, Never>?
+    @State private var comparisonRevision = 0
+    @State private var normalizationCache: [String: CoffeeDescriptorNormalized] = [:]
+    @State private var comparisonPipelineState: ComparisonPipelineState = .idle
+    @State private var normalizationFallbackCount = 0
+    @State private var rankingSignature: String?
+    private let maxConcurrentScans = BeanExplorerWorkScheduling.maximumConcurrentScans
+    private let scanTimeoutSeconds: TimeInterval = 170
     @State private var errorMessage: String?
     @State private var comparison: BeanExplorerComparison?
 
@@ -32,13 +86,11 @@ struct BeanExplorerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     sourceContent
-                    if isScanning {
-                        scanningContent
+                    if !images.isEmpty {
+                        workflowContent
                     }
-                    if comparison != nil {
+                    if comparison != nil, !isScanning {
                         exploreContent
-                    } else if !isScanning && !session.activeCandidates.isEmpty {
-                        comparisonUnavailableContent
                     }
                 }
                 .padding(.horizontal, 20)
@@ -112,6 +164,8 @@ struct BeanExplorerView: View {
             scanTasks.values.forEach { $0.cancel() }
             scanTasks.removeAll()
             scanQueue.removeAll()
+            comparisonTask?.cancel()
+            comparisonTask = nil
             persistCache()
         }
     }
@@ -124,54 +178,262 @@ struct BeanExplorerView: View {
     private var sourceContent: some View {
         Group {
             if images.isEmpty {
-                Text("Add package photos to start.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Start with package photos")
+                            .font(.headline)
+                        Text("Add one bag or a shelf photo. Discover will extract coffees first, then show a provisional ranking. Retrying a photo sends it to Ark again.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            emptyStatePhotoButton
+                            emptyStateCameraButton
+                        }
+                        VStack(spacing: 10) {
+                            emptyStatePhotoButton
+                            emptyStateCameraButton
+                        }
+                    }
+                }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 4)
+                    .coffeeCard()
             } else {
                 LazyVGrid(columns: photoGridColumns, spacing: 12) {
-                    ForEach(images) { imageThumbnail($0) }
+                    ForEach(Array(images.enumerated()), id: \.element.id) { index, image in
+                        imageThumbnail(image, index: index)
+                    }
                 }
             }
         }
     }
 
-    private var scanningContent: some View {
-        HStack(spacing: 12) {
-            ProgressView()
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Reading coffee packages…")
-                    .font(.subheadline.weight(.semibold))
-                Text("This usually takes a moment. Results appear automatically.")
+    private var emptyStatePhotoButton: some View {
+        PhotosPicker(
+            selection: $selectedPhotoItems,
+            maxSelectionCount: BeanExplorerSession.maximumImageSources,
+            matching: .images
+        ) {
+            Label("Photos", systemImage: "photo.on.rectangle.angled")
+                .frame(maxWidth: .infinity)
+                .lineLimit(1)
+        }
+        .buttonStyle(.borderedProminent)
+    }
+
+    private var emptyStateCameraButton: some View {
+        Button {
+            isShowingCamera = true
+        } label: {
+            Label("Camera", systemImage: "camera")
+                .frame(maxWidth: .infinity)
+                .lineLimit(1)
+        }
+        .buttonStyle(.bordered)
+        .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
+    }
+
+    private var workflowContent: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(workflowTitle)
+                    .font(.headline)
+                Text(workflowSubtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    workflowStep(.extract, state: extractStepState, compact: true)
+                    workflowConnector(completed: extractStepState == .complete)
+                    workflowStep(.profile, state: profileStepState, compact: true)
+                    workflowConnector(completed: profileStepState == .complete || profileStepState == .warning)
+                    workflowStep(.rank, state: rankStepState, compact: true)
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    workflowStep(.extract, state: extractStepState, compact: false)
+                    workflowStep(.profile, state: profileStepState, compact: false)
+                    workflowStep(.rank, state: rankStepState, compact: false)
+                }
+            }
+
+            if case .failed = comparisonPipelineState {
+                Button("Try taste matching again") {
+                    refreshComparison(force: true)
+                }
+                .buttonStyle(.bordered)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .coffeeCard()
     }
 
-
-    private var comparisonUnavailableContent: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(scorableCandidateCount < 2 ? "Add more coffees to compare" : "Comparison in progress")
-                .font(.subheadline.weight(.semibold))
+    private func workflowStep(
+        _ step: WorkflowStep,
+        state: WorkflowStepState,
+        compact: Bool
+    ) -> some View {
+        Group {
+            if compact {
+                VStack(spacing: 6) {
+                    workflowStepIcon(state)
+                    Text(step.rawValue)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity)
+            } else {
+                HStack(spacing: 10) {
+                    workflowStepIcon(state)
+                    Text(step.rawValue)
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
         }
-        .coffeeCard()
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(step.rawValue), \(workflowAccessibilityState(state))")
+    }
+
+    @ViewBuilder
+    private func workflowStepIcon(_ state: WorkflowStepState) -> some View {
+        switch state {
+        case .pending:
+            Image(systemName: "circle")
+                .foregroundStyle(.tertiary)
+        case .active:
+            ProgressView()
+                .controlSize(.small)
+        case .complete:
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        case .warning:
+            Image(systemName: "exclamationmark.circle.fill")
+                .foregroundStyle(.orange)
+        case .failed:
+            Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(.red)
+        }
+    }
+
+    private func workflowConnector(completed: Bool) -> some View {
+        Capsule()
+            .fill(completed ? Color.green.opacity(0.65) : Color.secondary.opacity(0.2))
+            .frame(width: 22, height: 2)
+            .accessibilityHidden(true)
+    }
+
+    private var extractStepState: WorkflowStepState {
+        if isScanning { return .active }
+        if session.activeSources.contains(where: {
+            if case .failed = $0.requestState { return true }
+            return false
+        }) {
+            return .warning
+        }
+        return completedSourceCount > 0 ? .complete : .pending
+    }
+
+    private var profileStepState: WorkflowStepState {
+        switch comparisonPipelineState {
+        case .matching:
+            return .active
+        case .ranking, .complete:
+            return normalizationFallbackCount > 0 ? .warning : .complete
+        case .failed(.profile):
+            return .failed
+        case .failed, .idle:
+            return .pending
+        }
+    }
+
+    private var rankStepState: WorkflowStepState {
+        switch comparisonPipelineState {
+        case .ranking:
+            return .active
+        case .complete:
+            return .complete
+        case .failed(.rank):
+            return .failed
+        case .failed, .idle, .matching:
+            return .pending
+        }
+    }
+
+    private var workflowTitle: String {
+        if isScanning { return "Extracting coffee packages" }
+        switch comparisonPipelineState {
+        case .matching:
+            return "Matching taste profile"
+        case .ranking:
+            return "Ranking your matches"
+        case .complete:
+            return "Provisional ranking ready"
+        case .failed(.profile):
+            return "Taste matching needs attention"
+        case .failed(.rank):
+            return "Ranking needs attention"
+        case .failed(.extract):
+            return "Extraction needs attention"
+        case .idle:
+            return scorableCandidateCount < 2 ? "Add more coffees to compare" : "Ready to match"
+        }
+    }
+
+    private var workflowSubtitle: String {
+        let summary = "\(completedSourceCount)/\(images.count) photos read"
+        if isScanning {
+            return "\(summary). Taste matching and ranking start after all photos finish."
+        }
+        if case .matching(let total) = comparisonPipelineState {
+            return "\(summary). Matching \(total) coffees together."
+        }
+        if case .failed(.profile) = comparisonPipelineState {
+            return "\(summary). Extracted coffees are safe. Taste matching stopped before an unreliable ranking was shown."
+        }
+        if case .failed(.rank) = comparisonPipelineState {
+            return "\(summary). Review the highlighted score inputs, then try ranking again."
+        }
+        if let comparison {
+            let fallback = normalizationFallbackCount > 0
+                ? " \(normalizationFallbackCount) coffees were omitted because taste matching failed."
+                : ""
+            return "\(summary). \(comparison.ranking.count) coffees ranked provisionally.\(fallback)"
+        }
+        return "\(summary). Add another scorable coffee to rank them."
+    }
+
+    private func workflowAccessibilityState(_ state: WorkflowStepState) -> String {
+        switch state {
+        case .pending: return "pending"
+        case .active: return "in progress"
+        case .complete: return "complete"
+        case .warning: return "complete with warning"
+        case .failed: return "failed"
+        }
     }
 
     @ViewBuilder
     private var exploreContent: some View {
         if let comparison {
             VStack(alignment: .leading, spacing: 20) {
-                recommendationCard(
-                    title: "Best match",
-                    symbol: "checkmark.seal.fill",
-                    score: comparison.bestSupportedMatch,
-                    explanation: nil,
-                    prominent: true
-                )
+                let exactTop = comparison.ranking.filter {
+                    $0.fit == comparison.bestSupportedMatch.fit &&
+                    $0.novelty == comparison.bestSupportedMatch.novelty
+                }
+                ForEach(exactTop) { score in
+                    recommendationCard(
+                        title: exactTop.count > 1 ? "Provisional co-top match" : "Provisional best match",
+                        symbol: "checkmark.seal.fill",
+                        score: score,
+                        explanation: score.recommendationReason(frontier: false),
+                        prominent: true
+                    )
+                }
 
                 if shouldShowFrontierPick(comparison) {
                     if let frontier = comparison.frontierPick {
@@ -179,31 +441,44 @@ struct BeanExplorerView: View {
                             title: "Worth exploring",
                             symbol: "sparkles",
                             score: frontier,
-                            explanation: nil,
+                            explanation: frontier.recommendationReason(frontier: true),
                             prominent: false
                         )
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Ranking")
-                            .font(.headline)
-                        Spacer(minLength: 8)
-                        Text("Fit · Novelty")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
+                let ranking = rankingEntries(from: comparison)
+                if !ranking.isEmpty || !comparison.excluded.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("Ranking")
+                                .font(.headline)
+                            Spacer(minLength: 8)
+                            Text("FIT")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, alignment: .trailing)
+                            Text("NOVELTY")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 58, alignment: .trailing)
+                        }
 
-                    ForEach(Array(rankingEntries(from: comparison).enumerated()), id: \.element.score.id) { index, entry in
-                        if index > 0 {
+                        ForEach(Array(ranking.enumerated()), id: \.element.score.id) { index, entry in
+                            if index > 0 {
+                                Divider()
+                            }
+                            rankingRow(rank: entry.rank, score: entry.score, showSimilarFit: entry.showSimilarFit)
+                        }
+
+                        if !ranking.isEmpty && !comparison.excluded.isEmpty {
                             Divider()
                         }
-                        rankingRow(rank: entry.rank, score: entry.score, showSimilarFit: entry.showSimilarFit)
-                    }
-                    
-                    if !comparison.excluded.isEmpty {
-                        Divider()
+                        if !comparison.excluded.isEmpty {
+                            Text("Not ranked")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
                         ForEach(comparison.excluded, id: \.candidateID) { item in
                             HStack(alignment: .top, spacing: 12) {
                                 Image(systemName: "exclamationmark.circle.fill")
@@ -223,12 +498,26 @@ struct BeanExplorerView: View {
                             }
                         }
                     }
+                    .coffeeCard()
                 }
-                .coffeeCard()
 
-                Text("Profile snapshot: \(profileDate(comparison.datasetGeneratedAt)) · \(comparison.ratedObservations) ratings")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                let unmatched = comparison.ranking.filter { !($0.unmatchedDescriptors ?? []).isEmpty }
+                if !unmatched.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Unrecognized flavor notes", systemImage: "exclamationmark.triangle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.orange)
+                        Text("These original seller terms were preserved but did not affect Fit. Add bilingual aliases if they represent a known flavor family.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        ForEach(unmatched) { score in
+                            Text("\(score.name): \((score.unmatchedDescriptors ?? []).joined(separator: " · "))")
+                                .font(.caption)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .coffeeCard()
+                }
 
             }
         } else {
@@ -252,6 +541,12 @@ struct BeanExplorerView: View {
                 .foregroundStyle(.secondary)
             Text(score.name)
                 .font(.title3.bold())
+            if let notes = displayNotes(for: score), !notes.isEmpty {
+                Text(notes.joined(separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 18) {
                 scoreMetric("Fit", value: score.fit)
                 scoreMetric("Novelty", value: score.novelty)
@@ -262,6 +557,7 @@ struct BeanExplorerView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .coffeeCard()
     }
 
@@ -273,6 +569,7 @@ struct BeanExplorerView: View {
             Text(value, format: .number.precision(.fractionLength(1)))
                 .font(.title3.monospacedDigit().bold())
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private struct RankingEntry: Identifiable {
@@ -288,6 +585,7 @@ struct BeanExplorerView: View {
         for band in comparison.fitBands {
             var isFirstInBand = true
             for score in band.scores {
+                defer { rank += 1 }
                 entries.append(
                     RankingEntry(
                         rank: rank,
@@ -296,7 +594,6 @@ struct BeanExplorerView: View {
                     )
                 )
                 isFirstInBand = false
-                rank += 1
             }
         }
         return entries
@@ -343,28 +640,24 @@ struct BeanExplorerView: View {
 
                 Spacer(minLength: 8)
 
-                VStack(alignment: .trailing, spacing: 8) {
-                    rankingScoreChip(label: "Fit", value: score.fit)
-                    rankingScoreChip(label: "Novelty", value: score.novelty)
-                }
+                rankingScoreValue(score.fit, width: 44)
+                rankingScoreValue(score.novelty, width: 58)
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "Rank \(rank), \(score.roaster), \(score.name), Fit \(score.fit, format: .number.precision(.fractionLength(1))), Novelty \(score.novelty, format: .number.precision(.fractionLength(1)))"
+        )
     }
 
-    private func rankingScoreChip(label: String, value: Double) -> some View {
-        VStack(alignment: .trailing, spacing: 1) {
-            Text(label.uppercased())
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(value, format: .number.precision(.fractionLength(1)))
-                .font(.subheadline.monospacedDigit().weight(.semibold))
-        }
-        .frame(minWidth: 64, alignment: .trailing)
+    private func rankingScoreValue(_ value: Double, width: CGFloat) -> some View {
+        Text(value, format: .number.precision(.fractionLength(1)))
+            .font(.subheadline.monospacedDigit().weight(.semibold))
+            .frame(width: width, alignment: .trailing)
     }
 
-    private func imageThumbnail(_ item: CollectedImage) -> some View {
-        ZStack(alignment: .topTrailing) {
+    private func imageThumbnail(_ item: CollectedImage, index: Int) -> some View {
+        ZStack(alignment: .top) {
             Image(uiImage: item.image)
                 .resizable()
                 .scaledToFill()
@@ -372,24 +665,26 @@ struct BeanExplorerView: View {
                 .aspectRatio(1, contentMode: .fit)
                 .clipped()
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityLabel("Selected coffee package image")
+                .accessibilityLabel("Photo \(index + 1) of \(images.count), \(sourceStateDescription(item.id))")
 
-            VStack(alignment: .trailing, spacing: 4) {
+            HStack(alignment: .top) {
                 Button {
                     removeImage(item)
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 20))
-                        .foregroundStyle(.white, Color.red.opacity(0.9))
+                    Image(systemName: "minus.circle.fill")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.white, Color.secondary.opacity(0.9))
                 }
-                .accessibilityLabel("Remove photo")
-                .padding(6)
+                .frame(width: 44, height: 44)
+                .accessibilityLabel("Remove photo \(index + 1)")
+
+                Spacer()
 
                 sourceStatus(item.id)
-                    .padding(6)
+                    .frame(minWidth: 44, minHeight: 44)
                     .background(.ultraThinMaterial, in: Circle())
             }
-            .padding(5)
+            .padding(3)
         }
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .onTapGesture {
@@ -402,7 +697,7 @@ struct BeanExplorerView: View {
                 Button {
                     startScan(sourceID: item.id)
                 } label: {
-                    Label("Try again", systemImage: "arrow.clockwise")
+                    Label("Retry scan and resend to Ark", systemImage: "arrow.clockwise")
                 }
             }
             Button(role: .destructive) {
@@ -468,6 +763,12 @@ struct BeanExplorerView: View {
 
     @MainActor
     private func loadPhotoItems(_ items: [PhotosPickerItem]) async {
+        isLoadingPhotoItems = true
+        defer {
+            isLoadingPhotoItems = false
+            refreshComparisonAfterExtractionIfSettled()
+            persistCache()
+        }
         for item in items {
             do {
                 guard let data = try await item.loadTransferable(type: Data.self),
@@ -480,7 +781,6 @@ struct BeanExplorerView: View {
                 errorMessage = "Could not load a selected photo: \(error.localizedDescription)"
             }
         }
-        persistCache()
     }
 
     @MainActor
@@ -489,7 +789,7 @@ struct BeanExplorerView: View {
             let prepared = try preparedImage(image)
             let source = try session.addImageSource()
             images.append(.init(id: source.id, image: prepared.image, data: prepared.data))
-            comparison = nil
+            invalidateComparison(keepExisting: false)
             persistCache()
             startScan(sourceID: source.id)
         } catch {
@@ -498,7 +798,7 @@ struct BeanExplorerView: View {
     }
 
     private func preparedImage(_ image: UIImage) throws -> (image: UIImage, data: Data) {
-        let maxSide: CGFloat = 2048
+        let maxSide: CGFloat = 1800
         let longest = max(image.size.width, image.size.height)
         guard longest > 0 else { throw BeanExplorerImageError.invalidImage }
         let ratio = min(1, maxSide / longest)
@@ -518,6 +818,8 @@ struct BeanExplorerView: View {
     private func removeImage(_ image: CollectedImage) {
         scanTasks[image.id]?.cancel()
         scanTasks[image.id] = nil
+        invalidateComparison(keepExisting: false)
+        normalizationCache.removeAll()
         try? session.cancelRequest(sourceID: image.id)
         try? session.removeSource(sourceID: image.id)
         images.removeAll { $0.id == image.id }
@@ -529,6 +831,7 @@ struct BeanExplorerView: View {
     private func startScan(sourceID: UUID) {
         guard images.contains(where: { $0.id == sourceID }) else { return }
         guard scanTasks[sourceID] == nil else { return }
+        invalidateComparison(keepExisting: comparison != nil)
         if !scanQueue.contains(sourceID) {
             scanQueue.append(sourceID)
         }
@@ -576,43 +879,41 @@ struct BeanExplorerView: View {
                     pumpScanQueue()
                 }
                 do {
-                    let result = try await withTimeout(seconds: scanTimeoutSeconds) {
-                        try await BeanExplorerPhotoScanner().scan(
-                            imageData: image.data,
-                            remainingCapacity: remainingCapacity,
-                            sourceID: sourceID
-                        )
-                    }
+                    let result = try await scanWithRetry(
+                        imageData: image.data,
+                        remainingCapacity: remainingCapacity,
+                        sourceID: sourceID
+                    )
                     try Task.checkCancellation()
+                    let availableCapacity = max(0, BeanExplorerSession.maximumCandidates - session.activeCandidates.count)
+                    let acceptedDrafts = Array(result.candidates.prefix(availableCapacity))
+                    let capacityDroppedCount = result.candidates.count - acceptedDrafts.count
+                    let commitRejectedCount = result.rejectedCount + capacityDroppedCount
                     try session.commitExtraction(
                         request: request,
-                        drafts: result.candidates,
-                        rejectedCount: result.rejectedCount
+                        drafts: acceptedDrafts,
+                        rejectedCount: commitRejectedCount
                     )
                     DiscoverScanLog.logCommit(
                         sourceID: sourceID,
                         reason: "ok",
-                        candidateCount: result.candidates.count
+                        candidateCount: acceptedDrafts.count
                     )
-                    let endState = result.rejectedCount > 0 ? "partialSuccess" : "succeeded"
+                    let endState = commitRejectedCount > 0 ? "partialSuccess" : "succeeded"
                     DiscoverScanLog.logStateTransition(sourceID: sourceID, from: "uploading", to: endState)
-                    for candidate in session.activeCandidates where candidate.sourceID == sourceID {
-                        trustCandidateIfPossible(candidate.id)
-                    }
-                    refreshComparison()
+                    persistCache()
                 } catch is CancellationError {
                     try? session.cancelRequest(sourceID: sourceID)
                     DiscoverScanLog.logStateTransition(sourceID: sourceID, from: "uploading", to: "cancelled")
-                    refreshComparison()
+                    persistCache()
                 } catch is TimeoutError {
                     _ = session.failExtraction(request: request)
-                    DiscoverScanLog.logExtractFailure(sourceID: sourceID, reason: "timeout")
                     DiscoverScanLog.logStateTransition(sourceID: sourceID, from: "uploading", to: "failed")
                     // Per-photo failed badge only — avoid blocking alert spam on batch scans.
-                    refreshComparison()
+                    persistCache()
                 } catch BeanExplorerSessionError.staleExtractionRequest {
                     DiscoverScanLog.logCommit(sourceID: sourceID, reason: "stale_request", candidateCount: 0)
-                    refreshComparison()
+                    persistCache()
                 } catch {
                     _ = session.failExtraction(request: request)
                     let reason: String
@@ -633,10 +934,61 @@ struct BeanExplorerView: View {
                     } else if case BeanExplorerSessionError.candidateLimitReached = error {
                         errorMessage = "This comparison already has \(BeanExplorerSession.maximumCandidates) coffees."
                     }
-                    refreshComparison()
+                    persistCache()
                 }
             }
         }
+        refreshComparisonAfterExtractionIfSettled()
+    }
+
+    private func refreshComparisonAfterExtractionIfSettled() {
+        guard BeanExplorerWorkScheduling.canRefreshComparison(
+            isLoadingPhotoItems: isLoadingPhotoItems,
+            queuedScanCount: scanQueue.count,
+            activeScanCount: scanTasks.count
+        ) else { return }
+        refreshComparison()
+    }
+
+    private func scanWithRetry(
+        imageData: Data,
+        remainingCapacity: Int,
+        sourceID: UUID,
+        attempt: Int = 1
+    ) async throws -> BeanExplorerExtractionResult {
+        do {
+            let result = try await withTimeout(seconds: scanTimeoutSeconds) {
+                try await BeanExplorerPhotoScanner().scan(
+                    imageData: imageData,
+                    remainingCapacity: remainingCapacity,
+                    sourceID: sourceID
+                )
+            }
+            if result.candidates.isEmpty, attempt < 3 {
+                try await retryDelay(for: attempt)
+                return try await scanWithRetry(
+                    imageData: imageData,
+                    remainingCapacity: remainingCapacity,
+                    sourceID: sourceID,
+                    attempt: attempt + 1
+                )
+            }
+            return result
+        } catch {
+            guard attempt < 3, isRetryableScanError(error) else { throw error }
+            try await retryDelay(for: attempt)
+            return try await scanWithRetry(
+                imageData: imageData,
+                remainingCapacity: remainingCapacity,
+                sourceID: sourceID,
+                attempt: attempt + 1
+            )
+        }
+    }
+
+    private func retryDelay(for attempt: Int) async throws {
+        let nanoseconds = 400_000_000 * UInt64(attempt)
+        try await Task.sleep(nanoseconds: nanoseconds)
     }
 
     private func withTimeout<T: Sendable>(
@@ -644,6 +996,7 @@ struct BeanExplorerView: View {
         operation: @escaping @Sendable () async throws -> T
     ) async throws -> T {
         try await withThrowingTaskGroup(of: T.self) { group in
+            defer { group.cancelAll() }
             group.addTask {
                 try await operation()
             }
@@ -654,7 +1007,6 @@ struct BeanExplorerView: View {
             guard let value = try await group.next() else {
                 throw TimeoutError()
             }
-            group.cancelAll()
             return value
         }
     }
@@ -675,7 +1027,7 @@ struct BeanExplorerView: View {
             Label("\(validCount)/\(validCount + rejectedCount)", systemImage: "exclamationmark.circle")
                 .font(.caption)
                 .foregroundStyle(.orange)
-                .accessibilityLabel("Found \(validCount) candidates; rejected \(rejectedCount) unclear regions")
+                .accessibilityLabel("Found \(validCount) candidates; skipped \(rejectedCount) packages")
         case .failed:
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
@@ -698,17 +1050,39 @@ struct BeanExplorerView: View {
         }
     }
 
+    private func sourceStateDescription(_ sourceID: UUID) -> String {
+        switch session.activeSource(id: sourceID)?.requestState {
+        case .uploading:
+            return "scanning"
+        case .succeeded(let count):
+            return "found \(count) coffees"
+        case .partialSuccess(let validCount, let rejectedCount):
+            return "found \(validCount) coffees, skipped \(rejectedCount)"
+        case .failed:
+            return "scan failed; tap to retry and resend to Ark"
+        case .cancelled:
+            return "scan cancelled; tap to retry and resend to Ark"
+        case .idle, .none:
+            return "waiting"
+        }
+    }
+
     private var scoreCandidates: [BeanExplorerScoreCandidate] {
         session.activeCandidates.map { candidate in
-            BeanExplorerScoreCandidate(
+            let provisionalFields = Set(candidate.fieldProvenance.keys)
+            return BeanExplorerScoreCandidate(
                 id: candidate.id,
                 roaster: candidate.draft.roaster,
                 name: candidate.draft.name,
+                farm: candidate.draft.farm,
+                variety: candidate.draft.variety,
                 origin: candidate.draft.origin,
                 process: candidate.draft.process,
                 descriptors: candidate.draft.flavorNotes,
-                isConfirmed: candidate.isConfirmed,
-                confirmedFields: candidate.confirmedFields,
+                isConfirmed: false,
+                isProvisional: true,
+                isMultiOriginBlend: BeanExplorerScorer.explicitlyLabelsMultiOriginBlend(candidate.draft.name),
+                confirmedFields: provisionalFields,
                 fieldProvenance: candidate.fieldProvenance,
                 unresolvedFields: candidate.draft.uncertainFields
             )
@@ -731,10 +1105,13 @@ struct BeanExplorerView: View {
                 id: candidate.id,
                 roaster: candidate.draft.roaster,
                 name: candidate.draft.name,
+                farm: candidate.draft.farm,
+                variety: candidate.draft.variety,
                 origin: candidate.draft.origin,
                 process: candidate.draft.process,
                 descriptors: candidate.draft.flavorNotes,
                 isConfirmed: candidate.isConfirmed,
+                isMultiOriginBlend: BeanExplorerScorer.explicitlyLabelsMultiOriginBlend(candidate.draft.name),
                 confirmedFields: candidate.confirmedFields,
                 fieldProvenance: candidate.fieldProvenance,
                 unresolvedFields: candidate.draft.uncertainFields
@@ -743,56 +1120,123 @@ struct BeanExplorerView: View {
     }
 
     private var isScanning: Bool {
-        session.activeSources.contains { source in
+        isLoadingPhotoItems || !scanQueue.isEmpty || !scanTasks.isEmpty || session.activeSources.contains { source in
             if case .uploading = source.requestState { return true }
             return false
         }
     }
 
-    private func trustCandidateIfPossible(_ candidateID: String) {
-        try? session.confirmCandidate(id: candidateID)
+    private var completedSourceCount: Int {
+        session.activeSources.filter { source in
+            switch source.requestState {
+            case .succeeded, .partialSuccess, .failed, .cancelled:
+                return true
+            case .idle, .uploading:
+                return false
+            }
+        }.count
     }
 
-    private func refreshComparison() {
-        guard !isScanning, scorableCandidateCount >= 2 else {
+    private func invalidateComparison(keepExisting: Bool) {
+        comparisonRevision += 1
+        comparisonTask?.cancel()
+        comparisonTask = nil
+        if keepExisting {
+            comparisonPipelineState = .idle
+        } else {
             comparison = nil
+            comparisonPipelineState = .idle
+            normalizationFallbackCount = 0
+            rankingSignature = nil
+        }
+    }
+
+    private func refreshComparison(force: Bool = false) {
+        guard BeanExplorerWorkScheduling.canRefreshComparison(
+            isLoadingPhotoItems: isLoadingPhotoItems,
+            queuedScanCount: scanQueue.count,
+            activeScanCount: scanTasks.count
+        ) else { return }
+
+        let signature = BeanExplorerPersistence.rankingSignature(for: session)
+        if !force,
+           BeanExplorerWorkScheduling.canReuseComparison(
+               hasComparison: comparison != nil,
+               previousSignature: rankingSignature,
+               currentSignature: signature
+           ) {
+            comparisonPipelineState = .complete
             persistCache()
             return
         }
-        
-        Task {
+
+        comparisonRevision += 1
+        comparisonTask?.cancel()
+        let revision = comparisonRevision
+        guard session.activeCandidates.count >= 2 else {
+            if comparison == nil {
+                comparisonPipelineState = .idle
+                rankingSignature = nil
+                persistCache()
+            }
+            return
+        }
+        comparisonPipelineState = .matching(total: scoreCandidates.count)
+        normalizationFallbackCount = 0
+
+        comparisonTask = Task {
             do {
                 let profile = try BeanExplorerProfileResource.load()
                 let scorer = try BeanExplorerScorer(profile: profile)
-                
-                // Normalize candidates before scoring
-                var normalizedCandidates: [BeanExplorerScoreCandidate] = []
-                for candidate in scoreCandidates {
-                    let normalized = try await normalizeCandidate(candidate, profile: profile)
-                    normalizedCandidates.append(normalized)
+                let normalization = try await normalizedScoreCandidates(
+                    scoreCandidates,
+                    profile: profile,
+                    scorer: scorer
+                )
+
+                try Task.checkCancellation()
+                await MainActor.run {
+                    guard comparisonRevision == revision else { return }
+                    normalizationFallbackCount = normalization.fallbackCount
+                    comparisonPipelineState = .ranking
                 }
-                
-                let result = try scorer.compare(normalizedCandidates)
+                let result = try scorer.compare(normalization.candidates)
                 guard result.ranking.count >= 2 else {
                     throw BeanExplorerScoringError.insufficientCandidates
                 }
-                
+
                 await MainActor.run {
+                    guard comparisonRevision == revision else { return }
                     comparison = result
+                    for score in result.ranking {
+                        DiscoverScanLog.logUnmatchedDescriptors(
+                            candidateID: score.candidateID,
+                            descriptors: score.unmatchedDescriptors ?? []
+                        )
+                    }
+                    rankingSignature = BeanExplorerPersistence.rankingSignature(for: session)
+                    comparisonTask = nil
+                    comparisonPipelineState = .complete
                     persistCache()
                 }
             } catch {
                 await MainActor.run {
-                    comparison = nil
-                    DiscoverScanLog.log.info(
-                        "score_fail reason=\(String(describing: error), privacy: .public)"
-                    )
+                    guard comparisonRevision == revision else { return }
+                    comparisonTask = nil
+                    if comparison == nil {
+                        comparison = nil
+                    }
+                    DiscoverScanLog.logScoreFailure(reason: scoreFailureReason(error))
                     if let normError = error as? CoffeeDescriptorNormalizerError {
+                        comparisonPipelineState = .failed(.profile)
                         errorMessage = "Flavor note normalization failed: \(normError.localizedDescription)"
                     } else if error is BeanExplorerScoringError {
-                        // Not enough scorable beans yet — not a hard user-facing failure.
+                        comparisonPipelineState = normalizationFallbackCount > 0
+                            ? .failed(.profile)
+                            : .failed(.rank)
                         DiscoverScanLog.log.info("score_skip insufficient_or_scoring_error")
-                    } else {
+                    } else if !(error is CancellationError) {
+                        comparisonPipelineState = .failed(.profile)
                         errorMessage = "The taste profile could not be verified."
                     }
                     persistCache()
@@ -800,45 +1244,129 @@ struct BeanExplorerView: View {
             }
         }
     }
-    
-    @MainActor
-    private func normalizeCandidate(
-        _ candidate: BeanExplorerScoreCandidate,
-        profile: BeanExplorerProfile
-    ) async throws -> BeanExplorerScoreCandidate {
-        // Skip normalize only if pre-matched families already set (from prior normalize or test)
-        guard candidate.preMatchedFamilies == nil else {
-            return candidate
+
+    private func normalizedScoreCandidates(
+        _ candidates: [BeanExplorerScoreCandidate],
+        profile: BeanExplorerProfile,
+        scorer: BeanExplorerScorer
+    ) async throws -> (candidates: [BeanExplorerScoreCandidate], fallbackCount: Int) {
+        let result = candidates.map(scorer.normalizedCandidate)
+        comparisonPipelineState = .matching(total: candidates.count)
+        return (result, 0)
+    }
+
+    private static func normalizationFailureReason(
+        _ error: CoffeeDescriptorNormalizerError
+    ) -> String {
+        switch error {
+        case .requestTimedOut:
+            return "timeout"
+        case .networkUnavailable:
+            return "network"
+        case .requestFailed(let statusCode) where statusCode == 429:
+            return "rate_limit"
+        case .requestFailed(let statusCode) where (500..<600).contains(statusCode):
+            return "server"
+        case .invalidResponse, .invalidJSON, .unknownFamily, .invalidOriginOrProcess:
+            return "invalid_response"
+        case .missingAPIKey:
+            return "missing_api_key"
+        case .transportFailed, .retryLimitExceeded, .requestFailed:
+            return "error"
         }
-        
-        // Normalize by default: map descriptors/origin/process to canonical schema
-        // Try normalize with retry; on failure → surface error, do NOT fall back to lexicon
-        let normalizer = CoffeeDescriptorNormalizer(profile: profile)
-        let normalized = try await normalizer.normalize(
-            descriptors: candidate.descriptors,
-            origin: candidate.origin,
-            process: candidate.process
-        )
-        
-        // Return candidate with normalized families and canonical origin/process
-        return BeanExplorerScoreCandidate(
+    }
+
+    private func scoreCandidate(
+        _ candidate: BeanExplorerScoreCandidate,
+        applying normalized: CoffeeDescriptorNormalized
+    ) -> BeanExplorerScoreCandidate {
+        BeanExplorerScoreCandidate(
             id: candidate.id,
             roaster: candidate.roaster,
             name: candidate.name,
-            origin: normalized.origin ?? candidate.origin,
-            process: normalized.process ?? candidate.process,
+            farm: candidate.farm,
+            variety: candidate.variety,
+            // Remote normalization may propose display mappings, but origin
+            // and process are score inputs. Keep their reviewed source values
+            // so field provenance remains truthful.
+            origin: candidate.origin,
+            process: candidate.process,
             descriptors: normalized.descriptorTermsKeptForDisplay,
             isConfirmed: candidate.isConfirmed,
+            isProvisional: candidate.isProvisional,
+            isMultiOriginBlend: candidate.isMultiOriginBlend,
             confirmedFields: candidate.confirmedFields,
             fieldProvenance: candidate.fieldProvenance,
             unresolvedFields: candidate.unresolvedFields,
             preMatchedFamilies: normalized.flavorFamilies
         )
     }
-    
-    private func needsNormalize(_ candidate: BeanExplorerScoreCandidate) -> Bool {
-        // Normalize by default unless pre-matched families already set
-        return candidate.preMatchedFamilies == nil
+
+    private func scoreCandidateExcludingFailedNormalization(
+        _ candidate: BeanExplorerScoreCandidate
+    ) -> BeanExplorerScoreCandidate {
+        BeanExplorerScoreCandidate(
+            id: candidate.id,
+            roaster: candidate.roaster,
+            name: candidate.name,
+            farm: candidate.farm,
+            variety: candidate.variety,
+            origin: candidate.origin,
+            process: candidate.process,
+            descriptors: candidate.descriptors,
+            isConfirmed: candidate.isConfirmed,
+            isProvisional: candidate.isProvisional,
+            isMultiOriginBlend: candidate.isMultiOriginBlend,
+            confirmedFields: candidate.confirmedFields,
+            fieldProvenance: candidate.fieldProvenance,
+            unresolvedFields: candidate.unresolvedFields,
+            preMatchedFamilies: []
+        )
+    }
+
+    private func normalizationCacheKey(for candidate: BeanExplorerScoreCandidate) -> String {
+        [
+            candidate.roaster,
+            candidate.name,
+            candidate.origin,
+            candidate.process,
+            candidate.descriptors.joined(separator: "\u{1f}")
+        ].joined(separator: "\u{1e}")
+    }
+
+    private func displayNotes(for score: BeanExplorerScore) -> [String]? {
+        session.activeCandidates.first(where: { $0.id == score.id })?.draft.flavorNotes
+    }
+
+    private func isRetryableScanError(_ error: Error) -> Bool {
+        if error is TimeoutError { return true }
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .timedOut, .networkConnectionLost, .notConnectedToInternet, .cannotConnectToHost, .cannotFindHost:
+                return true
+            default:
+                return false
+            }
+        }
+
+        if let scannerError = error as? BagPhotoScannerError {
+            switch scannerError {
+            case .requestFailed(let statusCode):
+                return statusCode == 408 || statusCode == 429 || (500..<600).contains(statusCode)
+            case .invalidResponse, .invalidJSON:
+                return true
+            case .missingAPIKey, .invalidImage:
+                return false
+            }
+        }
+        return false
+    }
+
+    private func scoreFailureReason(_ error: Error) -> String {
+        if error is CancellationError { return "cancelled" }
+        if error is BeanExplorerScoringError { return "scoring" }
+        if error is CoffeeDescriptorNormalizerError { return "normalization" }
+        return "profile"
     }
 
     private func restoreCacheIfNeeded() {
@@ -847,21 +1375,35 @@ struct BeanExplorerView: View {
         guard let restored = BeanExplorerPersistence.load() else { return }
         session = restored.session
         images = restored.images.map { CollectedImage(id: $0.id, image: $0.image, data: $0.data) }
+        normalizationCache = restored.normalizationCache
         let imageIDs = Set(images.map(\.id))
         for source in session.activeSources where source.kind == .image && !imageIDs.contains(source.id) {
             try? session.removeSource(sourceID: source.id)
         }
-        // In-flight work from a prior process cannot continue — mark cancelled so resume can retry.
+        // In-flight work from a prior process cannot continue. Do not auto-resend
+        // persisted photos; the user must tap a cancelled or failed thumbnail.
         for source in session.activeSources {
             if case .uploading = source.requestState {
                 try? session.cancelRequest(sourceID: source.id)
             }
         }
+
+        let signature = BeanExplorerPersistence.rankingSignature(for: session)
+        if restored.rankingComplete,
+           let comparison = restored.comparison,
+           comparison.ranking.count >= 2,
+           restored.rankingSignature == signature {
+            self.comparison = comparison
+            rankingSignature = signature
+            comparisonPipelineState = .complete
+            return
+        }
+
         // Keep the photo-loaded session on screen; scoring runs after resumes finish (or now if ready).
         refreshComparison()
     }
 
-    /// Continue interrupted / failed extractions without a dedicated button.
+    /// Clear orphaned work. Re-upload requires a user tap on the thumbnail.
     private func resumeIncompleteScans() {
         // Orphan .uploading rows (no live Task) can pin the UI on "Reading…" forever.
         for source in session.activeSources where source.kind == .image {
@@ -869,26 +1411,28 @@ struct BeanExplorerView: View {
                 try? session.cancelRequest(sourceID: source.id)
             }
         }
-        for source in session.activeSources where source.kind == .image {
-            guard images.contains(where: { $0.id == source.id }) else { continue }
-            guard sourceCanScan(source.id) else { continue }
-            startScan(sourceID: source.id)
-        }
     }
 
     private func persistCache() {
         BeanExplorerPersistence.save(
             session: session,
-            images: images.map { ($0.id, $0.data) }
+            images: images.map { ($0.id, $0.data) },
+            comparison: comparison,
+            normalizationCache: normalizationCache,
+            rankingSignature: rankingSignature,
+            rankingComplete: comparisonPipelineState == .complete && comparison != nil
         )
     }
 
     private func clearComparison(persist: Bool) {
         scanTasks.values.forEach { $0.cancel() }
         scanTasks.removeAll()
+        scanQueue.removeAll()
+        invalidateComparison(keepExisting: false)
+        normalizationCache.removeAll()
+        rankingSignature = nil
         session.clear()
         images = []
-        comparison = nil
         if persist {
             BeanExplorerPersistence.clear()
         }
@@ -904,12 +1448,6 @@ struct BeanExplorerView: View {
         return "\(bridge) \(novelty) Risk: these are seller claims, and direct-history adjustment is unavailable."
     }
 
-    private func profileDate(_ timestamp: String) -> String {
-        let parser = ISO8601DateFormatter()
-        guard let date = parser.date(from: timestamp) else { return timestamp }
-        return date.formatted(date: .abbreviated, time: .omitted)
-    }
-    
     private func shouldShowFrontierPick(_ comparison: BeanExplorerComparison) -> Bool {
         guard comparison.frontierPick != nil else { return false }
         

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "profile_id": "0baa7bac874e6da3365bdf9778dd760e154f34bf42b2089b5b2ac291c8f9c54d",
-  "scorer_version": "0e445b82063751dcecf40beb35d39255a7f219c6b0a00bd0bb1a67aff5a88bd4",
+  "profile_id": "138452b4901856111f6613c55a7750be7bb1996ec8852cc808e1a5de56e4d14e",
+  "scorer_version": "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4",
   "score_cases": [
     {
       "candidate": {
@@ -37,38 +37,41 @@
         "roaster": "Fixture Roaster A",
         "name": "Citrus Lot",
         "score_mode": "portable_profile",
-        "profile_fit_score": 72.9,
+        "profile_fit_score": 68.9,
         "profile_novelty_score": 10.0,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 72.9,
+        "fit_score": 68.9,
         "novelty_score": 10.0,
         "components": {
-          "sensory_fit": 65.6,
-          "origin_fit": 64.8,
+          "sensory_fit": 64.1,
+          "origin_fit": 65.0,
           "process_fit": 60.2,
-          "base_fit": 64.9,
-          "quality_claim_bonus": 3.0,
+          "base_fit": 63.9,
+          "quality_claim_bonus": 0.0,
           "top_tier_affinity_bonus": 5.0,
+          "estate_signature_bonus": 0.0,
           "roaster_affinity_bonus": 0.0
         },
+        "estate_signature": null,
         "descriptor_categories": [
           "fruit.citrus",
           "fruit.stone"
         ],
+        "unmatched_descriptors": [],
         "family_breakdown": [
           {
             "category": "fruit.citrus",
-            "n": 25,
-            "weighted_rating": 1.973,
-            "score": 65.8
+            "n": 30,
+            "weighted_rating": 1.945,
+            "score": 64.8
           },
           {
             "category": "fruit.stone",
-            "n": 22,
-            "weighted_rating": 1.961,
-            "score": 65.4
+            "n": 28,
+            "weighted_rating": 1.902,
+            "score": 63.4
           }
         ],
         "top_tier_hits": [
@@ -78,17 +81,23 @@
         "familiar_bridges": [
           {
             "category": "fruit.citrus",
-            "top_tier_count": 4,
-            "observations": 25
+            "top_tier_count": 5,
+            "observations": 30
           },
           {
             "category": "fruit.stone",
-            "top_tier_count": 4,
-            "observations": 22
+            "top_tier_count": 5,
+            "observations": 28
           }
         ],
+        "novelty_dimensions": [],
         "missing_signals": [
           "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Citrus, Stone fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Citrus",
+          "Stone fruit"
         ]
       }
     },
@@ -133,30 +142,33 @@
         "fit_score": 67.1,
         "novelty_score": 10.0,
         "components": {
-          "sensory_fit": 61.4,
-          "origin_fit": 57.0,
-          "process_fit": 75.0,
+          "sensory_fit": 62.0,
+          "origin_fit": 57.3,
+          "process_fit": 69.9,
           "base_fit": 62.1,
           "quality_claim_bonus": 0.0,
           "top_tier_affinity_bonus": 5.0,
+          "estate_signature_bonus": 0.0,
           "roaster_affinity_bonus": 0.0
         },
+        "estate_signature": null,
         "descriptor_categories": [
           "floral",
           "fruit.berry"
         ],
+        "unmatched_descriptors": [],
         "family_breakdown": [
           {
             "category": "floral",
-            "n": 17,
-            "weighted_rating": 1.839,
-            "score": 61.3
+            "n": 21,
+            "weighted_rating": 1.869,
+            "score": 62.3
           },
           {
             "category": "fruit.berry",
-            "n": 18,
-            "weighted_rating": 1.844,
-            "score": 61.5
+            "n": 19,
+            "weighted_rating": 1.852,
+            "score": 61.7
           }
         ],
         "top_tier_hits": [
@@ -167,11 +179,17 @@
           {
             "category": "fruit.berry",
             "top_tier_count": 3,
-            "observations": 18
+            "observations": 19
           }
         ],
+        "novelty_dimensions": [],
         "missing_signals": [
           "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Floral",
+          "Berries"
         ]
       }
     },
@@ -208,32 +226,35 @@
         "roaster": "Fixture Roaster C",
         "name": "Tropical Lot",
         "score_mode": "portable_profile",
-        "profile_fit_score": 75.2,
+        "profile_fit_score": 74.4,
         "profile_novelty_score": 37.5,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 75.2,
+        "fit_score": 74.4,
         "novelty_score": 37.5,
         "components": {
-          "sensory_fit": 73.7,
+          "sensory_fit": 72.6,
           "origin_fit": 66.7,
           "process_fit": 50.0,
-          "base_fit": 70.2,
+          "base_fit": 69.4,
           "quality_claim_bonus": 0.0,
           "top_tier_affinity_bonus": 5.0,
+          "estate_signature_bonus": 0.0,
           "roaster_affinity_bonus": 0.0
         },
+        "estate_signature": null,
         "descriptor_categories": [
           "fruit.tropical",
           "spice_herbal"
         ],
+        "unmatched_descriptors": [],
         "family_breakdown": [
           {
             "category": "fruit.tropical",
-            "n": 15,
-            "weighted_rating": 2.069,
-            "score": 69.0
+            "n": 19,
+            "weighted_rating": 2.004,
+            "score": 66.8
           },
           {
             "category": "spice_herbal",
@@ -250,11 +271,267 @@
           {
             "category": "fruit.tropical",
             "top_tier_count": 3,
-            "observations": 15
+            "observations": 19
           }
+        ],
+        "novelty_dimensions": [
+          "a process absent from this profile snapshot",
+          "flavor families with sparse snapshot coverage"
         ],
         "missing_signals": [
           "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Tropical fruit",
+          "Spice & herbs"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "id": "cocoa-label",
+        "roaster": "Fixture Roaster A",
+        "name": "Cocoa",
+        "origin": "Colombia",
+        "process": "Washed",
+        "descriptors": [
+          "cocoa"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "roaster",
+          "name",
+          "origin",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "roaster": "userEntered",
+          "name": "userEntered",
+          "origin": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": []
+      },
+      "expected": {
+        "candidate_id": "cocoa-label",
+        "roaster": "Fixture Roaster A",
+        "name": "Cocoa",
+        "score_mode": "portable_profile",
+        "profile_fit_score": 65.8,
+        "profile_novelty_score": 35.0,
+        "history_adjustment": null,
+        "personalized_fit_score": null,
+        "personalized_novelty_score": null,
+        "fit_score": 65.8,
+        "novelty_score": 35.0,
+        "components": {
+          "sensory_fit": 66.7,
+          "origin_fit": 65.0,
+          "process_fit": 60.2,
+          "base_fit": 65.8,
+          "quality_claim_bonus": 0.0,
+          "top_tier_affinity_bonus": 0.0,
+          "estate_signature_bonus": 0.0,
+          "roaster_affinity_bonus": 0.0
+        },
+        "estate_signature": null,
+        "descriptor_categories": [
+          "cocoa_nut"
+        ],
+        "unmatched_descriptors": [],
+        "family_breakdown": [
+          {
+            "category": "cocoa_nut",
+            "n": 3,
+            "weighted_rating": 2.0,
+            "score": 66.7
+          }
+        ],
+        "top_tier_hits": [],
+        "familiar_bridges": [],
+        "novelty_dimensions": [
+          "flavor families with sparse snapshot coverage"
+        ],
+        "missing_signals": [
+          "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes have no computed familiar bridge in the current profile. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Cocoa & nuts"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "id": "pome-label",
+        "roaster": "Fixture Roaster A",
+        "name": "Pome",
+        "origin": "Colombia",
+        "process": "Washed",
+        "descriptors": [
+          "green apple"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "roaster",
+          "name",
+          "origin",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "roaster": "userEntered",
+          "name": "userEntered",
+          "origin": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": []
+      },
+      "expected": {
+        "candidate_id": "pome-label",
+        "roaster": "Fixture Roaster A",
+        "name": "Pome",
+        "score_mode": "portable_profile",
+        "profile_fit_score": 58.6,
+        "profile_novelty_score": 10.0,
+        "history_adjustment": null,
+        "personalized_fit_score": null,
+        "personalized_novelty_score": null,
+        "fit_score": 58.6,
+        "novelty_score": 10.0,
+        "components": {
+          "sensory_fit": 57.1,
+          "origin_fit": 65.0,
+          "process_fit": 60.2,
+          "base_fit": 58.6,
+          "quality_claim_bonus": 0.0,
+          "top_tier_affinity_bonus": 0.0,
+          "estate_signature_bonus": 0.0,
+          "roaster_affinity_bonus": 0.0
+        },
+        "estate_signature": null,
+        "descriptor_categories": [
+          "fruit.pome"
+        ],
+        "unmatched_descriptors": [],
+        "family_breakdown": [
+          {
+            "category": "fruit.pome",
+            "n": 7,
+            "weighted_rating": 1.713,
+            "score": 57.1
+          }
+        ],
+        "top_tier_hits": [],
+        "familiar_bridges": [],
+        "novelty_dimensions": [],
+        "missing_signals": [
+          "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes have no computed familiar bridge in the current profile. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Apple & pear"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "id": "multi-origin-no-origin-reason",
+        "roaster": "Fixture Roaster A",
+        "name": "Multi-origin blend",
+        "origin": "",
+        "process": "Washed",
+        "descriptors": [
+          "orange",
+          "nectarine",
+          "clean"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "roaster",
+          "name",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "roaster": "userEntered",
+          "name": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": [],
+        "is_multi_origin_blend": true
+      },
+      "expected": {
+        "candidate_id": "multi-origin-no-origin-reason",
+        "roaster": "Fixture Roaster A",
+        "name": "Multi-origin blend",
+        "score_mode": "portable_profile",
+        "profile_fit_score": 66.6,
+        "profile_novelty_score": 10.0,
+        "history_adjustment": null,
+        "personalized_fit_score": null,
+        "personalized_novelty_score": null,
+        "fit_score": 66.6,
+        "novelty_score": 10.0,
+        "components": {
+          "sensory_fit": 64.1,
+          "origin_fit": 50.0,
+          "process_fit": 60.2,
+          "base_fit": 61.6,
+          "quality_claim_bonus": 0.0,
+          "top_tier_affinity_bonus": 5.0,
+          "estate_signature_bonus": 0.0,
+          "roaster_affinity_bonus": 0.0
+        },
+        "estate_signature": null,
+        "descriptor_categories": [
+          "fruit.citrus",
+          "fruit.stone"
+        ],
+        "unmatched_descriptors": [],
+        "family_breakdown": [
+          {
+            "category": "fruit.citrus",
+            "n": 30,
+            "weighted_rating": 1.945,
+            "score": 64.8
+          },
+          {
+            "category": "fruit.stone",
+            "n": 28,
+            "weighted_rating": 1.902,
+            "score": 63.4
+          }
+        ],
+        "top_tier_hits": [
+          "fruit.citrus",
+          "fruit.stone"
+        ],
+        "familiar_bridges": [
+          {
+            "category": "fruit.citrus",
+            "top_tier_count": 5,
+            "observations": 30
+          },
+          {
+            "category": "fruit.stone",
+            "top_tier_count": 5,
+            "observations": 28
+          }
+        ],
+        "novelty_dimensions": [],
+        "missing_signals": [
+          "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Citrus, Stone fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Citrus",
+          "Stone fruit"
         ]
       }
     }
@@ -369,26 +646,26 @@
           {
             "category": "fruit.tropical",
             "top_tier_count": 3,
-            "observations": 15
+            "observations": 19
           }
         ],
         "fixture-colombia-washed": [
           {
             "category": "fruit.citrus",
-            "top_tier_count": 4,
-            "observations": 25
+            "top_tier_count": 5,
+            "observations": 30
           },
           {
             "category": "fruit.stone",
-            "top_tier_count": 4,
-            "observations": 22
+            "top_tier_count": 5,
+            "observations": 28
           }
         ],
         "fixture-ethiopia-natural": [
           {
             "category": "fruit.berry",
             "top_tier_count": 3,
-            "observations": 18
+            "observations": 19
           }
         ]
       }
@@ -450,20 +727,20 @@
         }
       ],
       "expected_ranking": [
-        "tea-b",
-        "tea-a"
+        "tea-a",
+        "tea-b"
       ],
-      "expected_best": "tea-b",
+      "expected_best": "tea-a",
       "expected_frontier": null,
       "expected_bands": [
         [
-          "tea-b",
-          "tea-a"
+          "tea-a",
+          "tea-b"
         ]
       ],
       "expected_bridges": {
-        "tea-b": [],
-        "tea-a": []
+        "tea-a": [],
+        "tea-b": []
       }
     }
   ],
@@ -616,6 +893,68 @@
         "unresolved_fields": []
       },
       "expected_reason": "Add at least one seller flavor note recognized by the profile."
+    },
+    {
+      "candidate": {
+        "id": "invalid-remote-family",
+        "roaster": "Fixture Roaster A",
+        "name": "Citrus Lot",
+        "origin": "Colombia",
+        "process": "Washed",
+        "descriptors": [
+          "unmapped remote descriptor"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "roaster",
+          "name",
+          "origin",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "roaster": "userEntered",
+          "name": "userEntered",
+          "origin": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": [],
+        "pre_matched_families": [
+          "invented.family"
+        ]
+      },
+      "expected_reason": "Add at least one seller flavor note recognized by the profile."
+    },
+    {
+      "candidate": {
+        "id": "explicit-multi-origin-blend",
+        "roaster": "Fixture Roaster A",
+        "name": "Boulder Blend",
+        "origin": "",
+        "process": "Washed",
+        "descriptors": [
+          "orange",
+          "nectarine",
+          "clean"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "roaster",
+          "name",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "roaster": "userEntered",
+          "name": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": [],
+        "is_multi_origin_blend": true
+      },
+      "expected_reason": null
     }
   ],
   "normalization_cases": [

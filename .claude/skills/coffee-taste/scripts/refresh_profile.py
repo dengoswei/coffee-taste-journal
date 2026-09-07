@@ -52,6 +52,10 @@ def main() -> int:
         help="App export store.json; omitted -> flomo-only with an empty store.",
     )
     parser.add_argument(
+        "--output-dir", type=Path, default=PRIVATE,
+        help="Directory for dataset/profile outputs; private inputs remain read-only.",
+    )
+    parser.add_argument(
         "--skip-tests",
         action="store_true",
         help="Skip the unit-test gate (not recommended).",
@@ -63,6 +67,8 @@ def main() -> int:
              "Only for confirmed false positives.",
     )
     args = parser.parse_args()
+    output_dir = args.output_dir.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     store_path = args.store
     if store_path is None:
@@ -79,7 +85,7 @@ def main() -> int:
             str(REPO / "scripts" / "build_coffee_taste_dataset.py"),
             "--store", str(store_path),
             "--flomo", str(PRIVATE / "flomo_observations.json"),
-            "--output", str(PRIVATE / "dataset.json"),
+            "--output", str(output_dir / "dataset.json"),
         ],
         capture_output=True,
         text=True,
@@ -100,7 +106,7 @@ def main() -> int:
             print(tests.stderr, file=sys.stderr)
             return tests.returncode
 
-    dataset = json.loads((PRIVATE / "dataset.json").read_text())
+    dataset = json.loads((output_dir / "dataset.json").read_text())
     observations = dataset["observations"]
     contract = build_profile_contract(observations)
     packet = build_evidence_packet(observations)
@@ -233,9 +239,9 @@ def main() -> int:
         "",
     ]
 
-    out_md = PRIVATE / "current_profile_flomo_only.md"
+    out_md = output_dir / "current_profile_flomo_only.md"
     out_md.write_text("\n".join(lines))
-    (PRIVATE / "current_profile.json").write_text(
+    (output_dir / "current_profile.json").write_text(
         json.dumps(profile, ensure_ascii=False, indent=2) + "\n"
     )
 

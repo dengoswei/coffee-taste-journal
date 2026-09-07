@@ -16,6 +16,7 @@
 		3BFD17CD96333496B75D0E2F /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59B473D256F72C6846449513 /* JournalView.swift */; };
 		4525497F37A250486BE18776 /* FlavorArtworkGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61B559DDD1BB4811A81CAF0 /* FlavorArtworkGenerator.swift */; };
 		4845B0B0E7E5A2886ECD3C18 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 827CD71C5A60AF95298DB254 /* manifest.json */; };
+		4A9C1E7B8F204C3DA51B6601 /* profile-canonical.json in Resources */ = {isa = PBXBuildFile; fileRef = 4A9C1E7B8F204C3DA51B6602 /* profile-canonical.json */; };
 		4C59835C1CF30D4932B52E44 /* PersonalTasteProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8DC5096033EBBAA69ACFEE5 /* PersonalTasteProfile.swift */; };
 		6765BE814F5551972EE01656 /* BeanExplorerGeneratedContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9E99F54E7734C54CB5A424 /* BeanExplorerGeneratedContract.swift */; };
 		6AD19C9F1E48E948B84F079B /* CoffeeJournalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A85B3E331AC522746F2FAA6 /* CoffeeJournalStore.swift */; };
@@ -115,6 +116,7 @@
 		7D366FEACA799D9F1C3F0DBE /* BeanExplorerProfileResourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerProfileResourceTests.swift; sourceTree = "<group>"; };
 		7EDB166C375F46DBD7DEF3A8 /* CoffeeJournalCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoffeeJournalCoreTests.swift; sourceTree = "<group>"; };
 		827CD71C5A60AF95298DB254 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
+		4A9C1E7B8F204C3DA51B6602 /* profile-canonical.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "profile-canonical.json"; sourceTree = "<group>"; };
 		87171CD88E94F2FD1D8B6EE0 /* TasteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteView.swift; sourceTree = "<group>"; };
 		88AF5DFDC530AB680D498F5C /* BeanExplorerSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerSession.swift; sourceTree = "<group>"; };
 		93BB470D2BF9E1DB96EF2865 /* BeanExplorerSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerSessionTests.swift; sourceTree = "<group>"; };
@@ -197,6 +199,7 @@
 			isa = PBXGroup;
 			children = (
 				827CD71C5A60AF95298DB254 /* manifest.json */,
+				4A9C1E7B8F204C3DA51B6602 /* profile-canonical.json */,
 				990D8C6D05AD3A905BD39591 /* profile-parity-fixtures.json */,
 				E0B0D1D8BA82E2619F6466BD /* profile-prior.json */,
 			);
@@ -396,6 +399,7 @@
 			files = (
 				FC25AB7551275323E9089B00 /* Assets.xcassets in Resources */,
 				4845B0B0E7E5A2886ECD3C18 /* manifest.json in Resources */,
+				4A9C1E7B8F204C3DA51B6601 /* profile-canonical.json in Resources */,
 				A53BD5634E7862C1EE6AD9E5 /* profile-parity-fixtures.json in Resources */,
 				F0F7F6726A4FA016C215DFED /* profile-prior.json in Resources */,
 			);

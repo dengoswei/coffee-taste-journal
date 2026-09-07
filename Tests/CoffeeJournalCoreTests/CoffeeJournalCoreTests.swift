@@ -557,6 +557,71 @@ final class CoffeeJournalCoreTests: XCTestCase {
         XCTAssertEqual(CoffeeJournalStore.artworkRetryDelay(for: 20), 12 * 60 * 60)
     }
 
+    func testSensoryArchiveAndCupObservationSurviveSnapshotRoundTrip() throws {
+        let archive = try XCTUnwrap(SellerSensoryArchive.bestEffort(
+            roastLevel: "中浅烘",
+            body: ["Silky"],
+            finish: ["Long finish"],
+            acidity: ["明亮酸质"],
+            additionalRawText: ["Original seller phrase"]
+        ))
+        var coffee = makeCoffee(roaster: "Archive", name: "Future evidence")
+        coffee.sellerSensoryArchive = archive
+        let store = CoffeeJournalStore(coffees: [coffee])
+        _ = store.logCup(
+            coffeeID: coffee.id,
+            bagID: nil,
+            verdict: .liked,
+            tastingNote: "Clean cup",
+            sensoryObservation: CupSensoryObservation(
+                body: "silky",
+                finish: "lingering",
+                acidity: "high",
+                bitterness: "low"
+            )
+        )
+
+        let data = try JSONEncoder().encode(store.snapshot)
+        let decoded = try JSONDecoder().decode(CoffeeJournalSnapshot.self, from: data)
+
+        XCTAssertEqual(decoded.schemaVersion, 2)
+        XCTAssertEqual(decoded.coffees[0].sellerSensoryArchive, archive)
+        XCTAssertEqual(decoded.brewLogs[0].sensoryObservation?.finish, "lingering")
+        XCTAssertEqual(decoded.brewLogs[0].sensoryObservation?.bitterness, "low")
+    }
+
+    func testSensoryNormalizationDoesNotMatchEnglishSubstrings() throws {
+        let archive = try XCTUnwrap(SellerSensoryArchive.bestEffort(
+            acidity: ["Flower-like acidity"],
+            bitterness: ["Highlighted bitterness"]
+        ))
+
+        XCTAssertNil(archive.acidity.first?.normalizedValue)
+        XCTAssertNil(archive.bitterness.first?.normalizedValue)
+    }
+
+    func testRepeatBagMergesSellerSensoryArchiveWithoutReplacingRawHistory() throws {
+        var first = MockBagScanner().scanSampleBag()
+        first.coffee.sellerSensoryArchive = SellerSensoryArchive.bestEffort(
+            roastLevel: "Light roast",
+            body: ["Silky"]
+        )
+        let store = CoffeeJournalStore()
+        _ = store.addCoffee(from: first)
+
+        var second = first
+        second.coffee.sellerSensoryArchive = SellerSensoryArchive.bestEffort(
+            roastLevel: "浅烘",
+            finish: ["Lingering"]
+        )
+        _ = store.addCoffee(from: second)
+
+        let archive = try XCTUnwrap(store.coffees.first?.sellerSensoryArchive)
+        XCTAssertEqual(archive.roastLevel.map(\.rawValue), ["Light roast", "浅烘"])
+        XCTAssertEqual(archive.body.map(\.rawValue), ["Silky"])
+        XCTAssertEqual(archive.finish.map(\.rawValue), ["Lingering"])
+    }
+
     private func makeCoffee(roaster: String, name: String) -> Coffee {
         Coffee(
             roaster: roaster,

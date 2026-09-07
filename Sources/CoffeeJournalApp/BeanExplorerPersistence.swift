@@ -4,6 +4,12 @@ import CoffeeJournalCore
 import UIKit
 #endif
 
+enum BeanExplorerCacheReusePolicy: Equatable {
+    case reuseAll
+    case rerank
+    case discardExtraction
+}
+
 enum BeanExplorerPersistence {
     private static let folderName = "CoffeeJournal"
     private static let cacheFolderName = "bean-explorer-cache"
@@ -13,10 +19,71 @@ enum BeanExplorerPersistence {
         var session: BeanExplorerSession
         var imageFiles: [ImageFile]
         var updatedAt: Date
+        var comparison: BeanExplorerComparison?
+        var normalizationCache: [String: CoffeeDescriptorNormalized]
+        var rankingSignature: String?
+        var rankingComplete: Bool
+        var extractionContractHash: String?
+        var profileID: String?
+        var scorerVersion: String?
 
         struct ImageFile: Codable, Equatable, Identifiable {
             var id: UUID
             var fileName: String
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case session
+            case imageFiles
+            case updatedAt
+            case comparison
+            case normalizationCache
+            case rankingSignature
+            case rankingComplete
+            case extractionContractHash
+            case profileID
+            case scorerVersion
+        }
+
+        init(
+            session: BeanExplorerSession,
+            imageFiles: [ImageFile],
+            updatedAt: Date,
+            comparison: BeanExplorerComparison? = nil,
+            normalizationCache: [String: CoffeeDescriptorNormalized] = [:],
+            rankingSignature: String? = nil,
+            rankingComplete: Bool = false,
+            extractionContractHash: String? = BeanExplorerExtractionContract.approvedPromptSHA256,
+            profileID: String? = BeanExplorerGeneratedContract.profileID,
+            scorerVersion: String? = BeanExplorerGeneratedContract.scorerVersion
+        ) {
+            self.session = session
+            self.imageFiles = imageFiles
+            self.updatedAt = updatedAt
+            self.comparison = comparison
+            self.normalizationCache = normalizationCache
+            self.rankingSignature = rankingSignature
+            self.rankingComplete = rankingComplete
+            self.extractionContractHash = extractionContractHash
+            self.profileID = profileID
+            self.scorerVersion = scorerVersion
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            session = try container.decode(BeanExplorerSession.self, forKey: .session)
+            imageFiles = try container.decode([ImageFile].self, forKey: .imageFiles)
+            updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+            comparison = try container.decodeIfPresent(BeanExplorerComparison.self, forKey: .comparison)
+            normalizationCache = try container.decodeIfPresent(
+                [String: CoffeeDescriptorNormalized].self,
+                forKey: .normalizationCache
+            ) ?? [:]
+            rankingSignature = try container.decodeIfPresent(String.self, forKey: .rankingSignature)
+            rankingComplete = try container.decodeIfPresent(Bool.self, forKey: .rankingComplete) ?? false
+            extractionContractHash = try container.decodeIfPresent(String.self, forKey: .extractionContractHash)
+            profileID = try container.decodeIfPresent(String.self, forKey: .profileID)
+            scorerVersion = try container.decodeIfPresent(String.self, forKey: .scorerVersion)
         }
     }
 
@@ -24,6 +91,10 @@ enum BeanExplorerPersistence {
     struct RestoredState {
         var session: BeanExplorerSession
         var images: [(id: UUID, image: UIImage, data: Data)]
+        var comparison: BeanExplorerComparison?
+        var normalizationCache: [String: CoffeeDescriptorNormalized]
+        var rankingSignature: String?
+        var rankingComplete: Bool
     }
 
     static func load() -> RestoredState? {
@@ -32,6 +103,16 @@ enum BeanExplorerPersistence {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             let snapshot = try decoder.decode(Snapshot.self, from: data)
+            let reusePolicy = cacheReusePolicy(
+                extractionContractHash: snapshot.extractionContractHash,
+                profileID: snapshot.profileID,
+                scorerVersion: snapshot.scorerVersion
+            )
+            if reusePolicy == .discardExtraction {
+                debugLog("Discarding Discover cache after extraction contract change")
+                clear()
+                return nil
+            }
             guard !snapshot.session.activeSources.isEmpty || !snapshot.session.activeCandidates.isEmpty else {
                 return nil
             }
@@ -43,14 +124,32 @@ enum BeanExplorerPersistence {
                 guard let image = UIImage(data: imageData) else { continue }
                 images.append((file.id, image, imageData))
             }
-            return RestoredState(session: snapshot.session, images: images)
+            let keepRanking = reusePolicy == .reuseAll
+            if !keepRanking {
+                debugLog("Keeping Discover extraction and invalidating profile/rank cache")
+            }
+            return RestoredState(
+                session: snapshot.session,
+                images: images,
+                comparison: keepRanking ? snapshot.comparison : nil,
+                normalizationCache: keepRanking ? snapshot.normalizationCache : [:],
+                rankingSignature: keepRanking ? snapshot.rankingSignature : nil,
+                rankingComplete: keepRanking && snapshot.rankingComplete
+            )
         } catch {
             debugLog("No bean explorer cache: \(error.localizedDescription)")
             return nil
         }
     }
 
-    static func save(session: BeanExplorerSession, images: [(id: UUID, data: Data)]) {
+    static func save(
+        session: BeanExplorerSession,
+        images: [(id: UUID, data: Data)],
+        comparison: BeanExplorerComparison?,
+        normalizationCache: [String: CoffeeDescriptorNormalized],
+        rankingSignature: String?,
+        rankingComplete: Bool
+    ) {
         do {
             let dir = try imagesDirectory()
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -70,7 +169,15 @@ enum BeanExplorerPersistence {
                 try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
             }
 
-            let snapshot = Snapshot(session: session, imageFiles: imageFiles, updatedAt: Date())
+            let snapshot = Snapshot(
+                session: session,
+                imageFiles: imageFiles,
+                updatedAt: Date(),
+                comparison: comparison,
+                normalizationCache: normalizationCache,
+                rankingSignature: rankingSignature,
+                rankingComplete: rankingComplete
+            )
             let encoder = JSONEncoder()
             encoder.dateEncodingStrategy = .iso8601
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -81,6 +188,41 @@ enum BeanExplorerPersistence {
         }
     }
     #endif
+
+    static func cacheReusePolicy(
+        extractionContractHash: String?,
+        profileID: String?,
+        scorerVersion: String?
+    ) -> BeanExplorerCacheReusePolicy {
+        if let extractionContractHash,
+           extractionContractHash != BeanExplorerExtractionContract.approvedPromptSHA256 {
+            return .discardExtraction
+        }
+        guard profileID == BeanExplorerGeneratedContract.profileID,
+              scorerVersion == BeanExplorerGeneratedContract.scorerVersion else {
+            return .rerank
+        }
+        return .reuseAll
+    }
+
+    static func rankingSignature(for session: BeanExplorerSession) -> String {
+        let parts = session.activeCandidates
+            .sorted { $0.id < $1.id }
+            .map { candidate -> String in
+                let draft = candidate.draft
+                let notes = draft.flavorNotes.joined(separator: "\u{1f}")
+                return [
+                    candidate.id,
+                    draft.roaster,
+                    draft.name,
+                    draft.origin,
+                    draft.process,
+                    notes,
+                    draft.uncertainFields.sorted().joined(separator: ","),
+                ].joined(separator: "\u{1e}")
+            }
+        return parts.joined(separator: "\u{1d}")
+    }
 
     static func clear() {
         do {

@@ -41,8 +41,9 @@ worth mentioning as *hypotheses about why*, explicitly marked as n=1 or n=2 —
 never above the rating evidence.
 
 **But the ratings are not a neutral sample, and you must say so.** The user
-buys what they expect to like, so the distribution is heavily positive
-(currently 0 Disliked, 67% Liked) and self-selected. It reliably answers
+buys what they expect to like, so the distribution is self-selected. Read the
+current tier counts from the coverage report rather than embedding a snapshot
+in these instructions. The evidence reliably answers
 "among beans you'd buy, which suit you better"; it cannot answer "where is
 your lower bound". That is an argument for logging negatives, not for going
 back to notes. When a bean disappoints, getting it recorded is worth more
@@ -80,11 +81,11 @@ Report at minimum:
 - 覆盖的烘焙商 (and which have only 1 record)
 - 明确的缺口 — the report's 缺口 section names them
 
-Why this matters concretely: with ~50 observations and a tier distribution
-this skewed, a single bean entering or leaving the Loved/Great tier reshuffles
-most of the middle ranking. Presenting a fine-grained ordering as if it were
-stable misleads the user. Say what is solid (the extremes) and what is not
-(the middle), and point at the specific gap they could fill next.
+These counts describe the available sample, not independently validated
+preference effects or ranking stability. Keep close score differences in
+perspective and point at the specific evidence gap the user could fill next.
+Without a sensitivity analysis, do not claim that any part of the ranking is
+stable or that one new rating will necessarily reorder it.
 
 ## Workflow A — user tasted a coffee (update the profile)
 
@@ -109,6 +110,16 @@ stable misleads the user. Say what is solid (the extremes) and what is not
    whether the top-tier (Great/Loved) set changed, narrative source
    (model/fallback), plus the 证据基础 block.
 
+Before adopting or publishing a refreshed profile/scorer, retain the previous
+aggregate profile and run the repository's frozen candidate set against both
+versions. Report every Fit, Novelty, rank, eligibility, recommendation, and
+exact-tie change, and explain material movement from concrete new observations
+or an intentional scorer/lexicon change. Unexplained movement is a regression.
+Run Python, Swift, App/simulator, privacy, recovery, and App-versus-portable
+parity tests before release. After an in-place iPhone install, run
+physical-device E2E and verify store preservation. Independent Sol review is
+optional and runs only when the user explicitly requests it.
+
 ### Importing an app export
 
 The iPhone app writes exactly the format the parser reads — no hand
@@ -118,6 +129,14 @@ first: it is read-only and reports usable verdicts, substantive notes,
 bean-level verdicts, unmatched flavor terms, and the expected net gain.
 Resolve what it flags (usually lexicon gaps) before merging, then pass
 `--store <store.json>` to `refresh_profile.py`.
+
+For a direct iPhone sync, run
+`python3 .claude/skills/coffee-taste/scripts/refresh_from_iphone.py --repo <journal-repo>`.
+The workflow copies the store read-only, reports the increment, keeps a private
+backup, rebuilds the private dataset/profile, exports the aggregate-only App
+profile, archives the aggregate profile being replaced under
+`private/coffee_taste/profile_archives/<profile-id>/`, and refreshes the
+installed portable skill. It never uninstalls the App or resets its container.
 
 Two things the app data makes visible that flomo cannot:
 
@@ -138,50 +157,50 @@ Two things the app data makes visible that flomo cannot:
    a mis-attributed roaster silently shifts scores.
 2. Run `python3 .claude/skills/coffee-taste/scripts/recommend.py`
    (`--candidates <file>` for a one-off list; `--narrative <file>` to carry
-   the current emotive summary into the report). It prints safe_match,
-   frontier_pick, and a per-candidate breakdown: fit/novelty, bonus
-   components, history-match scope, top-tier family hits.
-3. Compose the answer using the output format below. Ground every claim in
+   the current emotive summary into the report). The default
+   `portable_profile` mode is the App-aligned persistent baseline. It prints
+   best/frontier, exclusions, Fit/Novelty, matched families, bridges, novelty
+   dimensions, and constrained recommendation reasons.
+   Preserve the original seller descriptors. Scoring uses canonical family IDs,
+   never a display-language string. Report every unmatched raw descriptor so a
+   missing Chinese/English alias cannot be hidden by its translated duplicate.
+3. Only when a private sensitivity view is useful, run the same command with
+   `--mode private_full`. Label it separately and show its direct-history and
+   private-roaster adjustments; never let it replace the portable baseline.
+4. Compose the answer using the output format below. Ground every claim in
    the breakdown: descriptor categories, top_tier_hits, history_match, and
    the bonus numbers. Seller descriptors are claims, not facts — say so.
 
 ### Recommendation output format
 
-For **safe_match**(稳妥之选) and **frontier_pick**(拓展之选), each:
+For **best_supported_match**(稳妥之选) and **frontier_pick**(拓展之选), each:
 
 ```
 ### [Roaster - full bean name]
 
-**感性** — 2–3 sentences, second person, evocative: connect this bean's
-declared flavor line to a thread in the user's profile ("这支会接上你
-Sudan Rume 那条清爽辛香的线…"). Only reference flavor families the
-breakdown actually lists for this candidate (descriptor_categories /
-top_tier_hits); never promise the cup will deliver — the seller words are
-claims to be verified by brewing.
+**推荐理由** — quote or faithfully translate the scorer-provided reason. It
+may use only matched families, familiar bridges, and computed novelty
+dimensions, and must retain: "Seller notes are claims, not guaranteed cup
+results." If the top row belongs to a similar-fit band, call it one of the
+top-fit options rather than a unique winner.
 
-**理性** —
-- 预测匹配 {fit}/100，新奇度 {novelty}/100（说明主要来源：哪些家族命中、
-  各 bonus 分量:direct_history / top_tier_affinity / roaster_affinity）
-- 历史证据: n 条记录、加权评分 x/4；同名匹配还是 farm_only(同庄园不同豆,
-  已按 1/3 降权)——写清楚是哪一种
-- 风险与冲煮观察点(从报告带过来,不自创)
+**私有敏感性（可选）** — only for an explicitly requested `private_full`
+view: show the exact direct-history/roaster adjustment and label it as a
+separate sensitivity, not the App score.
 ```
 
-Then a one-line table of the remaining ranking (id, fit, novelty) so the
-user sees the alternatives, using full bean names.
-
-### Why the 感性/理性 split
-
-The user wants to *feel* why a bean might delight them (that's what makes a
-recommendation persuasive) but also audit the evidence (that's what makes it
-trustworthy). Blending them produces text that does neither. Keep the
-emotive part free of numbers and the rational part free of poetry.
+Always show one complete table covering every candidate: full roaster and bean
+name, eligibility, Fit /100, Novelty /100, and any exclusion reason. Copy the
+scorer's native precision and preserve exact ties. Do not omit the recommended
+rows from the table merely because they are explained above it.
 
 ## Ground rules
 
 - Full identifiers always: full bean names, full file paths, full commit
   SHAs. Never "the trial"/"那支豆子" when a specific name exists.
-- Same farm ≠ same coffee: farm-only history overlap is a hint (1/3 weight),
+- Exact rebuy requires the same normalized full seller coffee name and roaster.
+  Same farm, producer tokens, numeric-lot stem, or variety alone is never exact.
+  Farm-only history overlap is a hint (1/3 weight),
   not a rating of this candidate. Don't oversell it in the 感性 part.
 - Roasters are treated equally unless rated history exists (then a capped
   ±3 bonus applies). Never impose cross-roaster constraints.

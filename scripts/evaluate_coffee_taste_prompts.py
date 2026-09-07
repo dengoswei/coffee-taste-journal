@@ -1082,10 +1082,13 @@ def direct_history_match(
 
         farm_side_tokens = candidate_farm_tokens | historical_farm_tokens
         variety_side_tokens = candidate_variety_tokens | historical_variety_tokens
-        distinctive_name_overlap = (
-            candidate_name_tokens.intersection(historical_name_tokens)
-            - farm_side_tokens
-            - variety_side_tokens
+        # Exact-history credit is intentionally strict: the complete normalized
+        # seller name must match. Token overlap is unsafe for producer names and
+        # numbered lots ("Jorge Rojas Lot 1" vs "Lot 2").
+        same_canonical_name = (
+            bool(normalized_key(candidate.get("name")))
+            and normalized_key(candidate.get("name"))
+            == normalized_key(item["coffee"].get("name"))
         )
         farm_overlap = candidate_farm_tokens.intersection(historical_farm_tokens)
         historical_roaster = normalized_key(item["coffee"].get("roaster"))
@@ -1106,13 +1109,14 @@ def direct_history_match(
             and bool(historical_variety)
             and not same_variety
         )
-        exact_identity = same_roaster and (
-            (bool(farm_overlap) and same_variety)
-            or (
-                bool(distinctive_name_overlap)
-                and not farm_conflict
-                and not variety_conflict
-            )
+        # Farm + variety describes a family of lots, not a unique coffee.
+        # A direct rebuy adjustment requires a distinctive lot/name token on
+        # both records; otherwise even the same roaster remains farm-only.
+        exact_identity = (
+            same_roaster
+            and same_canonical_name
+            and not farm_conflict
+            and not variety_conflict
         )
         if exact_identity:
             exact_matches.append((item, overlap))
@@ -1146,7 +1150,75 @@ def candidate_prior(
     candidate: dict[str, Any],
     evidence_packet: dict[str, Any],
     observations: list[dict[str, Any]] | None = None,
+    portable_profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    if observations is not None:
+        # Private sensitivity is defined as the exact shared portable baseline
+        # plus separately named private-history adjustments. Do not reuse
+        # `profile_fit_score` for a different formula or add seller/roaster
+        # effects that the App cannot reproduce.
+        from portable_coffee_rank import (
+            build_portable_profile,
+            profile_digest,
+            score_candidate,
+            scorer_contract_version,
+        )
+
+        if portable_profile is None:
+            portable_profile = build_portable_profile(
+                observations,
+                dataset_generated_at="private-sensitivity",
+                scorer_version=scorer_contract_version(),
+            )
+            portable_profile["statistics"]["roaster_stats"] = []
+            portable_profile["privacy"]["roaster_affinity_available"] = False
+            portable_profile["profile_id"] = profile_digest(portable_profile)
+        baseline = score_candidate(candidate, portable_profile)
+        history_match = direct_history_match(candidate, observations)
+        history_bonus = 0.0
+        if (
+            history_match["rated_observations"] >= 1
+            and history_match["weighted_rating"] is not None
+            and history_match["weighted_rating"] >= RATING_POSITIVE_MIN
+        ):
+            history_bonus = min(
+                18.0, 10.0 + 4.0 * (history_match["rated_observations"] - 1)
+            )
+            if history_match["match_scope"] == "farm_only":
+                history_bonus *= FARM_ONLY_MATCH_WEIGHT
+        history_novelty_penalty = min(20.0, history_bonus) if history_bonus else 0.0
+        personalized_fit = min(100.0, baseline["profile_fit_score"] + history_bonus)
+        personalized_novelty = max(
+            0.0, baseline["profile_novelty_score"] - history_novelty_penalty
+        )
+        enriched = dict(candidate)
+        enriched["descriptor_categories"] = baseline["descriptor_categories"]
+        enriched["claimed_quality_signals"] = []
+        enriched["direct_history_match"] = history_match
+        enriched["deterministic_prior"] = {
+            "score_mode": "private_full",
+            "profile_fit_score": baseline["profile_fit_score"],
+            "profile_novelty_score": baseline["profile_novelty_score"],
+            "history_adjustment": {
+                "available": True,
+                "fit_bonus": round(history_bonus, 1),
+                "novelty_penalty": round(history_novelty_penalty, 1),
+                "match_scope": history_match.get("match_scope"),
+                "rated_observations": history_match.get("rated_observations", 0),
+            },
+            "personalized_fit_score": round(personalized_fit, 1),
+            "personalized_novelty_score": round(personalized_novelty, 1),
+            "fit_score": round(personalized_fit, 1),
+            "novelty_score": round(personalized_novelty, 1),
+            "quality_claim_bonus": 0.0,
+            "direct_history_bonus": round(history_bonus, 1),
+            "top_tier_affinity_bonus": baseline["components"]["top_tier_affinity_bonus"],
+            "roaster_affinity_bonus": 0.0,
+            "private_adjustments": {"direct_history": round(history_bonus, 1)},
+            "note": "shared portable baseline plus private direct-history sensitivity",
+        }
+        return enriched
+
     enriched = dict(candidate)
     categories = category_matches(candidate.get("descriptors", []))
     claimed_quality_signals = quality_matches(candidate.get("descriptors", []))
@@ -1279,6 +1351,7 @@ def shortlist_live_candidates(
     evidence_packet: dict[str, Any],
     observations: list[dict[str, Any]],
     limit: int = 10,
+    portable_profile: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     unavailable_markers = (
         "sold_out",
@@ -1297,7 +1370,14 @@ def shortlist_live_candidates(
     if not available_candidates:
         raise ValueError("no available live candidates")
     enriched = [
-        candidate_prior(candidate, evidence_packet, observations)
+        (
+            candidate_prior(
+                candidate, evidence_packet, observations,
+                portable_profile=portable_profile,
+            )
+            if portable_profile is not None
+            else candidate_prior(candidate, evidence_packet, observations)
+        )
         for candidate in available_candidates
     ]
     fit_ranked = sorted(
@@ -1373,12 +1453,18 @@ def category_jaccard(left: list[str], right: list[str]) -> float:
     return len(left_set.intersection(right_set)) / len(left_set.union(right_set))
 
 
+def trusted_candidate_categories(candidate: dict[str, Any]) -> list[str]:
+    """Derive candidate families locally; never trust caller-supplied mappings."""
+    return category_matches(candidate.get("descriptors", []))
+
+
 def enrich_candidates_with_analogs(
     candidates: list[dict[str, Any]],
     observations: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     enriched: list[dict[str, Any]] = []
     for candidate in candidates:
+        candidate = {**candidate, "descriptor_categories": trusted_candidate_categories(candidate)}
         rows: list[dict[str, Any]] = []
         for item in observations:
             score = item["rating"].get("score")
@@ -1671,7 +1757,13 @@ def ground_recommendation(
     lock_to_prior: bool = False,
 ) -> dict[str, Any]:
     grounded = json.loads(json.dumps(recommendation, ensure_ascii=False))
-    candidate_by_id = {item["id"]: item for item in candidates}
+    candidate_by_id = {
+        item["id"]: {
+            **item,
+            "descriptor_categories": trusted_candidate_categories(item),
+        }
+        for item in candidates
+    }
     candidate_ids = list(candidate_by_id)
     candidate_id_set = set(candidate_ids)
     original_ranking = grounded.get("ranking")
@@ -1808,13 +1900,13 @@ def ground_recommendation(
         ),
         default=safe_fit,
     )
-    if safe_fit < maximum_other_fit:
+    if not lock_to_prior and safe_fit < maximum_other_fit:
         ranking_by_id[safe_id]["fit_score"] = min(100.0, maximum_other_fit + 0.1)
         grounding_adjustments["safe_fit_raised"] = True
 
     safe_novelty = ranking_by_id[safe_id]["novelty_score"]
     frontier_novelty = ranking_by_id[frontier_id]["novelty_score"]
-    if frontier_novelty <= safe_novelty:
+    if not lock_to_prior and frontier_novelty <= safe_novelty:
         if safe_novelty >= 100:
             ranking_by_id[safe_id]["novelty_score"] = 94.9
             safe_novelty = 94.9

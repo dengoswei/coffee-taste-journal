@@ -42,6 +42,7 @@ public struct BeanExplorerCandidateDraft: Equatable, Sendable, Codable {
     public var variety: String
     public var process: String
     public var flavorNotes: [String]
+    public var sellerSensoryArchive: SellerSensoryArchive?
     public var evidence: [String: String]
     public var uncertainFields: Set<String>
     public var boundingBox: BeanExplorerBoundingBox?
@@ -54,6 +55,7 @@ public struct BeanExplorerCandidateDraft: Equatable, Sendable, Codable {
         variety: String = "",
         process: String = "",
         flavorNotes: [String] = [],
+        sellerSensoryArchive: SellerSensoryArchive? = nil,
         evidence: [String: String] = [:],
         uncertainFields: Set<String> = [],
         boundingBox: BeanExplorerBoundingBox? = nil
@@ -65,6 +67,7 @@ public struct BeanExplorerCandidateDraft: Equatable, Sendable, Codable {
         self.variety = variety
         self.process = process
         self.flavorNotes = flavorNotes
+        self.sellerSensoryArchive = sellerSensoryArchive
         self.evidence = evidence
         self.uncertainFields = uncertainFields
         self.boundingBox = boundingBox
@@ -194,7 +197,9 @@ public struct BeanExplorerSession: Equatable, Sendable, Codable {
         sourceID: UUID,
         promptContractHash: String
     ) throws -> BeanExplorerExtractionRequest {
-        // Prompt-hash mismatch is diagnostic only (logged by the app). Do not hard-block extraction.
+        guard promptContractHash == BeanExplorerExtractionContract.approvedPromptSHA256 else {
+            throw BeanExplorerSessionError.promptContractMismatch
+        }
         let index = try activeSourceIndex(id: sourceID)
         sources[index].requestRevision += 1
         sources[index].requestState = .uploading
@@ -211,7 +216,9 @@ public struct BeanExplorerSession: Equatable, Sendable, Codable {
         drafts: [BeanExplorerCandidateDraft],
         rejectedCount: Int
     ) throws {
-        // Prompt-hash mismatch is diagnostic only — still commit when revision/state match.
+        guard request.promptContractHash == BeanExplorerExtractionContract.approvedPromptSHA256 else {
+            throw BeanExplorerSessionError.promptContractMismatch
+        }
         guard let sourceIndex = sources.firstIndex(where: {
             $0.id == request.sourceID &&
             !$0.isRemoved &&

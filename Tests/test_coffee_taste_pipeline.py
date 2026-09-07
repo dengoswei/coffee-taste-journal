@@ -153,6 +153,37 @@ class CoffeeTastePipelineTests(unittest.TestCase):
             ["fruit.berry", "fruit.dried", "spice_herbal"],
         )
 
+    def test_longest_descriptor_phrase_prevents_compound_false_positives(self) -> None:
+        self.assertEqual(category_matches(["杏仁", "almond"]), ["cocoa_nut"])
+        self.assertEqual(category_matches(["苹果花", "apple blossom"]), ["floral"])
+        self.assertEqual(category_matches(["rose tea"]), ["floral", "tea"])
+        self.assertEqual(category_matches(["椰子", "coconut"]), ["cocoa_nut"])
+        self.assertEqual(
+            category_matches(["香槟", "champagne"]),
+            ["fruit.grape"],
+        )
+        self.assertEqual(
+            category_matches(["香槟", "champagne", "boozy", "fermented"]),
+            ["fermented_alcoholic", "fruit.grape"],
+        )
+
+    def test_bilingual_aliases_map_to_the_same_canonical_families(self) -> None:
+        equivalent = (
+            (["热带水果"], ["tropical fruit"], ["fruit.tropical"]),
+            (["浆果"], ["berries"], ["fruit.berry"]),
+            (["石榴"], ["pomegranate"], ["fruit.berry"]),
+            (["洛神花"], ["hibiscus"], ["floral"]),
+            (["甘蔗蔗糖"], ["cane sugar"], ["sweet.browning"]),
+            (["玫瑰茶"], ["rose tea"], ["floral", "tea"]),
+        )
+        for chinese, english, expected in equivalent:
+            self.assertEqual(category_matches(chinese), expected)
+            self.assertEqual(category_matches(english), expected)
+            self.assertEqual(category_matches(chinese + english), expected)
+
+    def test_longer_guava_alias_prevents_pomegranate_false_positive(self) -> None:
+        self.assertEqual(category_matches(["番石榴"]), ["fruit.tropical"])
+
     def test_first_person_notes_never_become_preference_statements(self) -> None:
         observations = [
             observation(
@@ -334,7 +365,7 @@ class CoffeeTastePipelineTests(unittest.TestCase):
         true_match = direct_history_match(
             {
                 "roaster": "Test",
-                "name": "Heza",
+                "name": "Heza Gishubi",
                 "farm": "",
                 "variety": "Test Variety",
             },
@@ -342,7 +373,7 @@ class CoffeeTastePipelineTests(unittest.TestCase):
         )
         self.assertEqual(false_match["rated_observations"], 0)
         self.assertEqual(true_match["rated_observations"], 1)
-        self.assertEqual(true_match["matched_tokens"], ["heza"])
+        self.assertEqual(true_match["matched_tokens"], ["gishubi", "heza"])
 
     def test_farm_only_overlap_classified_and_downweighted(self) -> None:
         # The farm name is embedded in the historical bean name, which is the
@@ -405,6 +436,83 @@ class CoffeeTastePipelineTests(unittest.TestCase):
 
         self.assertEqual(match["rated_observations"], 0)
         self.assertIsNone(match["match_scope"])
+
+    def test_same_roaster_farm_and_variety_different_lot_is_farm_only(self) -> None:
+        history = [
+            observation(
+                "radiance",
+                name="Finca Deborah Radiance Gesha",
+                farm="Finca Deborah",
+                score=2,
+                categories=["fruit.citrus"],
+            ),
+        ]
+        history[0]["coffee"]["roaster"] = "Savage Coffees"
+        history[0]["coffee"]["variety"] = "Gesha"
+
+        match = direct_history_match(
+            {
+                "roaster": "Savage Coffees",
+                "name": "Finca Deborah Illumination Gesha",
+                "farm": "Finca Deborah",
+                "variety": "Gesha",
+            },
+            history,
+        )
+
+        self.assertEqual(match["match_scope"], "farm_only")
+        self.assertEqual(match["name_matched_observations"], 0)
+        self.assertEqual(match["farm_only_observations"], 1)
+
+    def test_shared_producer_tokens_and_different_numeric_lots_are_never_exact(self) -> None:
+        history = [
+            observation(
+                "jorge_lot_1",
+                name="Jorge Rojas Lot 1",
+                farm="El Jardin",
+                score=3,
+                categories=["fruit.berry"],
+            ),
+        ]
+        history[0]["coffee"]["roaster"] = "Prodigal Coffee"
+        history[0]["coffee"]["variety"] = "Gesha"
+
+        match = direct_history_match(
+            {
+                "roaster": "Prodigal Coffee",
+                "name": "Jorge Rojas Lot 2",
+                "farm": "El Jardin",
+                "variety": "Gesha",
+            },
+            history,
+        )
+
+        self.assertEqual(match["match_scope"], "farm_only")
+        self.assertEqual(match["name_matched_observations"], 0)
+
+    def test_crop_year_change_is_never_exact_history(self) -> None:
+        history = [
+            observation(
+                "harvest_2025",
+                name="El Jardin Gesha 2025",
+                farm="El Jardin",
+                score=3,
+                categories=["floral"],
+            ),
+        ]
+        history[0]["coffee"]["roaster"] = "Prodigal Coffee"
+        history[0]["coffee"]["variety"] = "Gesha"
+        match = direct_history_match(
+            {
+                "roaster": "Prodigal Coffee",
+                "name": "El Jardin Gesha 2026",
+                "farm": "El Jardin",
+                "variety": "Gesha",
+            },
+            history,
+        )
+        self.assertEqual(match["match_scope"], "farm_only")
+        self.assertEqual(match["name_matched_observations"], 0)
 
     def test_candidate_prior_downweights_farm_only_history_bonus(self) -> None:
         history = [
@@ -852,9 +960,8 @@ class CoffeeTastePipelineTests(unittest.TestCase):
             )["deterministic_prior"]
 
         self.assertEqual(prior("Unknown Roaster")["roaster_affinity_bonus"], 0.0)
-        self.assertGreater(prior("Loved Roaster")["roaster_affinity_bonus"], 0.0)
-        self.assertLessEqual(prior("Loved Roaster")["roaster_affinity_bonus"], 3.0)
-        self.assertLess(prior("Meh Roaster")["roaster_affinity_bonus"], 3.0)
+        self.assertEqual(prior("Loved Roaster")["roaster_affinity_bonus"], 0.0)
+        self.assertEqual(prior("Meh Roaster")["roaster_affinity_bonus"], 0.0)
 
     def test_negative_analog_margin_cannot_remain_safe(self) -> None:
         candidates = [

@@ -3,9 +3,8 @@
 
 Read-only. Use this to sanity-check an app export before merging it into the
 dataset: it reports how many brew logs carry usable verdicts, how many
-first-person tasting notes are substantive, and — importantly — how many
-bean-level verdicts (Coffee.verdict) would be DROPPED because the parser only
-reads brewLogs[].verdict.
+first-person tasting notes are substantive, and how many lower-weight bean-level
+verdicts (Coffee.verdict) will be imported when no brew log exists.
 
 Usage: python3 inspect_app_export.py <path/to/store.json>
 """
@@ -64,19 +63,18 @@ def main() -> int:
     print(f"  有实质内容: {substantive} / {len(logs)}  (占位符/空白的评分权重降到 0.72)")
 
     print()
-    print("=== 会被丢掉的 bean-level 评分 ===")
-    dropped = [
+    print("=== bean-level 评分回退 ===")
+    fallback = [
         c for c in coffees
         if c.get("verdict") and c.get("id") not in logged_ids
     ]
-    print(f"  有 Coffee.verdict 但无任何 brewLog: {len(dropped)} 支")
-    for c in dropped[:15]:
+    print(f"  有 Coffee.verdict 但无任何 brewLog: {len(fallback)} 支")
+    for c in fallback[:15]:
         print(f"    [{c.get('verdict')}] {c.get('roaster')} - {c.get('name')}")
-    if len(dropped) > 15:
-        print(f"    ... 另有 {len(dropped) - 15} 支")
-    if dropped:
-        print("  → 当前 parse_app 只读 brewLogs[].verdict，这些评分会记为 rating_weight 0.0。")
-        print("    如果数量可观，应先补上 Coffee.verdict 回退逻辑再导入。")
+    if len(fallback) > 15:
+        print(f"    ... 另有 {len(fallback) - 15} 支")
+    if fallback:
+        print("  → 将作为显式但较低权重的评分导入（rating_weight 0.6）。")
 
     print()
     print("=== 风味词覆盖 ===")
@@ -103,11 +101,19 @@ def main() -> int:
         if log.get("coffeeID") in coffee_ids
         and RATING_SCORES.get(log.get("verdict")) is not None
     )
-    exposures = sum(1 for c in coffees if c.get("id") not in logged_ids)
+    bean_ratings = sum(
+        1 for c in fallback if RATING_SCORES.get(c.get("verdict")) is not None
+    )
+    exposures = sum(
+        1 for c in coffees
+        if c.get("id") not in logged_ids and RATING_SCORES.get(c.get("verdict")) is None
+    )
+    flomo_rated = 36
     print(f"  有效评分观察: +{rated}")
+    print(f"  bean-level 回退评分: +{bean_ratings}")
     print(f"  仅曝光(无评分): +{exposures}")
-    print(f"  当前数据集有效评分: 36 (纯 flomo)")
-    print(f"  合并后约: {36 + rated} —— 去重前")
+    print(f"  当前数据集有效评分: {flomo_rated} (纯 flomo)")
+    print(f"  合并后约: {flomo_rated + rated + bean_ratings} —— 去重前")
     return 0
 
 

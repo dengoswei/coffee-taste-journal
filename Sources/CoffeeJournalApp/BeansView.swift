@@ -660,6 +660,7 @@ struct EditBeanSheet: View {
             flavorNotes: flavorText.coffeeFlavorNotes,
             verdict: coffee.verdict,
             notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
+            sellerSensoryArchive: coffee.sellerSensoryArchive,
             flavorArtwork: coffee.flavorArtwork,
             artworkJob: coffee.artworkJob
         )

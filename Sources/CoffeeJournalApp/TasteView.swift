@@ -9,12 +9,14 @@ struct TasteView: View {
         TasteAnalyzer.summarize(coffees: store.coffees, logs: store.brewLogs)
     }
 
+    private var unknownSignals: [TasteProfileUnknown] {
+        PersonalTasteProfile.unknowns(coffees: store.coffees, logs: store.brewLogs)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 profileHero
-                explorerEntry
-                snapshotNotice
                 flavorFingerprint
                 evidenceBase
                 mostLoved
@@ -27,95 +29,60 @@ struct TasteView: View {
         .beanExplorerPresentation(isPresented: $isShowingBeanExplorer)
     }
 
-    private var explorerEntry: some View {
+    private var profileHero: some View {
         Button {
             isShowingBeanExplorer = true
         } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "camera.metering.multispot")
-                    .font(.title2.weight(.semibold))
-                    .frame(width: 46, height: 46)
-                    .foregroundStyle(.white)
-                    .background(CoffeeTheme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            ZStack(alignment: .bottomLeading) {
+                Image("TasteProfileHero")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(height: 260)
+                    .clipped()
 
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Discover")
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                    Text("Match bags to your taste profile.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                LinearGradient(
+                    colors: [.clear, Color.black.opacity(0.68)],
+                    startPoint: .center,
+                    endPoint: .bottom
+                )
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("YOUR FLAVOR FINGERPRINT")
+                        .font(.caption2)
+                        .fontWeight(.bold)
+                        .tracking(1.1)
+                        .foregroundStyle(.white.opacity(0.82))
+                    Text(PersonalTasteProfile.headline)
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(18)
 
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(CoffeeTheme.subtle)
+                VStack {
+                    HStack {
+                        Spacer()
+                        Label("Discover", systemImage: "sparkles")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 7)
+                            .background(.black.opacity(0.42), in: Capsule())
+                    }
+                    Spacer()
+                }
+                .padding(14)
             }
-            .contentShape(Rectangle())
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(Color.white.opacity(0.28), lineWidth: 1)
+            }
         }
         .buttonStyle(.plain)
-        .coffeeCard()
+        .accessibilityLabel("Discover coffees for your taste profile")
         .accessibilityHint("Opens a temporary coffee comparison")
-    }
-
-    private var profileHero: some View {
-        ZStack(alignment: .bottomLeading) {
-            Image("TasteProfileHero")
-                .resizable()
-                .scaledToFill()
-                .frame(height: 260)
-                .clipped()
-
-            LinearGradient(
-                colors: [.clear, Color.black.opacity(0.68)],
-                startPoint: .center,
-                endPoint: .bottom
-            )
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("YOUR FLAVOR FINGERPRINT")
-                    .font(.caption2)
-                    .fontWeight(.bold)
-                    .tracking(1.1)
-                    .foregroundStyle(.white.opacity(0.82))
-                Text(PersonalTasteProfile.headline)
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(18)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Color.white.opacity(0.28), lineWidth: 1)
-        }
-    }
-
-    private var snapshotNotice: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("Profile snapshot", systemImage: "camera.aperture")
-                    .font(.headline)
-                Spacer()
-                Text(PersonalTasteProfile.snapshotDate)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Text(PersonalTasteProfile.narrative)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text("This frozen snapshot can lag new tastings until the journal profile is refreshed.")
-                .font(.caption)
-                .foregroundStyle(CoffeeTheme.accent)
-        }
-        .coffeeCard()
     }
 
     private var flavorFingerprint: some View {
@@ -132,7 +99,7 @@ struct TasteView: View {
                             .font(.subheadline)
                             .fontWeight(.medium)
                         Spacer()
-                        Text("\(family.lovedCount) of 7 Loved")
+                        Text("\(family.lovedCount) of \(PersonalTasteProfile.lovedObservations) Loved")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -142,7 +109,10 @@ struct TasteView: View {
                             Capsule().fill(family.color.opacity(0.14))
                             Capsule()
                                 .fill(family.color)
-                                .frame(width: geometry.size.width * CGFloat(family.lovedCount) / 4)
+                                .frame(
+                                    width: geometry.size.width * CGFloat(family.lovedCount) /
+                                        CGFloat(max(PersonalTasteProfile.maximumLovedFamilyCount, 1))
+                                )
                         }
                     }
                     .frame(height: 8)
@@ -232,12 +202,42 @@ struct TasteView: View {
 
     private var unknowns: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("Still unknown", subtitle: "The next useful gaps to fill")
+            sectionTitle(
+                "Still unknown",
+                subtitle: "Seller claims are archived separately. Only your cup observations build preference evidence, and they are not scored yet."
+            )
 
-            ForEach(PersonalTasteProfile.unknowns, id: \.self) { unknown in
-                Label(unknown, systemImage: "circle.dashed")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            Grid(alignment: .topLeading, horizontalSpacing: 14, verticalSpacing: 0) {
+                GridRow {
+                    Text("SIGNAL")
+                        .frame(width: 108, alignment: .leading)
+                    Text("COLLECT NEXT")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+                Divider()
+                    .gridCellColumns(2)
+
+                ForEach(Array(unknownSignals.enumerated()), id: \.element.id) { index, unknown in
+                    GridRow {
+                        Text(unknown.title)
+                            .font(.subheadline.weight(.semibold))
+                            .frame(width: 108, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(unknown.collectionSuggestion)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.vertical, 10)
+
+                    if index < unknownSignals.count - 1 {
+                        Divider()
+                            .gridCellColumns(2)
+                    }
+                }
             }
         }
         .coffeeCard()
