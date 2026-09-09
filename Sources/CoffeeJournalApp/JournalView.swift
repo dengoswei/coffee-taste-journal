@@ -98,23 +98,36 @@ struct JournalView: View {
     }
 
     private var timeline: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 0) {
             Text("Taste Memory")
-                .font(.title3)
-                .fontWeight(.semibold)
+                .font(.title2.weight(.bold))
 
             if store.recentLogs.isEmpty {
                 Text("Logged cups will appear here, newest first.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .coffeeCard()
+                    .padding(.top, 14)
             } else {
-                ForEach(store.recentLogs) { log in
-                    SwipeToDeleteLogRow(store: store, log: log, onOpen: {
-                        editingLog = log
-                    }) {
-                        withAnimation(.snappy) {
-                            store.deleteBrewLog(log.id)
+                ForEach(TasteMemoryLedgerPresentation.monthGroups(for: store.recentLogs)) { group in
+                    TasteMemoryMonthHeader(group: group)
+                        .padding(.top, 6)
+
+                    Divider()
+                        .overlay(CoffeeTheme.divider)
+
+                    ForEach(Array(group.logs.enumerated()), id: \.element.id) { index, log in
+                        SwipeToDeleteLogRow(store: store, log: log, onOpen: {
+                            editingLog = log
+                        }) {
+                            withAnimation(.snappy) {
+                                store.deleteBrewLog(log.id)
+                            }
+                        }
+
+                        if index < group.logs.count - 1 {
+                            Divider()
+                                .overlay(CoffeeTheme.divider)
                         }
                     }
                 }
@@ -321,14 +334,10 @@ private struct SwipeToDeleteLogRow: View {
             }
             .padding(.trailing, 16)
 
-            BrewLogRow(store: store, log: log)
-                .padding(14)
-                .background(CoffeeTheme.card)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(CoffeeTheme.divider, lineWidth: 1)
-                )
+            TasteMemoryLedgerRow(store: store, log: log)
+                .padding(.vertical, 16)
+                .background(CoffeeTheme.background)
+                .contentShape(Rectangle())
                 .offset(x: offsetX)
                 .onTapGesture {
                     if offsetX < 0 {
@@ -357,6 +366,173 @@ private struct SwipeToDeleteLogRow: View {
                         }
                 )
         }
+    }
+}
+
+struct TasteMemoryMonthGroup: Identifiable, Equatable {
+    let id: Date
+    let monthName: String
+    let logs: [BrewLog]
+}
+
+enum TasteMemoryLedgerPresentation {
+    static func monthGroups(
+        for logs: [BrewLog],
+        calendar: Calendar = .current,
+        locale: Locale = Locale(identifier: "en_US_POSIX")
+    ) -> [TasteMemoryMonthGroup] {
+        let grouped = Dictionary(grouping: logs) { log in
+            let components = calendar.dateComponents([.year, .month], from: log.date)
+            return calendar.date(from: components) ?? calendar.startOfDay(for: log.date)
+        }
+
+        return grouped
+            .map { monthStart, monthLogs in
+                TasteMemoryMonthGroup(
+                    id: monthStart,
+                    monthName: monthStart.formatted(
+                        .dateTime.month(.wide).locale(locale)
+                    ),
+                    logs: monthLogs.sorted { $0.date > $1.date }
+                )
+            }
+            .sorted { $0.id > $1.id }
+    }
+
+    static func noteText(for log: BrewLog) -> String {
+        let note = log.tastingNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        return note.isEmpty ? "Add tasting note" : note
+    }
+
+    static func metadataText(for log: BrewLog) -> String {
+        var values: [String] = []
+        if let grams = log.details?.doseGrams ?? log.gramsUsed, grams.isFinite, grams >= 0 {
+            values.append(grams.gramsText)
+        }
+        if let details = log.details {
+            values.append(details.method.rawValue)
+            if !details.doseWaterRatio.isEmpty {
+                values.append(details.doseWaterRatio)
+            }
+        }
+        return values.joined(separator: " · ")
+    }
+}
+
+private struct TasteMemoryMonthHeader: View {
+    let group: TasteMemoryMonthGroup
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("\(group.logs.count) \(group.logs.count == 1 ? "cup" : "cups") · \(group.monthName)")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            HStack {
+                Text("Coffee")
+                Spacer()
+                Text("Date")
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(CoffeeTheme.subtle)
+            .textCase(.uppercase)
+        }
+        .padding(.top, 2)
+        .padding(.bottom, 8)
+    }
+}
+
+private struct TasteMemoryLedgerRow: View {
+    let store: CoffeeJournalStore
+    let log: BrewLog
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Capsule(style: .continuous)
+                .fill(verdictColor)
+                .frame(width: 4, height: 44)
+                .padding(.top, 2)
+
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(displayName)
+                        .font(.headline.weight(.semibold))
+                        .lineLimit(2)
+
+                    Spacer(minLength: 8)
+
+                    Text(log.date.shortCoffeeDate)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+
+                Text(log.verdict?.rawValue ?? "Brew saved")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(verdictColor)
+
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Circle()
+                        .fill(verdictColor)
+                        .frame(width: 5, height: 5)
+
+                    Text(TasteMemoryLedgerPresentation.noteText(for: log))
+                        .font(.subheadline)
+                        .foregroundStyle(hasTastingNote ? Color.primary : CoffeeTheme.accent)
+                        .lineLimit(3)
+                }
+
+                let metadata = TasteMemoryLedgerPresentation.metadataText(for: log)
+                if !metadata.isEmpty {
+                    Text(metadata)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var displayName: String {
+        guard let coffee = store.coffee(for: log.coffeeID) else { return "Unknown coffee" }
+        return coffee.name.nonEmpty ?? coffee.roaster.nonEmpty ?? "Unknown coffee"
+    }
+
+    private var hasTastingNote: Bool {
+        !log.tastingNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var verdictColor: Color {
+        switch log.verdict {
+        case .loved:
+            Color(red: 0.61, green: 0.05, blue: 0.16)
+        case .liked:
+            Color(red: 0.86, green: 0.50, blue: 0.02)
+        case .ok:
+            CoffeeTheme.subtle
+        case .disliked:
+            Color(red: 0.68, green: 0.20, blue: 0.16)
+        case nil:
+            CoffeeTheme.subtle.opacity(0.72)
+        }
+    }
+
+    private var accessibilityLabel: String {
+        [
+            displayName,
+            log.date.shortCoffeeDate,
+            log.verdict?.rawValue ?? "Brew saved",
+            TasteMemoryLedgerPresentation.noteText(for: log),
+            TasteMemoryLedgerPresentation.metadataText(for: log)
+        ]
+        .filter { !$0.isEmpty }
+        .joined(separator: ", ")
     }
 }
 
@@ -455,6 +631,18 @@ enum MavoStatusTone: Equatable {
              .multipleDevices, .unavailable, .failed:
             return .red
         }
+    }
+}
+
+enum LogCupEditingSelection {
+    static func matchingBagID(for log: BrewLog, in bags: [CoffeeBag]) -> UUID? {
+        if let recordedBagID = log.bagID,
+           let recordedBag = bags.first(where: { $0.id == recordedBagID }),
+           recordedBag.coffeeID == log.coffeeID {
+            return recordedBag.id
+        }
+
+        return bags.first(where: { $0.coffeeID == log.coffeeID })?.id
     }
 }
 
@@ -570,9 +758,14 @@ struct QuickLogSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle("Bean")
 
-            if let editingLog, let bag = store.bag(for: editingLog.bagID) {
-                LogCupBeanCard(store: store, bag: bag)
-                    .frame(height: 150)
+            if let editingLog {
+                if let selectedBag {
+                    LogCupBeanCard(store: store, bag: selectedBag)
+                        .frame(height: 150)
+                } else {
+                    LogCupBeanCard(store: store, coffeeID: editingLog.coffeeID)
+                        .frame(height: 150)
+                }
             } else if store.activeBags.isEmpty {
                 Text("Add an active bean before logging a cup.")
                     .font(.subheadline)
@@ -961,7 +1154,10 @@ struct QuickLogSheet: View {
     }
 
     private var selectedBag: CoffeeBag? {
-        store.bag(for: selectedBagID) ?? store.activeBags.first
+        if editingLog != nil {
+            return store.bag(for: selectedBagID)
+        }
+        return store.bag(for: selectedBagID) ?? store.activeBags.first
     }
 
     private var selectedCoffee: Coffee? {
@@ -1028,8 +1224,8 @@ struct QuickLogSheet: View {
     }
 
     private func configureInitialSelection() {
-        if editingLog != nil {
-            selectedBagID = editingLog?.bagID
+        if let editingLog {
+            selectedBagID = LogCupEditingSelection.matchingBagID(for: editingLog, in: store.bags)
             return
         }
         guard !store.activeBags.isEmpty else {
@@ -1060,7 +1256,6 @@ struct QuickLogSheet: View {
     }
 
     private func save() {
-        guard let selectedBag else { return }
         let capture = editingLog?.details?.capture ?? mavo.finalizedCapture
         let capturedSnapshot = mavo.finalizedCapture == nil ? nil : mavo.liveBrew
         let savedDose = capturedSnapshot?.doseGrams ?? Double(doseGrams)
@@ -1095,6 +1290,7 @@ struct QuickLogSheet: View {
             editingLog.recordCompleteness = capture == nil ? .manual : .mavo
             _ = store.updateBrewLog(editingLog)
         } else {
+            guard let selectedBag else { return }
             store.logCup(
                 coffeeID: selectedBag.coffeeID,
                 bagID: selectedBag.id,
@@ -1145,10 +1341,23 @@ private struct BrewCurveChart: View {
 
 private struct LogCupBeanCard: View {
     let store: CoffeeJournalStore
-    let bag: CoffeeBag
+    let coffeeID: UUID
+    let bag: CoffeeBag?
+
+    init(store: CoffeeJournalStore, bag: CoffeeBag) {
+        self.store = store
+        coffeeID = bag.coffeeID
+        self.bag = bag
+    }
+
+    init(store: CoffeeJournalStore, coffeeID: UUID) {
+        self.store = store
+        self.coffeeID = coffeeID
+        bag = nil
+    }
 
     var body: some View {
-        let coffee = store.coffee(for: bag.coffeeID)
+        let coffee = store.coffee(for: coffeeID)
         GeometryReader { proxy in
             ZStack(alignment: .bottomLeading) {
                 FlavorArtworkImage(filename: coffee?.flavorArtwork?.cardFilename, cornerRadius: 20)
@@ -1171,11 +1380,13 @@ private struct LogCupBeanCard: View {
 
                         Spacer(minLength: 8)
 
-                        Text(bag.remainingGrams.gramsText + " left")
-                            .font(.subheadline)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
+                        if let bag {
+                            Text(bag.remainingGrams.gramsText + " left")
+                                .font(.subheadline)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                        }
                     }
 
                     Text(beanSubtitle(for: coffee))
@@ -1191,9 +1402,11 @@ private struct LogCupBeanCard: View {
                             .lineLimit(2)
                     }
 
-                    ProgressView(value: bag.remainingRatio)
-                        .tint(.white)
-                        .padding(.top, 2)
+                    if let bag {
+                        ProgressView(value: bag.remainingRatio)
+                            .tint(.white)
+                            .padding(.top, 2)
+                    }
                 }
                 .padding(16)
             }

@@ -15,7 +15,7 @@ This is the persistent follow-up list for the MAVO, Log Cup, Taste Memory, and R
 
 | Priority | Status | Work | Completion evidence |
 | --- | --- | --- | --- |
-| P0 | TODO | Implement the approved Taste Memory **Quiet Ledger** list | Match [`taste-memory-quiet-ledger.png`](design-assets/taste-memory-quiet-ledger.png): month/cup context, lightweight dividers instead of stacked cards, verdict color rail, note or `Add tasting note`, date/chevron, and dose/method/ratio metadata. Preserve tap-to-edit, swipe-to-delete, Dynamic Type, and VoiceOver. |
+| P0 | VERIFY | Implement the approved Taste Memory **Quiet Ledger** list | Implemented to match [`taste-memory-quiet-ledger.png`](design-assets/taste-memory-quiet-ledger.png): month/cup context, lightweight dividers instead of stacked cards, verdict color rail, note or `Add tasting note`, date/chevron, and dose/method/ratio metadata. Tap-to-edit, swipe-to-delete, Dynamic Type, and VoiceOver semantics are preserved; physical-iPhone visual verification is pending. |
 | P0 | VERIFY | Finish the README refresh | The three product pillars and command extraction are drafted in [`README.md`](../README.md) and [`development.md`](development.md). Re-capture the Log Cup screenshot after the Dose/Ratio/Grind UI and Taste Memory redesign land, verify GitHub rendering/links, then treat the README update as complete. |
 | P0 | BLOCKED | Decode real MAVO brew data | A connection and GATT subscription are implemented, but no verified business payload has been received for dose, ratio, duration, completion, or curve samples. Resume only from a vendor reply, a raw official-App trace, or another reproducible protocol artifact; do not infer field offsets. Track evidence in [`mavo-log-cup-engineering-plan.md`](mavo-log-cup-engineering-plan.md). |
 | P0 | DONE | Make MAVO green mean data-ready, not transport-only | GATT discovery/subscription alone now stays red with the manual form available. Only a structurally validated live snapshot or finalized capture turns the badge green and exposes the read-only MAVO presentation. Real payload decoding remains separately blocked. |
@@ -27,6 +27,8 @@ This is the persistent follow-up list for the MAVO, Log Cup, Taste Memory, and R
 
 ## Completed in this session
 
+- `DONE` — Taste Memory now uses the approved Quiet Ledger hierarchy with month/cup context, verdict rails, tasting-note prompts, dividers, dates, and brew metadata instead of stacked cards.
+- `DONE` — Editing a Taste Memory record now rejects stale or mismatched bag identities and always presents the coffee recorded on that BrewLog.
 - `DONE` — Manual Log Cup now edits Dose, Ratio, and Grind; Water is removed from the UI and derived as `Dose × Ratio` for storage compatibility.
 - `DONE` — Brew can be saved without a Taste verdict or note; the same BrewLog can be edited later.
 - `DONE` — Taste is collapsed into one dashed `+ Add taste` surface and expands in place.

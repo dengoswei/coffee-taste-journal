@@ -5,6 +5,90 @@ import CoffeeJournalCore
 @testable import Coffee_Journal
 
 final class BeanExplorerProfileResourceTests: XCTestCase {
+    func testTasteMemoryLedgerGroupsNewestMonthFirstAndKeepsRowsNewestFirst() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let coffeeID = UUID()
+        let septemberEarlier = BrewLog(
+            coffeeID: coffeeID,
+            date: Date(timeIntervalSince1970: 1_788_739_200),
+            tastingNote: "Earlier"
+        )
+        let septemberLater = BrewLog(
+            coffeeID: coffeeID,
+            date: Date(timeIntervalSince1970: 1_788_825_600),
+            tastingNote: "Later"
+        )
+        let august = BrewLog(
+            coffeeID: coffeeID,
+            date: Date(timeIntervalSince1970: 1_786_060_800),
+            tastingNote: "August"
+        )
+
+        let groups = TasteMemoryLedgerPresentation.monthGroups(
+            for: [septemberEarlier, august, septemberLater],
+            calendar: calendar
+        )
+
+        XCTAssertEqual(groups.count, 2)
+        XCTAssertEqual(groups[0].monthName, "September")
+        XCTAssertEqual(groups[0].logs.map(\.id), [septemberLater.id, septemberEarlier.id])
+        XCTAssertEqual(groups[1].monthName, "August")
+    }
+
+    func testTasteMemoryLedgerPresentsOptionalTasteAndBrewMetadata() {
+        let coffeeID = UUID()
+        let untasted = BrewLog(
+            coffeeID: coffeeID,
+            tastingNote: "",
+            gramsUsed: 15,
+            details: BrewDetails(
+                method: .oreaV4,
+                doseGrams: 15,
+                waterToCoffeeRatio: 15
+            )
+        )
+        let tasted = BrewLog(
+            coffeeID: coffeeID,
+            verdict: .loved,
+            tastingNote: "Blackberry brightness"
+        )
+
+        XCTAssertEqual(TasteMemoryLedgerPresentation.noteText(for: untasted), "Add tasting note")
+        XCTAssertEqual(TasteMemoryLedgerPresentation.metadataText(for: untasted), "15g · OREA V4 · 1:15")
+        XCTAssertEqual(TasteMemoryLedgerPresentation.noteText(for: tasted), "Blackberry brightness")
+    }
+
+    func testEditingLogNeverFallsBackToABagForADifferentCoffee() {
+        let loggedCoffeeID = UUID()
+        let unrelatedCoffeeID = UUID()
+        let staleBagID = UUID()
+        let matchingBagID = UUID()
+        let log = BrewLog(
+            coffeeID: loggedCoffeeID,
+            bagID: staleBagID,
+            tastingNote: ""
+        )
+        let staleBag = CoffeeBag(
+            id: staleBagID,
+            coffeeID: unrelatedCoffeeID,
+            totalGrams: 250,
+            remainingGrams: 200
+        )
+        let matchingBag = CoffeeBag(
+            id: matchingBagID,
+            coffeeID: loggedCoffeeID,
+            totalGrams: 250,
+            remainingGrams: 150
+        )
+
+        XCTAssertEqual(
+            LogCupEditingSelection.matchingBagID(for: log, in: [staleBag, matchingBag]),
+            matchingBagID
+        )
+        XCTAssertNil(LogCupEditingSelection.matchingBagID(for: log, in: [staleBag]))
+    }
+
     func testQuickLogLaunchKeepsTheTappedBagAsSheetIdentity() {
         let previouslySelectedBagID = UUID()
         let tappedBagID = UUID()
