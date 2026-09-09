@@ -28,6 +28,12 @@ Log Cup is designed around the moment of brewing. Temperature, method, dose, rat
   <img src="docs/assets/app-log-cup.png" alt="Log Cup with a real bean, manual brew details, optional tasting, and MAVO status" width="360">
 </p>
 
+After saving, the cup appears in **Journal**. Brew records are grouped by month and keep their rating, Taste Memory, dose, method, and ratio together. Tap any row to add or revise tasting notes later.
+
+<p align="center">
+  <img src="docs/design-assets/taste-memory-quiet-ledger-implementation.png" alt="Journal showing the monthly Taste Memory ledger after logging a cup" width="360">
+</p>
+
 ### MAVO Lumicurve — WIP
 
 The Log Cup screen can discover and establish a Bluetooth connection to a MAVO Lumicurve scale. **Brew data cannot yet be read from the scale**, so MAVO-assisted dose, ratio, duration, completion state, and curve import remain work in progress. Manual brew logging stays available and Bluetooth never blocks the journal.
