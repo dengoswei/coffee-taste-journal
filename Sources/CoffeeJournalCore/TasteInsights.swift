@@ -36,8 +36,9 @@ public struct TasteSummary: Equatable, Sendable {
 public enum TasteAnalyzer {
     public static func summarize(coffees: [Coffee], logs: [BrewLog]) -> TasteSummary {
         let coffeeByID = Dictionary(uniqueKeysWithValues: coffees.map { ($0.id, $0) })
-        let lovedLogs = logs.filter { $0.verdict == .loved || $0.verdict == .liked }
-        let dislikedLogs = logs.filter { $0.verdict == .disliked || $0.verdict == .ok }
+        let ratedLogs = logs.filter { $0.verdict != nil }
+        let lovedLogs = ratedLogs.filter { $0.verdict == .loved || $0.verdict == .liked }
+        let dislikedLogs = ratedLogs.filter { $0.verdict == .disliked || $0.verdict == .ok }
 
         let likedTokens = topTokens(from: lovedLogs, coffeeByID: coffeeByID)
         let skippedTokens = topTokens(from: dislikedLogs, coffeeByID: coffeeByID)
@@ -64,7 +65,7 @@ public enum TasteAnalyzer {
             )
         }
 
-        if logs.count >= 4 {
+        if ratedLogs.count >= 4 {
             insights.append(
                 TasteInsight(
                     title: "Enough logs for lightweight patterns",

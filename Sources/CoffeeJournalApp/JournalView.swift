@@ -1,10 +1,18 @@
 import CoffeeJournalCore
+import Charts
 import SwiftUI
+
+struct QuickLogLaunch: Identifiable, Equatable {
+    let bagID: UUID
+
+    var id: UUID { bagID }
+}
 
 struct JournalView: View {
     let store: CoffeeJournalStore
-    @State private var isLoggingCup = false
+    @State private var quickLogLaunch: QuickLogLaunch?
     @State private var selectedQuickLogBagID: UUID?
+    @State private var editingLog: BrewLog?
 
     var body: some View {
         ScrollView {
@@ -16,8 +24,12 @@ struct JournalView: View {
         }
         .background(CoffeeTheme.background.ignoresSafeArea())
         .navigationTitle("Journal")
-        .sheet(isPresented: $isLoggingCup) {
-            QuickLogSheet(store: store, initialBagID: selectedQuickLogBagID)
+        .sheet(item: $quickLogLaunch) { launch in
+            QuickLogSheet(store: store, initialBagID: launch.bagID)
+                .id(launch.id)
+        }
+        .sheet(item: $editingLog) { log in
+            QuickLogSheet(store: store, editingLog: log)
         }
         .onAppear {
             ensureQuickLogSelection()
@@ -56,7 +68,7 @@ struct JournalView: View {
                         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .onTapGesture {
                             selectedQuickLogBagID = bag.id
-                            isLoggingCup = true
+                            quickLogLaunch = QuickLogLaunch(bagID: bag.id)
                         }
                 }
 
@@ -98,7 +110,9 @@ struct JournalView: View {
                     .coffeeCard()
             } else {
                 ForEach(store.recentLogs) { log in
-                    SwipeToDeleteLogRow(store: store, log: log) {
+                    SwipeToDeleteLogRow(store: store, log: log, onOpen: {
+                        editingLog = log
+                    }) {
                         withAnimation(.snappy) {
                             store.deleteBrewLog(log.id)
                         }
@@ -281,6 +295,7 @@ private struct CarouselEdgeHint: View {
 private struct SwipeToDeleteLogRow: View {
     let store: CoffeeJournalStore
     let log: BrewLog
+    let onOpen: () -> Void
     let onDelete: () -> Void
     @State private var offsetX: CGFloat = 0
     private let revealWidth: CGFloat = 88
@@ -320,6 +335,8 @@ private struct SwipeToDeleteLogRow: View {
                         withAnimation(.snappy) {
                             offsetX = 0
                         }
+                    } else {
+                        onOpen()
                     }
                 }
                 .gesture(
@@ -365,7 +382,7 @@ struct BrewLogRow: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Text("\(log.verdict.rawValue) · \(log.tastingNote)")
+                Text(tasteSummary)
                     .font(.subheadline)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
@@ -389,6 +406,16 @@ struct BrewLogRow: View {
         return coffee.name.nonEmpty ?? coffee.roaster.nonEmpty ?? "Unknown coffee"
     }
 
+    private var tasteSummary: String {
+        let note = log.tastingNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        return switch (log.verdict, note.isEmpty) {
+        case let (verdict?, false): "\(verdict.rawValue) · \(note)"
+        case let (verdict?, true): verdict.rawValue
+        case (nil, false): note
+        case (nil, true): "Brew saved · Add tasting"
+        }
+    }
+
     private var iconName: String {
         switch log.details?.method {
         case .e1Prima: "cup.and.saucer.fill"
@@ -398,12 +425,47 @@ struct BrewLogRow: View {
     }
 }
 
+enum LogCupBrewInputPresentation: Equatable {
+    case manual
+    case mavoWaiting
+    case mavoCompleted
+
+    static func resolve(
+        isMavoConnected: Bool,
+        hasCompletedMavoCapture: Bool,
+        hasCompletedLiveMavoCapture: Bool = false
+    ) -> Self {
+        if hasCompletedMavoCapture || hasCompletedLiveMavoCapture { return .mavoCompleted }
+        return isMavoConnected ? .mavoWaiting : .manual
+    }
+}
+
+enum MavoStatusTone: Equatable {
+    case red
+    case green
+
+    static func resolve(
+        phase: MavoBluetoothManager.Phase,
+        hasCompletedCapture: Bool,
+        hasValidatedLiveBrew: Bool
+    ) -> Self {
+        if hasCompletedCapture || hasValidatedLiveBrew { return .green }
+        switch phase {
+        case .idle, .bluetoothUnavailable, .permissionDenied, .searching, .connecting, .connected,
+             .multipleDevices, .unavailable, .failed:
+            return .red
+        }
+    }
+}
+
 struct QuickLogSheet: View {
     let store: CoffeeJournalStore
+    let editingLog: BrewLog?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var selectedBagID: UUID?
-    @State private var verdict: Verdict = .ok
+    @State private var verdict: Verdict?
     @State private var tastingNote = ""
     @State private var bodyObservation = ""
     @State private var finishObservation = ""
@@ -412,14 +474,37 @@ struct QuickLogSheet: View {
     @State private var showSensoryDetails = false
     @State private var method: BrewMethod = .oreaV4
     @State private var doseGrams = 15
-    @State private var waterGrams = 225
+    @State private var ratioTenths = 150
     @State private var waterTemperature = 90
     @State private var grindSetting = ""
-    @State private var showBrewDetails = false
+    @State private var durationSeconds = 0
+    @State private var showTaste = false
+    @StateObject private var mavo = MavoBluetoothManager()
 
-    init(store: CoffeeJournalStore, initialBagID: UUID? = nil) {
+    init(store: CoffeeJournalStore, initialBagID: UUID? = nil, editingLog: BrewLog? = nil) {
         self.store = store
-        _selectedBagID = State(initialValue: initialBagID)
+        self.editingLog = editingLog
+        let details = editingLog?.details
+        let sensory = editingLog?.sensoryObservation
+        _selectedBagID = State(initialValue: editingLog?.bagID ?? initialBagID)
+        _verdict = State(initialValue: editingLog?.verdict)
+        _tastingNote = State(initialValue: editingLog?.tastingNote ?? "")
+        _bodyObservation = State(initialValue: sensory?.body ?? "")
+        _finishObservation = State(initialValue: sensory?.finish ?? "")
+        _acidityObservation = State(initialValue: sensory?.acidity ?? "")
+        _bitternessObservation = State(initialValue: sensory?.bitterness ?? "")
+        _method = State(initialValue: details?.method ?? .oreaV4)
+        let initialDose = details?.doseGrams ?? editingLog?.gramsUsed ?? 15
+        let initialRatio = details?.waterToCoffeeRatio
+            ?? details?.waterGrams.map { initialDose > 0 ? $0 / initialDose : 0 }
+            ?? 15
+        _doseGrams = State(initialValue: Int(initialDose.rounded()))
+        _ratioTenths = State(initialValue: max(10, min(300, Int((initialRatio * 10).rounded()))))
+        _waterTemperature = State(initialValue: Int((details?.waterTemperatureCelsius ?? 90).rounded()))
+        _grindSetting = State(initialValue: details?.grindSetting ?? "")
+        _durationSeconds = State(initialValue: (details?.durationMilliseconds ?? 0) / 1_000)
+        let hasTaste = editingLog?.verdict != nil || editingLog?.tastingNote.isEmpty == false || sensory?.isEmpty == false
+        _showTaste = State(initialValue: hasTaste)
     }
 
     var body: some View {
@@ -428,15 +513,15 @@ struct QuickLogSheet: View {
                 CoffeeTheme.background.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 14) {
                         beanSelector
-                        tasteSection
                         brewDetailsSection
+                        tasteSection
                     }
-                    .padding(20)
+                    .padding(16)
                 }
             }
-            .navigationTitle("Log Cup")
+            .navigationTitle(editingLog == nil ? "Log Cup" : "Edit Brew")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -447,18 +532,36 @@ struct QuickLogSheet: View {
                     Button("Save") {
                         save()
                     }
-                    .disabled(selectedBagID == nil)
+                    .disabled(selectedBagID == nil || (mavo.isGreen && mavo.finalizedCapture == nil))
                 }
             }
             .onAppear {
                 configureInitialSelection()
-                applyDefaults(for: method)
+                if editingLog == nil {
+                    applyDefaults(for: method)
+                    mavo.start()
+                }
             }
+            .onDisappear { mavo.stop() }
             .onChange(of: store.activeBags.map(\.id)) { _, _ in
                 configureInitialSelection()
             }
             .onChange(of: method) { _, newMethod in
-                applyDefaults(for: newMethod)
+                if editingLog == nil {
+                    applyDefaults(for: newMethod)
+                }
+            }
+            .onChange(of: mavo.liveBrew) { _, snapshot in
+                guard snapshot.activity == .completed else { return }
+                doseGrams = Int(snapshot.doseGrams.rounded())
+                if snapshot.ratio > 0 {
+                    ratioTenths = Int((snapshot.ratio * 10).rounded())
+                }
+                durationSeconds = snapshot.elapsedMilliseconds / 1_000
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                guard newPhase != .active else { return }
+                mavo.suspendForInactivity()
             }
         }
     }
@@ -467,30 +570,51 @@ struct QuickLogSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionTitle("Bean")
 
-            if store.activeBags.isEmpty {
+            if let editingLog, let bag = store.bag(for: editingLog.bagID) {
+                LogCupBeanCard(store: store, bag: bag)
+                    .frame(height: 150)
+            } else if store.activeBags.isEmpty {
                 Text("Add an active bean before logging a cup.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .coffeeCard()
-            } else {
-                PeekBeanCarousel(
-                    items: store.activeBags,
-                    selectedID: $selectedBagID,
-                    height: 178,
-                    cardWidthRatio: 0.88,
-                    showsEdgeHints: false
-                ) { bag in
-                    LogCupBeanCard(store: store, bag: bag)
-                }
+            } else if let selectedBag {
+                LogCupBeanCard(store: store, bag: selectedBag)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 150)
             }
         }
     }
 
     private var tasteSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionTitle("Taste")
+            sectionTitle("Taste · Optional")
 
-            VStack(alignment: .leading, spacing: 14) {
+            if !showTaste {
+                Button {
+                    withAnimation(.snappy) {
+                        showTaste = true
+                    }
+                } label: {
+                    VStack(spacing: 7) {
+                        Image(systemName: "plus")
+                            .font(.headline)
+                        Text("Add taste")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(CoffeeTheme.accent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(CoffeeTheme.card)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(CoffeeTheme.subtle.opacity(0.55), style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Add optional tasting")
+            } else {
+                VStack(alignment: .leading, spacing: 14) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                     ForEach(Verdict.allCases) { option in
                         Button {
@@ -516,7 +640,7 @@ struct QuickLogSheet: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextEditor(text: $tastingNote)
-                        .frame(minHeight: 132)
+                        .frame(minHeight: 112)
                         .scrollContentBackground(.hidden)
                         .padding(10)
                         .background(CoffeeTheme.background.opacity(0.72))
@@ -558,8 +682,9 @@ struct QuickLogSheet: View {
                     .padding(.top, 10)
                 }
                 .font(.subheadline.weight(.semibold))
+                }
+                .coffeeCard()
             }
-            .coffeeCard()
         }
     }
 
@@ -592,59 +717,207 @@ struct QuickLogSheet: View {
 
     private var brewDetailsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button {
-                withAnimation(.snappy) {
-                    showBrewDetails.toggle()
+            HStack {
+                sectionTitle("Brew Details")
+                Spacer()
+                if editingLog == nil || brewInputPresentation == .mavoCompleted {
+                    mavoStatusIndicator
                 }
-            } label: {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        sectionTitle("Brew Details")
-                        Text("\(method.rawValue) · \(doseGrams)g / \(waterGrams)g · \(waterTemperature)C")
-                            .font(.subheadline)
-                            .foregroundStyle(.primary)
-                    }
-                    Spacer()
-                    Image(systemName: showBrewDetails ? "chevron.up" : "chevron.down")
-                        .font(.caption)
-                        .foregroundStyle(CoffeeTheme.subtle)
-                }
-                .coffeeCard()
             }
-            .buttonStyle(.plain)
 
-            if showBrewDetails {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack {
-                        Text("Method")
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Picker("Method", selection: $method) {
-                            ForEach(BrewMethod.allCases) { method in
-                                Text(method.rawValue).tag(method)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                    }
+            VStack(alignment: .leading, spacing: 12) {
+                wheelPicker(title: "Temperature", value: $waterTemperature, choices: Array(60...100), suffix: "C")
 
-                    wheelPicker(title: "Dose", value: $doseGrams, choices: Array(10...25), suffix: "g")
-                    wheelPicker(title: "Water", value: $waterGrams, choices: Array(stride(from: 30, through: 320, by: 5)), suffix: "g")
-                    wheelPicker(title: "Temperature", value: $waterTemperature, choices: Array(80...98), suffix: "C")
-
-                    HStack {
-                        Label("Ratio \(ratioText)", systemImage: "drop")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                    }
-
-                    TextField("Grind", text: $grindSetting)
-                        .textFieldStyle(.roundedBorder)
+                switch brewInputPresentation {
+                case .manual:
+                    manualBrewControls
+                case .mavoWaiting:
+                    mavoLiveBrewDetails
+                case .mavoCompleted:
+                    mavoCompletedBrewDetails
                 }
-                .coffeeCard()
-                .transition(.opacity.combined(with: .move(edge: .top)))
+
+                grindControl
+            }
+            .coffeeCard()
+        }
+    }
+
+    @ViewBuilder
+    private var mavoStatusIndicator: some View {
+        let badge = HStack(spacing: 5) {
+            Text("MAVO")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(CoffeeTheme.subtle)
+            Circle()
+                .fill(mavoStatusColor)
+                .frame(width: 9, height: 9)
+                .overlay {
+                    Circle().stroke(.white.opacity(0.75), lineWidth: 1)
+                }
+        }
+        .frame(minHeight: 44)
+
+        if editingLog == nil {
+            Button {
+                if mavo.isGreen {
+                    mavo.refresh()
+                } else {
+                    mavo.retry()
+                }
+            } label: { badge }
+                .buttonStyle(.plain)
+                .disabled(!mavo.isGreen && !mavo.canRetry)
+                .accessibilityLabel(mavo.isGreen ? "MAVO connected. Refresh data" : "MAVO not connected. Try again")
+        } else {
+            badge
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("MAVO \(mavo.title)")
+        }
+    }
+
+    private var manualBrewControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Method")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Picker("Method", selection: $method) {
+                    ForEach(BrewMethod.allCases) { method in
+                        Text(method.rawValue).tag(method)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+
+            HStack(alignment: .top, spacing: 12) {
+                wheelPicker(title: "Dose", value: $doseGrams, choices: Array(10...25), suffix: "g")
+                ratioPicker
+            }
+
+        }
+    }
+
+    private var grindControl: some View {
+        HStack(spacing: 12) {
+            Text("Grind")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            TextField("e.g. 6.5 or 24 clicks", text: $grindSetting)
+                .multilineTextAlignment(.trailing)
+                .textFieldStyle(.plain)
+                .submitLabel(.done)
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 44)
+        .background(CoffeeTheme.background.opacity(0.72))
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+    }
+
+    private var ratioPicker: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Ratio")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(ratioText)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(CoffeeTheme.accent)
+            }
+#if os(iOS)
+            Picker("Ratio", selection: $ratioTenths) {
+                ForEach(Array(10...300), id: \.self) { value in
+                    Text(ratioText(Double(value) / 10)).tag(value)
+                }
+            }
+            .pickerStyle(.wheel)
+            .frame(height: 64)
+            .clipped()
+#else
+            Picker("Ratio", selection: $ratioTenths) {
+                ForEach(Array(10...300), id: \.self) { value in
+                    Text(ratioText(Double(value) / 10)).tag(value)
+                }
+            }
+            .pickerStyle(.menu)
+#endif
+        }
+    }
+
+    private var mavoLiveBrewDetails: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Method")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(mavo.liveBrew.methodName ?? "—")
+                    .fontWeight(.semibold)
+            }
+
+            HStack(spacing: 8) {
+                mavoMetric(title: "Dose", value: weightText(mavo.liveBrew.doseGrams))
+                mavoMetric(title: "Ratio", value: ratioText(mavo.liveBrew.ratio))
+            }
+
+            HStack {
+                Text("Duration")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(durationText(mavo.liveBrew.elapsedMilliseconds))
+                    .fontWeight(.semibold)
+            }
+
+            BrewCurveChart(samples: displaySamples(for: mavo.liveBrew.samples))
+        }
+    }
+
+    @ViewBuilder
+    private var mavoCompletedBrewDetails: some View {
+        if let capture = editingLog?.details?.capture ?? mavo.finalizedCapture {
+            HStack {
+                Text("Method")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(method.rawValue)
+                    .fontWeight(.semibold)
+            }
+
+            HStack(spacing: 8) {
+                mavoMetric(title: "Dose", value: weightText(mavoDisplayDose))
+                mavoMetric(title: "Ratio", value: ratioText(mavoDisplayRatio))
+            }
+
+            HStack {
+                Text("Duration")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(durationText(capture.durationMilliseconds))
+                    .fontWeight(.semibold)
+            }
+
+            if capture.samples.count >= 2 {
+                BrewCurveChart(samples: capture.samples)
             }
         }
+    }
+
+    private func mavoMetric(title: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.headline)
+                .fontWeight(.semibold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(9)
+        .background(CoffeeTheme.background.opacity(0.72))
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 
     private func sectionTitle(_ title: String) -> some View {
@@ -674,7 +947,7 @@ struct QuickLogSheet: View {
                 }
             }
             .pickerStyle(.wheel)
-            .frame(height: 86)
+            .frame(height: 64)
             .clipped()
 #else
             Picker(title, selection: value) {
@@ -688,7 +961,7 @@ struct QuickLogSheet: View {
     }
 
     private var selectedBag: CoffeeBag? {
-        store.activeBags.first { $0.id == selectedBagID } ?? store.activeBags.first
+        store.bag(for: selectedBagID) ?? store.activeBags.first
     }
 
     private var selectedCoffee: Coffee? {
@@ -696,15 +969,69 @@ struct QuickLogSheet: View {
     }
 
     private var ratioText: String {
-        guard doseGrams > 0 else { return "1:0" }
-        let ratio = Double(waterGrams) / Double(doseGrams)
-        if ratio.rounded() == ratio {
-            return "1:\(Int(ratio))"
+        ratioText(Double(ratioTenths) / 10)
+    }
+
+    private func ratioText(_ ratio: Double) -> String {
+        guard ratio > 0 else { return "1:0" }
+        return ratio.rounded() == ratio
+            ? "1:\(Int(ratio))"
+            : "1:\(String(format: "%.1f", ratio))"
+    }
+
+    private func weightText(_ grams: Double) -> String {
+        grams == 0 ? "0g" : String(format: "%.1fg", grams)
+    }
+
+    private func displaySamples(for samples: [BrewWeightSample]) -> [BrewWeightSample] {
+        guard samples.count < 2 else { return samples }
+        return [
+            BrewWeightSample(elapsedMilliseconds: 0, weightGrams: 0),
+            BrewWeightSample(elapsedMilliseconds: 1_000, weightGrams: 0)
+        ]
+    }
+
+    private var mavoStatusColor: Color {
+        switch MavoStatusTone.resolve(
+            phase: mavo.phase,
+            hasCompletedCapture: editingLog?.details?.capture != nil,
+            hasValidatedLiveBrew: mavo.hasValidatedBrewData
+        ) {
+        case .red: .red
+        case .green: .green
         }
-        return "1:\(String(format: "%.1f", ratio))"
+    }
+
+    private var brewInputPresentation: LogCupBrewInputPresentation {
+        LogCupBrewInputPresentation.resolve(
+            isMavoConnected: mavo.isGreen,
+            hasCompletedMavoCapture: editingLog?.details?.capture != nil,
+            hasCompletedLiveMavoCapture: mavo.finalizedCapture != nil
+        )
+    }
+
+    private var mavoDisplayDose: Double {
+        mavo.finalizedCapture == nil
+            ? Double(doseGrams)
+            : mavo.liveBrew.doseGrams
+    }
+
+    private var mavoDisplayRatio: Double {
+        mavo.finalizedCapture == nil
+            ? Double(ratioTenths) / 10
+            : mavo.liveBrew.ratio
+    }
+
+    private func durationText(_ milliseconds: Int) -> String {
+        let totalSeconds = max(milliseconds, 0) / 1_000
+        return String(format: "%d:%02d", totalSeconds / 60, totalSeconds % 60)
     }
 
     private func configureInitialSelection() {
+        if editingLog != nil {
+            selectedBagID = editingLog?.bagID
+            return
+        }
         guard !store.activeBags.isEmpty else {
             selectedBagID = nil
             return
@@ -718,15 +1045,15 @@ struct QuickLogSheet: View {
         switch method {
         case .oreaV4:
             doseGrams = 15
-            waterGrams = 225
+            ratioTenths = 150
             waterTemperature = 90
         case .e1Prima:
             doseGrams = 18
-            waterGrams = 36
+            ratioTenths = 20
             waterTemperature = 90
         case .aeropress:
             doseGrams = 15
-            waterGrams = 210
+            ratioTenths = 140
             waterTemperature = 90
         }
         grindSetting = ""
@@ -734,12 +1061,23 @@ struct QuickLogSheet: View {
 
     private func save() {
         guard let selectedBag else { return }
+        let capture = editingLog?.details?.capture ?? mavo.finalizedCapture
+        let capturedSnapshot = mavo.finalizedCapture == nil ? nil : mavo.liveBrew
+        let savedDose = capturedSnapshot?.doseGrams ?? Double(doseGrams)
+        let savedRatio = capturedSnapshot?.ratio ?? Double(ratioTenths) / 10
+        let savedWater = capturedSnapshot?.waterGrams ?? savedDose * savedRatio
+        let savedDuration = capturedSnapshot?.elapsedMilliseconds
+            ?? (durationSeconds > 0 ? durationSeconds * 1_000 : nil)
         let details = BrewDetails(
             method: method,
-            doseGrams: Double(doseGrams),
-            doseWaterRatio: ratioText,
+            doseGrams: savedDose,
+            doseWaterRatio: ratioText(savedRatio),
+            waterGrams: savedWater,
+            waterToCoffeeRatio: savedRatio,
+            durationMilliseconds: savedDuration,
             waterTemperatureCelsius: Double(waterTemperature),
-            grindSetting: grindSetting
+            grindSetting: grindSetting,
+            capture: capture
         )
         let sensory = CupSensoryObservation(
             body: bodyObservation.isEmpty ? nil : bodyObservation,
@@ -748,16 +1086,60 @@ struct QuickLogSheet: View {
             bitterness: bitternessObservation.isEmpty ? nil : bitternessObservation
         )
 
-        store.logCup(
-            coffeeID: selectedBag.coffeeID,
-            bagID: selectedBag.id,
-            verdict: verdict,
-            tastingNote: tastingNote.trimmedForLog.nonEmpty ?? "Fresh cup, note later.",
-            gramsUsed: Double(doseGrams),
-            details: details,
-            sensoryObservation: sensory
-        )
+        if var editingLog {
+            editingLog.verdict = verdict
+            editingLog.tastingNote = tastingNote.trimmedForLog
+            editingLog.gramsUsed = savedDose
+            editingLog.details = details
+            editingLog.sensoryObservation = sensory.isEmpty ? nil : sensory
+            editingLog.recordCompleteness = capture == nil ? .manual : .mavo
+            _ = store.updateBrewLog(editingLog)
+        } else {
+            store.logCup(
+                coffeeID: selectedBag.coffeeID,
+                bagID: selectedBag.id,
+                verdict: showTaste ? verdict : nil,
+                tastingNote: showTaste ? tastingNote.trimmedForLog : "",
+                gramsUsed: savedDose,
+                details: details,
+                sensoryObservation: showTaste && !sensory.isEmpty ? sensory : nil
+            )
+        }
         dismiss()
+    }
+}
+
+private struct BrewCurveChart: View {
+    let samples: [BrewWeightSample]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Brew Curve")
+                .font(.subheadline.weight(.semibold))
+            Chart(samples, id: \.elapsedMilliseconds) { sample in
+                LineMark(
+                    x: .value("Time", Double(sample.elapsedMilliseconds) / 1_000),
+                    y: .value("Weight", sample.weightGrams)
+                )
+                .foregroundStyle(CoffeeTheme.accent)
+                .interpolationMethod(.monotone)
+            }
+            .chartXAxisLabel("seconds")
+            .chartYAxisLabel("grams")
+            .frame(height: 180)
+            .accessibilityLabel(curveAccessibilityLabel)
+        }
+    }
+
+    private var curveAccessibilityLabel: String {
+        let finalWeight = samples.last?.weightGrams ?? 0
+        let duration = Double(samples.last?.elapsedMilliseconds ?? 0) / 1_000
+        return String(
+            format: "Final brew curve, %.1f grams over %.0f seconds, %d samples",
+            finalWeight,
+            duration,
+            samples.count
+        )
     }
 }
 
@@ -767,53 +1149,58 @@ private struct LogCupBeanCard: View {
 
     var body: some View {
         let coffee = store.coffee(for: bag.coffeeID)
-        ZStack(alignment: .bottomLeading) {
-            FlavorArtworkImage(filename: coffee?.flavorArtwork?.cardFilename, cornerRadius: 20)
+        GeometryReader { proxy in
+            ZStack(alignment: .bottomLeading) {
+                FlavorArtworkImage(filename: coffee?.flavorArtwork?.cardFilename, cornerRadius: 20)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
 
-            LinearGradient(
-                colors: [.black.opacity(0.08), .black.opacity(0.68)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+                LinearGradient(
+                    colors: [.black.opacity(0.08), .black.opacity(0.68)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
 
-            VStack(alignment: .leading, spacing: 7) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(coffee?.roaster.nonEmpty ?? "Unknown roaster")
-                        .font(.title3)
-                        .fontWeight(.bold)
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(coffee?.roaster.nonEmpty ?? "Unknown roaster")
+                            .font(.title3)
+                            .fontWeight(.bold)
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
 
-                    Spacer(minLength: 8)
+                        Spacer(minLength: 8)
 
-                    Text(bag.remainingGrams.gramsText + " left")
+                        Text(bag.remainingGrams.gramsText + " left")
+                            .font(.subheadline)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                    }
+
+                    Text(beanSubtitle(for: coffee))
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.white.opacity(0.88))
                         .lineLimit(1)
+
+                    if let notes = flavorNotes(for: coffee) {
+                        Text(notes)
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.78))
+                            .lineLimit(2)
+                    }
+
+                    ProgressView(value: bag.remainingRatio)
+                        .tint(.white)
+                        .padding(.top, 2)
                 }
-
-                Text(beanSubtitle(for: coffee))
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.white.opacity(0.88))
-                    .lineLimit(1)
-
-                if let notes = flavorNotes(for: coffee) {
-                    Text(notes)
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.78))
-                        .lineLimit(2)
-                }
-
-                ProgressView(value: bag.remainingRatio)
-                    .tint(.white)
-                    .padding(.top, 2)
+                .padding(16)
             }
-            .padding(16)
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .shadow(color: .black.opacity(0.08), radius: 10, x: 0, y: 5)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: .black.opacity(0.08), radius: 10, x: 0, y: 5)
     }
 
     private func beanSubtitle(for coffee: Coffee?) -> String {

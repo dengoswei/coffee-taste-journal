@@ -22,6 +22,59 @@ public enum BrewMethod: String, CaseIterable, Codable, Identifiable, Sendable {
     public var id: String { rawValue }
 }
 
+public enum BrewRecordCompleteness: String, Codable, Sendable {
+    case legacyIncomplete
+    case manual
+    case mavo
+}
+
+public enum BrewFieldSource: String, Codable, Sendable {
+    case userEntered
+    case device
+    case derived
+}
+
+public struct BrewWeightSample: Codable, Equatable, Sendable {
+    public var elapsedMilliseconds: Int
+    public var weightGrams: Double
+
+    public init(elapsedMilliseconds: Int, weightGrams: Double) {
+        self.elapsedMilliseconds = elapsedMilliseconds
+        self.weightGrams = weightGrams
+    }
+}
+
+public struct BrewCapture: Codable, Equatable, Sendable {
+    public var provider: String
+    public var deviceIdentifier: String
+    public var deviceSerial: String?
+    public var firmwareVersion: String?
+    public var completedAt: Date
+    public var durationMilliseconds: Int
+    public var samples: [BrewWeightSample]
+    public var provenanceByField: [String: BrewFieldSource]
+
+    public init(
+        provider: String = "mavoLumicurve",
+        deviceIdentifier: String,
+        deviceSerial: String? = nil,
+        firmwareVersion: String? = nil,
+        completedAt: Date,
+        durationMilliseconds: Int,
+        samples: [BrewWeightSample],
+        provenanceByField: [String: BrewFieldSource]
+    ) {
+        self.provider = provider
+        self.deviceIdentifier = deviceIdentifier
+        self.deviceSerial = deviceSerial
+        self.firmwareVersion = firmwareVersion
+        self.completedAt = completedAt
+        self.durationMilliseconds = durationMilliseconds
+        self.samples = samples
+        self.provenanceByField = provenanceByField
+    }
+}
+
 public struct Coffee: Identifiable, Codable, Equatable, Sendable {
     public let id: UUID
     public var addedAt: Date?
@@ -526,22 +579,112 @@ public enum ArtworkPublicationCoordinator {
 public struct BrewDetails: Codable, Equatable, Sendable {
     public var method: BrewMethod
     public var doseGrams: Double?
-    public var doseWaterRatio: String
+    public var waterGrams: Double?
+    public var waterToCoffeeRatio: Double?
+    public var durationMilliseconds: Int?
+    public var legacyDoseWaterRatio: String?
     public var waterTemperatureCelsius: Double?
     public var grindSetting: String
+    public var capture: BrewCapture?
+
+    public var doseWaterRatio: String {
+        get {
+            if let ratio = waterToCoffeeRatio {
+                return Self.ratioText(ratio)
+            }
+            return legacyDoseWaterRatio ?? ""
+        }
+        set {
+            waterToCoffeeRatio = Self.parseRatio(newValue)
+            legacyDoseWaterRatio = waterToCoffeeRatio == nil && !newValue.isEmpty ? newValue : nil
+        }
+    }
 
     public init(
         method: BrewMethod = .oreaV4,
         doseGrams: Double? = nil,
         doseWaterRatio: String = "",
+        waterGrams: Double? = nil,
+        waterToCoffeeRatio: Double? = nil,
+        durationMilliseconds: Int? = nil,
         waterTemperatureCelsius: Double? = nil,
-        grindSetting: String = ""
+        grindSetting: String = "",
+        capture: BrewCapture? = nil
     ) {
         self.method = method
         self.doseGrams = doseGrams
-        self.doseWaterRatio = doseWaterRatio
+        let normalizedRatio = waterToCoffeeRatio ?? Self.parseRatio(doseWaterRatio)
+        self.waterToCoffeeRatio = normalizedRatio
+        if let waterGrams {
+            self.waterGrams = waterGrams
+        } else if let doseGrams, let normalizedRatio {
+            self.waterGrams = doseGrams * normalizedRatio
+        } else {
+            self.waterGrams = nil
+        }
+        self.durationMilliseconds = durationMilliseconds
+        self.legacyDoseWaterRatio = normalizedRatio == nil && !doseWaterRatio.isEmpty ? doseWaterRatio : nil
         self.waterTemperatureCelsius = waterTemperatureCelsius
         self.grindSetting = grindSetting
+        self.capture = capture
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case method
+        case doseGrams
+        case doseWaterRatio
+        case waterGrams
+        case waterToCoffeeRatio
+        case durationMilliseconds
+        case legacyDoseWaterRatio
+        case waterTemperatureCelsius
+        case grindSetting
+        case capture
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        method = try container.decodeIfPresent(BrewMethod.self, forKey: .method) ?? .oreaV4
+        doseGrams = try container.decodeIfPresent(Double.self, forKey: .doseGrams)
+        waterGrams = try container.decodeIfPresent(Double.self, forKey: .waterGrams)
+        durationMilliseconds = try container.decodeIfPresent(Int.self, forKey: .durationMilliseconds)
+        waterTemperatureCelsius = try container.decodeIfPresent(Double.self, forKey: .waterTemperatureCelsius)
+        grindSetting = try container.decodeIfPresent(String.self, forKey: .grindSetting) ?? ""
+        capture = try container.decodeIfPresent(BrewCapture.self, forKey: .capture)
+
+        let legacy = try container.decodeIfPresent(String.self, forKey: .doseWaterRatio)
+            ?? container.decodeIfPresent(String.self, forKey: .legacyDoseWaterRatio)
+        waterToCoffeeRatio = try container.decodeIfPresent(Double.self, forKey: .waterToCoffeeRatio)
+            ?? legacy.flatMap(Self.parseRatio)
+        legacyDoseWaterRatio = waterToCoffeeRatio == nil ? legacy : nil
+        if waterGrams == nil, let doseGrams, let waterToCoffeeRatio {
+            waterGrams = doseGrams * waterToCoffeeRatio
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(method, forKey: .method)
+        try container.encodeIfPresent(doseGrams, forKey: .doseGrams)
+        try container.encodeIfPresent(waterGrams, forKey: .waterGrams)
+        try container.encodeIfPresent(waterToCoffeeRatio, forKey: .waterToCoffeeRatio)
+        try container.encodeIfPresent(durationMilliseconds, forKey: .durationMilliseconds)
+        try container.encodeIfPresent(legacyDoseWaterRatio, forKey: .legacyDoseWaterRatio)
+        try container.encodeIfPresent(waterTemperatureCelsius, forKey: .waterTemperatureCelsius)
+        try container.encode(grindSetting, forKey: .grindSetting)
+        try container.encodeIfPresent(capture, forKey: .capture)
+    }
+
+    private static func parseRatio(_ text: String) -> Double? {
+        let parts = text.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2,
+              let left = Double(parts[0]), left > 0,
+              let right = Double(parts[1]), right > 0 else { return nil }
+        return right / left
+    }
+
+    private static func ratioText(_ ratio: Double) -> String {
+        ratio.rounded() == ratio ? "1:\(Int(ratio))" : "1:\(String(format: "%.1f", ratio))"
     }
 }
 
@@ -549,8 +692,11 @@ public struct BrewLog: Identifiable, Codable, Equatable, Sendable {
     public let id: UUID
     public var coffeeID: UUID
     public var bagID: UUID?
-    public var date: Date
-    public var verdict: Verdict
+    public var brewedAt: Date
+    public var createdAt: Date
+    public var updatedAt: Date
+    public var recordCompleteness: BrewRecordCompleteness
+    public var verdict: Verdict?
     public var tastingNote: String
     public var gramsUsed: Double?
     public var details: BrewDetails?
@@ -561,21 +707,79 @@ public struct BrewLog: Identifiable, Codable, Equatable, Sendable {
         coffeeID: UUID,
         bagID: UUID? = nil,
         date: Date = Date(),
-        verdict: Verdict,
+        verdict: Verdict? = nil,
         tastingNote: String,
         gramsUsed: Double? = nil,
         details: BrewDetails? = nil,
-        sensoryObservation: CupSensoryObservation? = nil
+        sensoryObservation: CupSensoryObservation? = nil,
+        createdAt: Date? = nil,
+        updatedAt: Date? = nil,
+        recordCompleteness: BrewRecordCompleteness? = nil
     ) {
         self.id = id
         self.coffeeID = coffeeID
         self.bagID = bagID
-        self.date = date
+        self.brewedAt = date
+        self.createdAt = createdAt ?? date
+        self.updatedAt = updatedAt ?? createdAt ?? date
+        self.recordCompleteness = recordCompleteness ?? (details?.capture == nil ? .manual : .mavo)
         self.verdict = verdict
         self.tastingNote = tastingNote
         self.gramsUsed = gramsUsed
         self.details = details
         self.sensoryObservation = sensoryObservation?.isEmpty == false ? sensoryObservation : nil
+    }
+
+    public var date: Date {
+        get { brewedAt }
+        set { brewedAt = newValue }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, coffeeID, bagID, date, brewedAt, createdAt, updatedAt, recordCompleteness
+        case verdict, tastingNote, gramsUsed, details, sensoryObservation
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        coffeeID = try container.decode(UUID.self, forKey: .coffeeID)
+        bagID = try container.decodeIfPresent(UUID.self, forKey: .bagID)
+        brewedAt = try container.decodeIfPresent(Date.self, forKey: .brewedAt)
+            ?? container.decode(Date.self, forKey: .date)
+        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? brewedAt
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? createdAt
+        verdict = try container.decodeIfPresent(Verdict.self, forKey: .verdict)
+        tastingNote = try container.decodeIfPresent(String.self, forKey: .tastingNote) ?? ""
+        gramsUsed = try container.decodeIfPresent(Double.self, forKey: .gramsUsed)
+        details = try container.decodeIfPresent(BrewDetails.self, forKey: .details)
+        sensoryObservation = try container.decodeIfPresent(CupSensoryObservation.self, forKey: .sensoryObservation)
+        recordCompleteness = try container.decodeIfPresent(BrewRecordCompleteness.self, forKey: .recordCompleteness)
+            ?? Self.inferredCompleteness(details)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(coffeeID, forKey: .coffeeID)
+        try container.encodeIfPresent(bagID, forKey: .bagID)
+        try container.encode(brewedAt, forKey: .brewedAt)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(updatedAt, forKey: .updatedAt)
+        try container.encode(recordCompleteness, forKey: .recordCompleteness)
+        try container.encodeIfPresent(verdict, forKey: .verdict)
+        try container.encode(tastingNote, forKey: .tastingNote)
+        try container.encodeIfPresent(gramsUsed, forKey: .gramsUsed)
+        try container.encodeIfPresent(details, forKey: .details)
+        try container.encodeIfPresent(sensoryObservation, forKey: .sensoryObservation)
+    }
+
+    private static func inferredCompleteness(_ details: BrewDetails?) -> BrewRecordCompleteness {
+        guard let details,
+              details.waterTemperatureCelsius != nil,
+              let dose = details.doseGrams, dose > 0,
+              let water = details.waterGrams, water > 0 else { return .legacyIncomplete }
+        return details.capture == nil ? .manual : .mavo
     }
 }
 

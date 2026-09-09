@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Coffee Journal uses the camera to scan coffee bag labels and create editable bean drafts.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Coffee Journal connects to your MAVO scale to capture completed brew data.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Coffee Journal saves captured bag photos to your library so bean pages can show the original package.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

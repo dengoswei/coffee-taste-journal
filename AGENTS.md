@@ -78,10 +78,11 @@ was preserved.
 When the user's request matches an available skill, invoke it via the Skill tool. When in doubt, invoke the skill.
 
 Key routing rules:
-- Product ideas/brainstorming → invoke /office-hours
+- New product requirements, product analysis, brainstorming, or feature iteration → invoke /office-hours before implementation
 - Strategy/scope → invoke /plan-ceo-review
 - Architecture → invoke /plan-eng-review
-- Design system/plan review → invoke /design-consultation or /plan-design-review
+- UI/interaction design exploration → invoke /design-consultation
+- Approved product/design plan review → invoke /plan-design-review for UX or /plan-eng-review for architecture
 - Full review pipeline → invoke /autoplan
 - Bugs/errors → invoke /investigate
 - QA/testing site behavior → invoke /qa or /qa-only

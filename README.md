@@ -1,132 +1,63 @@
-# Coffee Taste Memory Journal
+# Coffee Taste Journal
 
-Open-source SwiftUI coffee tasting journal with a durable bean memory model, cup logging, taste reflection, and AI-assisted coffee bag extraction.
+**A private, local-first iPhone journal for remembering beans, brews, and what you actually enjoy.**
 
-## Product Shape
+Coffee Taste Journal connects the full coffee loop: add a bag, record the brew, refine your taste memory, and use that history to choose what to drink next.
 
-- `Journal`: default tab, quick cup logging plus private tasting timeline.
-- `Beans`: coffee memory objects, active/history bags, scan-assisted Add Bean.
-- `Taste`: preference reflection, liked/skipped patterns, most-loved coffees.
+<p align="center">
+  <img src="docs/assets/product-loop.png" alt="Coffee Taste Journal product loop: Add Beans, Log Cup, Taste, and Discover" width="960">
+</p>
 
-## Model
+## Add beans without retyping the bag
 
-- `Coffee`: stable identity across time.
-- `CoffeeBag`: one purchased bag or lot, including roast date and grams remaining.
-- `BrewLog`: one cup/brew event with quick verdict and optional brew details.
+Photograph a coffee bag and turn its label into an editable bean record. The app keeps the original package photos, generates flavor artwork from the tasting notes, and separates what you are drinking now from your history.
 
-## Local Commands
+- Track remaining coffee for every active bag.
+- Move finished bags into **Past Beans** without losing their cups.
+- Use **Drink Again** to start a new bag of a coffee you already know.
 
-```bash
-swift test
-swift run CoffeeJournalCoreChecks
-swift build
-xcodegen generate
-xcodebuild -project CoffeeTasteJournal.xcodeproj \
-  -scheme CoffeeJournalApp \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  build
-```
+<p align="center">
+  <img src="docs/assets/app-beans.png" alt="Beans library populated from the current on-device coffee collection" width="360">
+</p>
 
-To quickly refresh the app on a connected, unlocked iPhone, run:
+<p align="center">
+  <img src="docs/assets/bean-monogram-takesi-java.jpg" alt="Flavor artwork for MONOGRAM Takesi Java" width="31%">
+  <img src="docs/assets/bean-tanat-cgle-potosi.jpg" alt="Flavor artwork for TANAT CGLE Potosi" width="31%">
+  <img src="docs/assets/bean-shokunin-cultivares.jpg" alt="Flavor artwork for SHOKUNIN Cultivares" width="31%">
+</p>
 
-```bash
-scripts/install-iphone.sh
-```
+<p align="center"><sub>Artwork generated in the app for three coffees in the current on-device library: MONOGRAM Takesi Java, TANAT CGLE Potosi, and SHOKUNIN Cultivares.</sub></p>
 
-The script installs over the existing app so its data container is preserved.
-It reuses a compiled device `.app` from `.build/xcode-derived` when available,
-and builds one automatically otherwise. Pass `--rebuild` to force a fresh build,
-or `--app /path/to/Coffee\ Journal.app` to install a specific build.
+## Log the brew first, taste it later
 
-## Personal Taste Profile Evaluation
+Log Cup is designed around the moment of brewing. Temperature, method, dose, ratio, and grind stay together with the cup, while rating and Taste Memory remain optional and editable after drinking.
 
-The repository includes an evidence-grounded profile and recommendation
-pipeline. Personal history and generated profiles stay under ignored
-`private/`; iPhone exports stay under ignored `backups/`.
+<p align="center">
+  <img src="docs/assets/app-log-cup.png" alt="Log Cup with a real bean, manual brew details, optional tasting, and MAVO status" width="360">
+</p>
 
-```bash
-python3 scripts/build_coffee_taste_dataset.py
-python3 scripts/evaluate_coffee_taste_prompts.py \
-  --versions v1 \
-  --max-cases 5 \
-  --thinking disabled
-python3 -m unittest discover -s Tests -p 'test_*.py'
-```
+### MAVO Lumicurve
 
-See [docs/coffee-taste-profile-and-recommendation.md](docs/coffee-taste-profile-and-recommendation.md)
-for the data contract, leakage boundaries, metrics, prompt versions, and app
-integration guidance.
+The Log Cup screen can discover and connect to a MAVO Lumicurve scale over Bluetooth. When MAVO is unavailable, the same brew can still be recorded manually; Bluetooth never blocks the journal.
 
-Prompt tuning, judge/evaluation decisions, and taste or recommendation design
-must pass an independent Sol Max review before they are treated as final:
+Device discovery, connection, and the relevant GATT characteristics are verified. Importing dose, ratio, duration, completion state, and the weight curve remains disabled until the private payload protocol is validated against real brews. See the [engineering plan](docs/mavo-log-cup-engineering-plan.md) and [device interface notes](docs/mavo-lumicurve-device-interface-notes.md).
 
-```bash
-python3 scripts/consult_sol_max.py \
-  --prepare \
-  --topic prompt-and-judge-design \
-  --scope "adopt prompt v1 as the internal regression baseline" \
-  --question "Should coffee profile and recommendation v1 remain the baseline?" \
-  --acceptance-criteria "Approve only as an internal regression baseline if contract gains are real and predictive claims remain explicitly unvalidated." \
-  --input prompts/coffee_profile_v1.md \
-  --input prompts/coffee_recommend_v1.md \
-  --input docs/coffee-taste-profile-and-recommendation.md
+## Turn cups into a taste profile
 
-python3 scripts/consult_sol_max.py \
-  --preregistration .generated/sol-max-preregistrations/<review>.json \
-  --preregistration-sha256 <sha-from-prepare>
+Ratings and first-person Taste Memory build a profile from what you drank—not from seller claims alone. The app keeps weak evidence visible, highlights reliable flavor-family signals, and uses **Discover** to compare new beans by expected fit and useful novelty.
 
-python3 scripts/verify_sol_max_gate.py \
-  .generated/sol-max-reviews/<review>.gate.json \
-  --scope "adopt prompt v1 as the internal regression baseline"
-```
+<p align="center">
+  <img src="docs/assets/app-taste.png" alt="Taste profile generated from the current on-device drinking history" width="360">
+</p>
 
-The script invokes `gpt-5.6-sol` with maximum reasoning in a read-only,
-ephemeral session. Protocol v4 binds the exact downstream scope, specification,
-runner/verifier source hashes, and review inputs. It returns a blocking exit
-code unless the verdict is an unconditional approval; blocked decisions must be
-remediated and reviewed again. Reports and prompt snapshots stay under ignored
-`.generated/sol-max-reviews/`. Inputs under `private/`, `backups/`, and generated
-artifacts are rejected unless `--allow-private` is explicitly supplied.
+The profile, scoring contract, privacy boundary, and recommendation workflow are documented in [Coffee Taste Profile and Recommendation](docs/coffee-taste-profile-and-recommendation.md).
 
-Create a complete local Flomo backup before refreshing curated observations:
+## Local-first by design
 
-```bash
-python3 scripts/backup_flomo.py
-cd backups/flomo/$(jq -r .backup backups/flomo/latest.json)
-shasum -a 256 -c SHA256SUMS
-```
+Coffee, bag, brew, and tasting history stays in the app's local store. Personal imports, backups, and generated evaluation artifacts live in ignored local directories and are not part of this repository.
 
-The timestamped raw memo corpus, media files, manifest, and checksums are stored
-under ignored `backups/flomo/`. Flomo authorization is read from
-`FLOMO_AUTHORIZATION` or `~/.flomo/config.json` and is never copied into the
-backup.
+The app is built with SwiftUI for iOS 17+. Its durable model keeps a stable `Coffee` identity, individual purchased `CoffeeBag` records, and one `BrewLog` per cup.
 
-## Local Ark Configuration
+## Development
 
-The app reads Ark credentials from the iOS Keychain. Do not commit real API keys.
-
-For local development, copy `config.example.json` to `config.json`, fill in local credentials, and keep `config.json` ignored by git:
-
-```bash
-cp config.example.json config.json
-python3 scripts/seed_ark_keychain.py
-```
-
-You can also seed credentials through Xcode Run environment variables in a debug build:
-
-```bash
-ARK_API_KEY=<your local key>
-ARK_MODEL=<your Ark VLM endpoint or model>
-ARK_IMAGE_MODEL=doubao-seedream-5-0-260128
-ARK_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
-```
-
-## iOS App Target
-
-`CoffeeTasteJournal.xcodeproj` is generated from `project.yml` using XcodeGen. The app target runs on iOS 17+ and uses the existing SwiftUI screens:
-
-- `CoffeeJournalApp`: simulator-installable iOS app.
-- `CoffeeJournalCore`: framework with the journal model and taste analysis logic.
-- `CoffeeJournalCoreTests`: XCTest coverage for add/reactivate/log/finish/taste fallback flows.
-
-The current local setup has Xcode 26.4.1 selected and an iOS 26.4 simulator runtime installed.
+Build, test, iPhone installation, local configuration, evaluation, and backup commands are collected in the [Development Guide](docs/development.md).

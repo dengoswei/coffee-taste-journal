@@ -8,7 +8,7 @@ public struct CoffeeJournalSnapshot: Codable, Equatable, Sendable {
     public var brewLogs: [BrewLog]
 
     public init(
-        schemaVersion: Int = 2,
+        schemaVersion: Int = 3,
         coffees: [Coffee],
         bags: [CoffeeBag],
         brewLogs: [BrewLog]
@@ -197,7 +197,7 @@ public final class CoffeeJournalStore {
     public func logCup(
         coffeeID: UUID,
         bagID: UUID?,
-        verdict: Verdict,
+        verdict: Verdict? = nil,
         tastingNote: String,
         gramsUsed: Double? = nil,
         details: BrewDetails? = nil,
@@ -220,7 +220,7 @@ public final class CoffeeJournalStore {
             reduceRemainingGrams(on: bagID, by: gramsUsed, at: date)
         }
 
-        if let coffeeIndex = coffees.firstIndex(where: { $0.id == coffeeID }) {
+        if let verdict, let coffeeIndex = coffees.firstIndex(where: { $0.id == coffeeID }) {
             coffees[coffeeIndex].verdict = mergedVerdict(existing: coffees[coffeeIndex].verdict, new: verdict)
         }
 
@@ -410,6 +410,25 @@ public final class CoffeeJournalStore {
         persist()
     }
 
+    @discardableResult
+    public func updateBrewLog(_ updatedLog: BrewLog, at date: Date = Date()) -> Bool {
+        guard let index = brewLogs.firstIndex(where: { $0.id == updatedLog.id }) else { return false }
+        let previous = brewLogs[index]
+        reconcileInventory(from: previous, to: updatedLog, at: date)
+
+        var saved = updatedLog
+        saved.createdAt = previous.createdAt
+        saved.updatedAt = date
+        brewLogs[index] = saved
+
+        recomputeCoffeeVerdict(for: previous.coffeeID)
+        if previous.coffeeID != saved.coffeeID {
+            recomputeCoffeeVerdict(for: saved.coffeeID)
+        }
+        persist()
+        return true
+    }
+
     public func updateBag(_ bag: CoffeeBag, at date: Date = Date()) {
         guard let index = bags.firstIndex(where: { $0.id == bag.id }) else { return }
         let wasFinished = bags[index].isFinished
@@ -502,6 +521,36 @@ public final class CoffeeJournalStore {
                 bags[index].finishedAt = date
             }
         }
+    }
+
+    private func reconcileInventory(from previous: BrewLog, to updated: BrewLog, at date: Date) {
+        if let previousBagID = previous.bagID, let previousDose = previous.gramsUsed {
+            adjustRemainingGrams(on: previousBagID, by: previousDose, at: date)
+        }
+        if let newBagID = updated.bagID, let newDose = updated.gramsUsed {
+            adjustRemainingGrams(on: newBagID, by: -newDose, at: date)
+        }
+    }
+
+    private func adjustRemainingGrams(on bagID: UUID, by delta: Double, at date: Date) {
+        guard let index = bags.firstIndex(where: { $0.id == bagID }) else { return }
+        let remaining = max(0, min(bags[index].totalGrams, bags[index].remainingGrams + delta))
+        bags[index].remainingGrams = remaining
+        if remaining > 0 {
+            bags[index].status = .active
+            bags[index].finishedAt = nil
+        } else {
+            bags[index].status = .finished
+            bags[index].finishedAt = bags[index].finishedAt ?? date
+        }
+    }
+
+    private func recomputeCoffeeVerdict(for coffeeID: UUID) {
+        guard let coffeeIndex = coffees.firstIndex(where: { $0.id == coffeeID }) else { return }
+        coffees[coffeeIndex].verdict = brewLogs
+            .filter { $0.coffeeID == coffeeID }
+            .compactMap(\.verdict)
+            .reduce(nil) { mergedVerdict(existing: $0, new: $1) }
     }
 
     private func allPastCoffeeRecords() -> [PastCoffeeRecord] {

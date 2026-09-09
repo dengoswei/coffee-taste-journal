@@ -584,10 +584,118 @@ final class CoffeeJournalCoreTests: XCTestCase {
         let data = try JSONEncoder().encode(store.snapshot)
         let decoded = try JSONDecoder().decode(CoffeeJournalSnapshot.self, from: data)
 
-        XCTAssertEqual(decoded.schemaVersion, 2)
+        XCTAssertEqual(decoded.schemaVersion, 3)
         XCTAssertEqual(decoded.coffees[0].sellerSensoryArchive, archive)
         XCTAssertEqual(decoded.brewLogs[0].sensoryObservation?.finish, "lingering")
         XCTAssertEqual(decoded.brewLogs[0].sensoryObservation?.bitterness, "low")
+    }
+
+    func testUnratedBrewPersistsWithoutPlaceholderTaste() throws {
+        let store = CoffeeJournalStore()
+        let bag = store.addCoffee(from: MockBagScanner().scanSampleBag())
+
+        let log = store.logCup(
+            coffeeID: bag.coffeeID,
+            bagID: bag.id,
+            tastingNote: "",
+            gramsUsed: 15,
+            details: BrewDetails(
+                doseGrams: 15,
+                waterGrams: 225,
+                waterToCoffeeRatio: 15,
+                waterTemperatureCelsius: 90
+            )
+        )
+        let data = try JSONEncoder().encode(store.snapshot)
+        let decoded = try JSONDecoder().decode(CoffeeJournalSnapshot.self, from: data)
+
+        XCTAssertNil(log.verdict)
+        XCTAssertEqual(log.tastingNote, "")
+        XCTAssertNil(decoded.brewLogs[0].verdict)
+        XCTAssertEqual(decoded.brewLogs[0].recordCompleteness, .manual)
+    }
+
+    func testUpdatingTasteDoesNotDeductDoseTwice() throws {
+        let store = CoffeeJournalStore()
+        let bag = store.addCoffee(from: MockBagScanner().scanSampleBag())
+        var log = store.logCup(
+            coffeeID: bag.coffeeID,
+            bagID: bag.id,
+            tastingNote: "",
+            gramsUsed: 15
+        )
+        XCTAssertEqual(store.bag(for: bag.id)?.remainingGrams, 235)
+
+        log.verdict = .loved
+        log.tastingNote = "Sweet after cooling."
+        XCTAssertTrue(store.updateBrewLog(log, at: Date(timeIntervalSince1970: 500)))
+
+        XCTAssertEqual(store.bag(for: bag.id)?.remainingGrams, 235)
+        XCTAssertEqual(store.brewLogs[0].verdict, .loved)
+        XCTAssertEqual(store.brewLogs[0].updatedAt, Date(timeIntervalSince1970: 500))
+    }
+
+    func testUpdatingDoseReconcilesOnlyTheDelta() {
+        let store = CoffeeJournalStore()
+        let bag = store.addCoffee(from: MockBagScanner().scanSampleBag())
+        var log = store.logCup(
+            coffeeID: bag.coffeeID,
+            bagID: bag.id,
+            tastingNote: "",
+            gramsUsed: 15
+        )
+
+        log.gramsUsed = 18
+        _ = store.updateBrewLog(log)
+
+        XCTAssertEqual(store.bag(for: bag.id)?.remainingGrams, 232)
+    }
+
+    func testLegacyBrewDetailsNormalizesRatioAndDerivesWater() throws {
+        let json = """
+        {
+          "method": "OREA V4",
+          "doseGrams": 15,
+          "doseWaterRatio": "1:15",
+          "waterTemperatureCelsius": 90,
+          "grindSetting": "6.5"
+        }
+        """
+
+        let details = try JSONDecoder().decode(BrewDetails.self, from: Data(json.utf8))
+
+        XCTAssertEqual(details.waterToCoffeeRatio, 15)
+        XCTAssertEqual(details.waterGrams, 225)
+        XCTAssertNil(details.legacyDoseWaterRatio)
+    }
+
+    func testManualBrewDetailsDerivesWaterFromEditableRatio() {
+        let details = BrewDetails(
+            method: .oreaV4,
+            doseGrams: 16,
+            waterToCoffeeRatio: 14.5,
+            waterTemperatureCelsius: 91,
+            grindSetting: "24 clicks"
+        )
+
+        XCTAssertEqual(details.doseWaterRatio, "1:14.5")
+        XCTAssertEqual(details.waterGrams, 232)
+        XCTAssertEqual(details.grindSetting, "24 clicks")
+    }
+
+    func testUnratedBrewsDoNotUnlockTastePatternInsight() {
+        let coffee = makeCoffee(roaster: "Test", name: "Bean")
+        let logs = (0..<4).map { offset in
+            BrewLog(
+                coffeeID: coffee.id,
+                date: Date(timeIntervalSince1970: TimeInterval(offset)),
+                tastingNote: ""
+            )
+        }
+
+        let summary = TasteAnalyzer.summarize(coffees: [coffee], logs: logs)
+
+        XCTAssertFalse(summary.insights.contains { $0.title == "Enough logs for lightweight patterns" })
     }
 
     func testSensoryNormalizationDoesNotMatchEnglishSubstrings() throws {
