@@ -554,13 +554,6 @@ public struct BeanExplorerScorer: Sendable {
         let suppressedNorms = Set(
             candidate.suppressedIntensityNotes.map { normalized($0) }.filter { !$0.isEmpty }
         )
-        let classifiedByNorm: [String: [String]] = Dictionary(
-            uniqueKeysWithValues: candidate.classifiedFlavorFamilies.compactMap { key, value in
-                let norm = normalized(key)
-                guard !norm.isEmpty else { return nil }
-                return (norm, value)
-            }
-        )
         var outDescriptors: [String] = []
         var families = Set<String>()
         var unmatched: [String] = []
@@ -584,7 +577,8 @@ public struct BeanExplorerScorer: Sendable {
                 outDescriptors.append(note)
                 continue
             }
-            if let rawClassified = candidate.classifiedFlavorFamilies[note] ?? classifiedByNorm[noteNorm],
+            if let rawClassified = candidate.classifiedFlavorFamilies[note]
+                ?? (!noteNorm.isEmpty ? candidate.classifiedFlavorFamilies[noteNorm] : nil),
                (1...2).contains(rawClassified.count),
                rawClassified.allSatisfy({ profile.lexicon.categoryTerms[$0] != nil }) {
                 families.formUnion(rawClassified)

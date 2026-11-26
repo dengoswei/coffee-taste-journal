@@ -439,6 +439,7 @@ public final class CoffeeJournalStore {
         guard let bagIndex = bags.firstIndex(where: { $0.id == bagID }) else { return false }
         let coffeeID = bags[bagIndex].coffeeID
         bags.remove(at: bagIndex)
+        let removedRatedLog = brewLogs.contains { $0.bagID == bagID && $0.verdict != nil }
         brewLogs.removeAll { $0.bagID == bagID }
 
         let hasRemainingBags = bags.contains { $0.coffeeID == coffeeID }
@@ -446,7 +447,7 @@ public final class CoffeeJournalStore {
         if !hasRemainingBags, !hasRemainingLogs {
             coffees.removeAll { $0.id == coffeeID }
             pairwiseComparisons.removeAll { $0.winnerCoffeeID == coffeeID || $0.loserCoffeeID == coffeeID }
-        } else {
+        } else if removedRatedLog {
             recomputeCoffeeVerdict(for: coffeeID)
         }
         persist()

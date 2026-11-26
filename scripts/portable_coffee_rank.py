@@ -1081,10 +1081,7 @@ def normalized_candidate(candidate: dict[str, Any], profile: dict[str, Any]) -> 
     normalized["process"] = canonical_process(candidate.get("process"))
     normalized["varieties"] = canonical_varieties(candidate.get("variety"))
     normalized["variety"] = " / ".join(normalized["varieties"])
-    roast_texts = [
-        str(candidate.get("roast_level") or ""),
-        str((candidate.get("seller_sensory") or {}).get("roast_level") or ""),
-    ]
+    roast_texts = [str(candidate.get("roast_level") or "")]
     normalized["roast_style"] = canonical_roast_style(
         normalized.get("roaster"),
         normalized.get("process"),

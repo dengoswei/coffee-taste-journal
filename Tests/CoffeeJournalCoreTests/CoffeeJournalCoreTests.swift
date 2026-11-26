@@ -981,6 +981,117 @@ final class CoffeeJournalCoreTests: XCTestCase {
         XCTAssertNoThrow(try BeanExplorerScorer(profile: result.effectiveProfile))
     }
 
+    func testDeletingBagWithoutRatedLogPreservesCoffeeVerdict() {
+        let coffee = Coffee(
+            roaster: "R",
+            name: "Two-Bag Lot",
+            origin: "Ethiopia",
+            variety: "Gesha",
+            process: "Washed",
+            flavorNotes: ["Peach"],
+            verdict: .loved
+        )
+        let bagWithRatedLog = CoffeeBag(coffeeID: coffee.id, totalGrams: 250, remainingGrams: 100)
+        let bagWithUnratedLog = CoffeeBag(coffeeID: coffee.id, totalGrams: 250, remainingGrams: 250)
+        let ratedLog = BrewLog(coffeeID: coffee.id, bagID: bagWithRatedLog.id, verdict: .loved, tastingNote: "Floral")
+        let unratedLog = BrewLog(coffeeID: coffee.id, bagID: bagWithUnratedLog.id, verdict: nil, tastingNote: "Dial in")
+        let store = CoffeeJournalStore(
+            coffees: [coffee],
+            bags: [bagWithRatedLog, bagWithUnratedLog],
+            brewLogs: [ratedLog, unratedLog]
+        )
+
+        XCTAssertTrue(store.deleteBag(bagWithUnratedLog.id))
+        XCTAssertEqual(store.coffees.first(where: { $0.id == coffee.id })?.verdict, .loved)
+
+        // When no rated log ever existed on a legacy rated coffee, deleting an empty bag preserves verdict.
+        let legacyCoffee = Coffee(
+            roaster: "R",
+            name: "Legacy Rated Lot",
+            origin: "Kenya",
+            variety: "SL28",
+            process: "Washed",
+            flavorNotes: ["Berry"],
+            verdict: .loved
+        )
+        let emptyBag1 = CoffeeBag(coffeeID: legacyCoffee.id, totalGrams: 250, remainingGrams: 100)
+        let emptyBag2 = CoffeeBag(coffeeID: legacyCoffee.id, totalGrams: 250, remainingGrams: 250)
+        let legacyStore = CoffeeJournalStore(coffees: [legacyCoffee], bags: [emptyBag1, emptyBag2])
+        XCTAssertTrue(legacyStore.deleteBag(emptyBag2.id))
+        XCTAssertEqual(legacyStore.coffees.first(where: { $0.id == legacyCoffee.id })?.verdict, .loved)
+
+        // Deleting the bag that owns the only rated log still recomputes verdict cleanly.
+        XCTAssertTrue(store.deleteBag(bagWithRatedLog.id))
+        XCTAssertTrue(store.coffees.contains(where: { $0.id == coffee.id }) == false)
+    }
+
+    func testLiveTasteProfileBuilderSignatureTracksFlavorChangesAndTalliesLogVerdicts() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json")
+        let baseline = try BeanExplorerProfile.decode(Data(contentsOf: url))
+
+        let postDate = Date().addingTimeInterval(3600 * 24 * 365)
+        let peachCoffee = Coffee(
+            addedAt: postDate,
+            roaster: "Custom Roaster",
+            name: "Split Verdict Lot",
+            origin: "Colombia",
+            variety: "Caturra",
+            process: "Washed",
+            flavorNotes: ["Peach"],
+            verdict: .loved
+        )
+        let lovedLog = BrewLog(coffeeID: peachCoffee.id, date: postDate, verdict: .loved, tastingNote: "Juicy peach")
+        let dislikedLog = BrewLog(coffeeID: peachCoffee.id, date: postDate.addingTimeInterval(60), verdict: .disliked, tastingNote: "Astringent")
+
+        let storePeach = CoffeeJournalStore(
+            coffees: [peachCoffee],
+            brewLogs: [lovedLog, dislikedLog]
+        )
+        let resultPeach = LiveTasteProfileBuilder.effectiveProfile(baseline: baseline, store: storePeach)
+        XCTAssertEqual(
+            resultPeach.effectiveProfile.evidenceBase.ratingDistribution["Loved"],
+            (baseline.evidenceBase.ratingDistribution["Loved"] ?? 0) + 1
+        )
+        XCTAssertEqual(
+            resultPeach.effectiveProfile.evidenceBase.ratingDistribution["Disliked"],
+            (baseline.evidenceBase.ratingDistribution["Disliked"] ?? 0) + 1
+        )
+
+        var jasmineCoffee = peachCoffee
+        jasmineCoffee.flavorNotes = ["Jasmine"]
+        let storeJasmine = CoffeeJournalStore(
+            coffees: [jasmineCoffee],
+            brewLogs: [lovedLog, dislikedLog]
+        )
+        let resultJasmine = LiveTasteProfileBuilder.effectiveProfile(baseline: baseline, store: storeJasmine)
+        XCTAssertNotEqual(resultJasmine.liveSignature, resultPeach.liveSignature)
+
+        let peachCandidate = BeanExplorerScoreCandidate(
+            id: "peach_probe",
+            roaster: "Other Roaster",
+            name: "Peach Probe",
+            origin: "Ethiopia",
+            process: "Washed",
+            descriptors: ["Peach"],
+            isConfirmed: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .userEntered,
+                "name": .userEntered,
+                "origin": .userEntered,
+                "process": .userEntered,
+                "flavor_notes": .userEntered,
+            ]
+        )
+        let scorePeach = try XCTUnwrap(BeanExplorerScorer(profile: resultPeach.effectiveProfile).compare([peachCandidate]).ranking.first)
+        let scoreJasmine = try XCTUnwrap(BeanExplorerScorer(profile: resultJasmine.effectiveProfile).compare([peachCandidate]).ranking.first)
+        XCTAssertNotEqual(scorePeach.fit, scoreJasmine.fit)
+    }
+
     private func makeCoffee(roaster: String, name: String) -> Coffee {
         Coffee(
             roaster: roaster,

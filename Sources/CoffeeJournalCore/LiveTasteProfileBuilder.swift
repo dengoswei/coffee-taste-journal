@@ -56,7 +56,7 @@ public enum LiveTasteProfileBuilder {
         struct IncrementalEntity {
             let entityID: String
             let effectiveScore: Double
-            let verdictLabel: String
+            let ratingTierCounts: [String: Int]
             let ratedLogsCount: Int
             let substantiveNotesCount: Int
             let categories: [String]
@@ -75,7 +75,7 @@ public enum LiveTasteProfileBuilder {
             let ratedLogs = entityLogs.filter { $0.verdict != nil }
 
             let baseScore: Double
-            let verdictLabel: String
+            let ratingTierCounts: [String: Int]
             let ratedObsCount: Int
             let substantiveCount: Int
 
@@ -85,8 +85,10 @@ public enum LiveTasteProfileBuilder {
                 var scoreWeighted = 0.0
                 var weightTotal = 0.0
                 var subCount = 0
+                var tierCounts: [String: Int] = [:]
                 for log in ratedLogs {
                     guard let verdict = log.verdict else { continue }
+                    tierCounts[verdictDisplayLabel(verdict), default: 0] += 1
                     let trimmed = log.tastingNote.trimmingCharacters(in: .whitespacesAndNewlines)
                     let isSub = !placeholderNotes.contains(BeanExplorerScorer.contractNormalize(trimmed))
                     if isSub { subCount += 1 }
@@ -96,8 +98,7 @@ public enum LiveTasteProfileBuilder {
                 }
                 guard weightTotal > 0 else { continue }
                 baseScore = scoreWeighted / weightTotal
-                let repVerdict = representative.verdict ?? ratedLogs.compactMap(\.verdict).last ?? .liked
-                verdictLabel = verdictDisplayLabel(repVerdict)
+                ratingTierCounts = tierCounts
                 ratedObsCount = ratedLogs.count
                 substantiveCount = subCount
             } else {
@@ -106,10 +107,16 @@ public enum LiveTasteProfileBuilder {
                       ratedCoffees.allSatisfy({ ($0.addedAt ?? .distantPast) > baselineDate }) else {
                     continue
                 }
-                let scores = ratedCoffees.compactMap(\.verdict).map(verdictScore)
+                var scores: [Double] = []
+                var tierCounts: [String: Int] = [:]
+                for ratedCoffee in ratedCoffees {
+                    guard let verdict = ratedCoffee.verdict else { continue }
+                    scores.append(verdictScore(verdict))
+                    tierCounts[verdictDisplayLabel(verdict), default: 0] += 1
+                }
+                guard !scores.isEmpty else { continue }
                 baseScore = scores.reduce(0, +) / Double(scores.count)
-                let repVerdict = ratedCoffees.compactMap(\.verdict).last ?? .liked
-                verdictLabel = verdictDisplayLabel(repVerdict)
+                ratingTierCounts = tierCounts
                 ratedObsCount = ratedCoffees.count
                 substantiveCount = 0
             }
@@ -142,11 +149,25 @@ public enum LiveTasteProfileBuilder {
                 roastTexts: roastTexts
             )
 
+            let tierSummary = ratingTierCounts.keys.sorted()
+                .map { "\($0):\(ratingTierCounts[$0] ?? 0)" }
+                .joined(separator: ",")
+            let signatureComponent = [
+                "\(entityID)=\(String(format: "%.4f", effective))",
+                tierSummary,
+                String(substantiveCount),
+                categories.sorted().joined(separator: ","),
+                origin,
+                process,
+                varieties.sorted().joined(separator: ","),
+                roastStyle ?? "",
+            ].joined(separator: "|")
+
             incremental.append(
                 IncrementalEntity(
                     entityID: entityID,
                     effectiveScore: effective,
-                    verdictLabel: verdictLabel,
+                    ratingTierCounts: ratingTierCounts,
                     ratedLogsCount: ratedObsCount,
                     substantiveNotesCount: substantiveCount,
                     categories: categories,
@@ -154,7 +175,7 @@ public enum LiveTasteProfileBuilder {
                     process: process,
                     varieties: varieties,
                     roastStyle: roastStyle,
-                    signatureComponent: "\(entityID)=\(String(format: "%.4f", effective))|\(verdictLabel)"
+                    signatureComponent: signatureComponent
                 )
             )
         }
@@ -196,7 +217,9 @@ public enum LiveTasteProfileBuilder {
             if let style = entity.roastStyle {
                 roastStyleStats = mergeStats(roastStyleStats, features: [style], score: entity.effectiveScore)
             }
-            distribution[entity.verdictLabel, default: 0] += entity.ratedLogsCount
+            for (label, count) in entity.ratingTierCounts {
+                distribution[label, default: 0] += count
+            }
             if entity.effectiveScore >= 2.5 {
                 for cat in entity.categories {
                     incrementalTopTier[cat, default: 0] += 1

@@ -920,6 +920,58 @@ final class BeanExplorerScoringTests: XCTestCase {
         XCTAssertTrue(result.fitBands[0].isSimilarFit)
     }
 
+    func testClassifiedFlavorFamiliesHandlesCollidingCaseVariantsWithoutCrashing() throws {
+        let scorer = try BeanExplorerScorer(profile: loadProfile())
+        let collidingMap: [String: [String]] = [
+            "Xylo": ["fruit.berry"],
+            "xylo": ["fruit.stone"],
+        ]
+        let exact = BeanExplorerScoreCandidate(
+            id: "exact_case",
+            roaster: "Fixture Roaster",
+            name: "Exact Case Lot",
+            origin: "Ethiopia",
+            process: "Washed",
+            descriptors: ["Xylo"],
+            classifiedFlavorFamilies: collidingMap,
+            isConfirmed: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .userEntered,
+                "name": .userEntered,
+                "origin": .userEntered,
+                "process": .userEntered,
+                "flavor_notes": .userEntered,
+            ]
+        )
+        let normalizedFallback = BeanExplorerScoreCandidate(
+            id: "upper_case",
+            roaster: "Fixture Roaster",
+            name: "Upper Case Lot",
+            origin: "Ethiopia",
+            process: "Washed",
+            descriptors: ["XYLO"],
+            classifiedFlavorFamilies: collidingMap,
+            isConfirmed: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .userEntered,
+                "name": .userEntered,
+                "origin": .userEntered,
+                "process": .userEntered,
+                "flavor_notes": .userEntered,
+            ]
+        )
+
+        let exactScore = try XCTUnwrap(scorer.compare([exact]).ranking.first)
+        XCTAssertEqual(exactScore.matchedFamilies, [BeanExplorerScorer.familyDisplayName("fruit.berry")])
+        XCTAssertEqual(exactScore.unmatchedDescriptors ?? [], [])
+
+        let fallbackScore = try XCTUnwrap(scorer.compare([normalizedFallback]).ranking.first)
+        XCTAssertEqual(fallbackScore.matchedFamilies, [BeanExplorerScorer.familyDisplayName("fruit.stone")])
+        XCTAssertEqual(fallbackScore.unmatchedDescriptors ?? [], [])
+    }
+
     private func candidate(
         id: String,
         roaster: String = "Fixture Roaster",

@@ -927,6 +927,34 @@ class PortableCoffeeRankTests(unittest.TestCase):
         self.assertAlmostEqual(thetas["a"] + thetas["c"], 0.0, places=5)
         self.assertLessEqual(abs(within_tier_adjustment(10.0)), 0.25)
 
+    def test_seller_sensory_roast_level_is_archival_only_and_ignored_by_scorer(self) -> None:
+        base = {
+            "id": "roast_probe",
+            "roaster": "Unlisted Roaster",
+            "name": "Test Lot",
+            "origin": "Colombia",
+            "process": "Washed",
+            "descriptors": ["orange"],
+            "is_confirmed": True,
+            "confirmed_fields": ["roaster", "name", "origin", "process", "flavor_notes"],
+            "field_provenance": {
+                k: "userEntered" for k in ("roaster", "name", "origin", "process", "flavor_notes")
+            },
+        }
+        plain = score_candidate(base, self.profile)
+        with_seller_roast = score_candidate(
+            {**base, "seller_sensory": {"roast_level": "ultra light"}},
+            self.profile,
+        )
+        self.assertEqual(plain["roast_style"], with_seller_roast["roast_style"])
+        self.assertEqual(plain["profile_fit_score"], with_seller_roast["profile_fit_score"])
+
+        explicit_roast = score_candidate(
+            {**base, "roast_level": "ultra light"},
+            self.profile,
+        )
+        self.assertEqual(explicit_roast["roast_style"], "ultra_light")
+
 
 if __name__ == "__main__":
     unittest.main()

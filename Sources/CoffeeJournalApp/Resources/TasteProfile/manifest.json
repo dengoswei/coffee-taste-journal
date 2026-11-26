@@ -3,10 +3,10 @@
   "profile_id": "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6",
   "scorer_version": "331f2424c1dd2b4b43590db272a0df506df4ec9f5a1bcd0e0cd8c930427bde44",
   "lexicon_version": "cfd59c1507d99275b72a302e7274a73199e30264954d2172ca8f235bfb13a631",
-  "swift_scorer_source_sha256": "46800849b811115913352c42b0cba62154bdee8e4a0e483fe20610446868ce9b",
-  "python_scorer_source_sha256": "9a2f4a79e1d420078aa5d5044f9610b6376fccc3a50e4d01658d8471aadf65f5",
+  "swift_scorer_source_sha256": "6636dc4bd809186a254306b3d5c11647d01f4802210149adeb2fabedd0c6dfc4",
+  "python_scorer_source_sha256": "6bad20c4bcf080a8f7422ca3990e7e447b8f808524c938b716dc0a79ef5aacf0",
   "flavor_lexicon_source_sha256": "0e27f69d0c748ad970f2d5798a69dcc20410d8064c4c23f73ebc379626f5deb4",
-  "release_source_identity": "eccd02200f1d033c29e5d1d301df3e929aadbee26f2d5cfa90b2727e8107ad04",
+  "release_source_identity": "0309258dd7ad390493cb4394f8185f498f4e86969d10512cddb8e4ef4f7b2be7",
   "files": {
     "profile-prior.json": "43aae4a9e0e9373735d84fcb1fda064df5530b4f7184f56f59dbcc3cd4e0e931",
     "profile-canonical.json": "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6",
