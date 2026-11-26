@@ -1,0 +1,879 @@
+{
+  "as_of": "2026-10-18",
+  "scope": "Small workload-specific retrieval experiment, not a general search-engine ranking.",
+  "method": {
+    "queries": 12,
+    "count_per_query": 5,
+    "query_rewrite": false,
+    "filters": "None, except site: operator in one query",
+    "deepseek_need_content": false,
+    "volc_need_summary": true,
+    "rounds": 1,
+    "timing": "Client wall time, including HTTP/TLS; not SLA or controlled load testing.",
+    "judge": "Manual identity and source inspection. Relevant farm alone is not an exact roaster/product match. Time values must refer to post-roast coffee consumption, not harvest, processing, shipment, shelf life, or another roaster."
+  },
+  "metrics": {
+    "volc": {
+      "successful_queries": 12,
+      "queries": 12,
+      "total_results": 60,
+      "median_request_seconds": 1.581,
+      "exact_target_product_official_page_hits_in_top5": 0,
+      "product_query_count": 8,
+      "adoptable_exact_product_rest_and_end_window_hits": 0,
+      "site_query_allowed_domain_results": 1,
+      "site_query_results": 5
+    },
+    "deepseek": {
+      "successful_queries": 12,
+      "queries": 12,
+      "total_results": 60,
+      "median_request_seconds": 0.658,
+      "exact_target_product_official_page_hits_in_top5": 1,
+      "product_query_count": 8,
+      "adoptable_exact_product_rest_and_end_window_hits": 0,
+      "site_query_allowed_domain_results": 5,
+      "site_query_results": 5
+    }
+  },
+  "selected": "deepseek",
+  "selection_reason": "Faster in this sample, found the exact SEY product, and respected the tested site operator. Neither API supplied an adoptable complete exact-product window for the 8 product queries.",
+  "limitations": [
+    "Eight bags include incomplete/ambiguous brand or product names. Search miss does not prove the seller has no guidance.",
+    "Volc tested through the configured official byted-web-search adapter, with default query rewrite disabled.",
+    "No broad quality or performance claim from 12 single-round queries."
+  ],
+  "queries": [
+    {
+      "id": "sey_product",
+      "query": "SEY Sike Bokasso coffee resting peak freshness official",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.481,
+          "results": [
+            {
+              "rank": 1,
+              "title": "SEY - Elora - Lot #25 - Honey Landrace | Ethiopia – Sigma Coffee UK",
+              "url": "https://sigmacoffee.co.uk/products/sey-duwancho-washed-landrace-ethiopia"
+            },
+            {
+              "rank": 2,
+              "title": "Sey 2025 Sike Bokossa",
+              "url": "https://post.m.smzdm.com/zz/p/a24r9k2q/"
+            },
+            {
+              "rank": 3,
+              "title": "外国月亮是否圆——SEY烘焙埃塞锡达马杜万乔咖啡豆体验",
+              "url": "https://m.douban.com/note/855960258/"
+            },
+            {
+              "rank": 4,
+              "title": "SEY - 2025 Koko; Lot #159, Washed - Ethiopia",
+              "url": "https://www.seycoffee.com/products/2025-koko-lot-159-washed-ethiopia"
+            },
+            {
+              "rank": 5,
+              "title": "Prodigal Coffee - Kaliluni AA, Washed | Kenya – Sigma Coffee UK",
+              "url": "https://sigmacoffee.co.uk/products/prodigal-kaliluni-aa-washed-kenya"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.812,
+          "results": [
+            {
+              "rank": 1,
+              "title": "SEY - Sike Bokossa, Washed Ethiopian Landrace | Ethiopia (250g)",
+              "url": "https://sigmacoffee.co.uk/collections/single-origin/products/sey-sike-bokossa-washed-ethiopian-landrace-ethiopia-250g"
+            },
+            {
+              "rank": 2,
+              "title": "SEY - 2026 Sike Bokasso - Ethiopia",
+              "url": "https://www.seycoffee.com/products/2026-sike-bokasso-ethiopia"
+            },
+            {
+              "rank": 3,
+              "title": "SEY - Siki Bokasso | Ethiopia - Washed - Ethiopia Landrace",
+              "url": "https://cool-beans.ca/products/sey-siki-bokasso-ethiopia-washed-ethiopia-landrace"
+            },
+            {
+              "rank": 4,
+              "title": "SEY Coffee - Sike Bokasso Washed Landrace | Ethiopia",
+              "url": "https://sigmacoffee.co.uk/products/sey-coffee-sike-bokasso-washed-landrace-ethiopia?pr_prod_strat=jac&pr_rec_id=cd256b4d2&pr_rec_pid=15862994862454&pr_ref_pid=15131968209270&pr_seq=uniform"
+            },
+            {
+              "rank": 5,
+              "title": "2026 Sike Bokasso - Ethiopia - SEY Coffee",
+              "url": "https://www.coffeebyme.com/us/coffee/2268"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "budha_product",
+      "query": "Budha Janson lot 52 Pacamara coffee rest days",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.434,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Janson Coffee Shop, Boquete, Panama - Reviews, Ratings, Tips and Why You Should Go – Wanderlog",
+              "url": "https://wanderlog.com/place/details/260323/janson-coffee-shop"
+            },
+            {
+              "rank": 2,
+              "title": "Janson Coffee - From our farm to your cup since 1990",
+              "url": "https://jansoncoffee.com/"
+            },
+            {
+              "rank": 3,
+              "title": "Janson Coffee Farm",
+              "url": "https://morningwines.com/wiki/producers/janson-coffee-farm"
+            },
+            {
+              "rank": 4,
+              "title": "Know all the coffee varieties and flavors of Jensen Janson Manor? Oct/12 Update World Gafei",
+              "url": "https://world.gafei.com/coffee121521.html"
+            },
+            {
+              "rank": 5,
+              "title": "2022新产季 巴拿马瑰夏体验团，一次喝2只!_詹森_庄园_帕卡马拉",
+              "url": "https://m.sohu.com/a/563986663_511357/"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.833,
+          "results": [
+            {
+              "rank": 1,
+              "title": "巴拿馬 詹森莊園",
+              "url": "https://first-cafe.com/panama-janssen-estate/"
+            },
+            {
+              "rank": 2,
+              "title": "Pacamara Coffee Beans Review - Pacamara Coffee Beans Review",
+              "url": "https://www.facebook.com/fb-answers/pacamara-coffee-beans-review/#1"
+            },
+            {
+              "rank": 3,
+              "title": "Janson Farm | Farm Information | REC COFFEE",
+              "url": "https://rec-coffee.com/en/pages/janson-coffee-farm"
+            },
+            {
+              "rank": 4,
+              "title": "Panama Janson Coffee Farm - 黑金咖啡Black Gold",
+              "url": "https://blackgold.tw/en/%e5%b7%b4%e6%8b%bf%e9%a6%ac-%e8%a9%b9%e6%a3%ae%e8%8e%8a%e5%9c%92/"
+            },
+            {
+              "rank": 5,
+              "title": "Janson - Specialty Coffee Beans",
+              "url": "https://www.thebeangeek.com/coffee/janson"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumi_product",
+      "query": "Lumi Illumination coffee roasting resting best drinking",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.678,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Luminosity Breakfast Blend",
+              "url": "https://www.gigawattcoffeeroasters.com/products/luminosity-breakfast-blend-coffee"
+            },
+            {
+              "rank": 2,
+              "title": "FAQ | Tim Wendelboe Coffee",
+              "url": "https://timwendelboe.no/pages/faq"
+            },
+            {
+              "rank": 3,
+              "title": "The Waiting Game: How Long Should You Rest Coffee After Roasting?",
+              "url": "https://bhbcoffee.com/blogs/bhb-hums/the-waiting-game-how-long-should-you-rest-coffee-after-roasting"
+            },
+            {
+              "rank": 4,
+              "title": "Don't Drink Fresh Coffee: Why Resting Coffee Matters – Bold Bean Coffee Roasters",
+              "url": "https://boldbeancoffee.com/blogs/news/resting-light-roast-coffee"
+            },
+            {
+              "rank": 5,
+              "title": "Luminous Coffee",
+              "url": "https://coffeeroast.com/roaster/luminous-coffee"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.659,
+          "results": [
+            {
+              "rank": 1,
+              "title": "LIMINI COFFEE",
+              "url": "https://www.liminicoffee.co.uk/supportdocs/Limini%20Coffee%20-%20Off%20Gassing%20and%20Resting.pdf#1#1"
+            },
+            {
+              "rank": 2,
+              "title": "Lumos",
+              "url": "https://alchemist.global/products/lumos-1?_pos=1&amp%3B_sid=398b3672b&amp%3B_ss=r&amp%3Bvariant=49767333134618&variant=49767333134618"
+            },
+            {
+              "rank": 3,
+              "title": "Illumination | Washed Carbonic Macerated",
+              "url": "https://savagecoffees.co/products/illumination-washed-carbonic-macerated?pr_prod_strat=jac&pr_rec_id=fadb9216b&pr_rec_pid=9780813267229&pr_ref_pid=8251656536349&pr_seq=uniform"
+            },
+            {
+              "rank": 4,
+              "title": "Recommended brewing window - Sample Coffee",
+              "url": "https://samplecoffee.com.au/brewguides/brewing-window-recommendations"
+            },
+            {
+              "rank": 5,
+              "title": "Rest Is Best",
+              "url": "https://shop.squaremilecoffee.com/blogs/all/rest-is-best"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rosso_product",
+      "query": "Rosso El Paraiso coffee resting best freshness",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.441,
+          "results": [
+            {
+              "rank": 1,
+              "title": "ROSSO CAFFE Espresso Coffee Pods for Nespresso Machines - Holiday Limited Edition - 80...",
+              "url": "https://www.amazon.com/stores/page/31338F42-A13B-46CB-BE7D-4580344A0E74"
+            },
+            {
+              "rank": 2,
+              "title": "Coffees by Roasting Profiles",
+              "url": "https://www.starbucks.az/en/coffee/coffees-by-roasting-profiles"
+            },
+            {
+              "rank": 3,
+              "title": "Paraiso Coffee Beans - 1895 Coffee Designers | Lavazza",
+              "url": "https://www.lavazza.com/en/business/coffee-beans/1895-coffee-designers-paraiso"
+            },
+            {
+              "rank": 4,
+              "title": "Is My Coffee Still Fresh?",
+              "url": "https://www.caffeine.supply/tools/coffee-freshness"
+            },
+            {
+              "rank": 5,
+              "title": "Coffee oxidation explained — why beans go stale so fast",
+              "url": "https://santocafe.co/en/blogs/coffee-knowledge/coffee-oxidation-explained-why-beans-go-stale-so-fast"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.61,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Fecha de Tueste del Café: NO debes beberlo recién tostado ☕",
+              "url": "https://paraiso.cafe/fecha-de-tueste-vs-caducidad/"
+            },
+            {
+              "rank": 2,
+              "title": "El Paraiso Java CMN, Nicaragua specialty coffee | Chronic.",
+              "url": "https://chronic.ch/en/products/el-paraiso-java-cmn?_pos=2&_fid=5b3a83d50&_ss=c"
+            },
+            {
+              "rank": 3,
+              "title": "Fellow's Take On Fazenda Um Paraiso MG2 by Rosso | Brew Recipe",
+              "url": "https://fellowproducts.com/blogs/brew-talks/fellows-take-on-fazenda-um-paraiso-mg2-by-rosso-brew-recipe"
+            },
+            {
+              "rank": 4,
+              "title": "Rosso Coffee Roasters - Canadian Roasted Specialty Coffee",
+              "url": "https://www.rossocoffeeroasters.com/?pr_prod_strat=jac&pr_rec_id=636ea5a3f&pr_rec_pid=8326363054262&pr_ref_pid=8179475218614&pr_seq=uniform"
+            },
+            {
+              "rank": 5,
+              "title": "The Fresh Drip Kit",
+              "url": "https://fellowproducts.com/products/the-fresh-drip-kit?variant=41407325044836"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diggy_product",
+      "query": "DIGGY DOO Panama anaerobic coffee resting brewing",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.577,
+          "results": [
+            {
+              "rank": 1,
+              "title": "What is the special treatment of coffee beans? Is the coffee treated with anaerobic enzyme fragrant beans? Oct/14 Update World Gafei",
+              "url": "https://world.gafei.com/coffee147326.html"
+            },
+            {
+              "rank": 2,
+              "title": "双重厌氧处理法咖啡 厌氧发酵咖啡豆处理方式 咖啡豆双重水洗厌氧发酵是什么意思",
+              "url": "https://m.bilibili.com/opus/477749463114719216"
+            },
+            {
+              "rank": 3,
+              "title": "Conga Coffee — Premium Organic Panama Coffee",
+              "url": "https://congacoffeepanama.com/store"
+            },
+            {
+              "rank": 4,
+              "title": "咖啡豆的六大处理法到底有什么区别？前街教你选豆不再迷茫！",
+              "url": "http://m.toutiao.com/group/7624087721446867492/?upstream_biz=VolcEngine"
+            },
+            {
+              "rank": 5,
+              "title": "云南咖啡豆的“厌氧日晒”处理法，是噱头吗?_咖啡_什么值得买",
+              "url": "https://post.m.smzdm.com/p/apqop3dx/"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.725,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Panama Jurutungo, Anaerobic Natural",
+              "url": "https://onacoffee.com.au/blogs/brewguides/panama-jurutungo-anaerobic-natural?_pos=8&_sid=fb13a274c&_ss=r"
+            },
+            {
+              "rank": 2,
+              "title": "DIGGIES",
+              "url": "https://diggies.com.au/wp-content/uploads/2024/06/KIAMA-TAKEAWAY.pdf#1#1"
+            },
+            {
+              "rank": 3,
+              "title": "Diggy Doo’s Coffee",
+              "url": "http://oznaratour.com/magazine/2fd9d6d4948c8184b2bee342776300b2/article/2fd9d6d4948c8119a245e11cdc6abb32"
+            },
+            {
+              "rank": 4,
+              "title": "Weekly Single Origin Filter",
+              "url": "https://goodcoffeeproject.com.au/en-ca/products/diggys-doo-single-origin-filter?pr_prod_strat=collection_fallback&pr_rec_id=a5bff613a&pr_rec_pid=7090002034745&pr_ref_pid=5866177757241&pr_seq=uniform"
+            },
+            {
+              "rank": 5,
+              "title": "Diggy Doos",
+              "url": "https://www.brisbanetimes.com.au/goodfood/nsw-good-food-guide/diggy-doo-s-20250516-p5lzy9.html?collection=p5m4t5&gb=1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_diviso",
+      "query": "Path Coffee El Diviso resting coffee",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.584,
+          "results": [
+            {
+              "rank": 1,
+              "title": "哥伦比亚分界线庄园El Diviso 瑰夏Geisha半水洗处理咖啡豆 手冲",
+              "url": "https://pcdetail.taobao.com/3e7e67a8be0a888cf556b991d5841033.html"
+            },
+            {
+              "rank": 2,
+              "title": "宿舍咖啡日记｜哥伦比亚 El diviso 双重厌氧发酵日晒Sidra_哔哩哔哩_bilibili",
+              "url": "https://www.bilibili.com/video/av516694739/"
+            },
+            {
+              "rank": 3,
+              "title": "Introduction to Colombian Coffee History, Coffee Development, dividing Line Manor, geisha Coffee Bean Oct/13 Update World Gafei",
+              "url": "https://world.gafei.com/coffee148003.html"
+            },
+            {
+              "rank": 4,
+              "title": "上新•25产季哥伦比亚分界线庄园•希爪",
+              "url": "http://m.toutiao.com/group/7489003798510322216/?upstream_biz=VolcEngine"
+            },
+            {
+              "rank": 5,
+              "title": "2026产季 哥伦比亚Diviso双重发酵日晒希爪sidra 咖啡生豆",
+              "url": "https://weidian.com/item.html?itemID=5370689382"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.628,
+          "results": [
+            {
+              "rank": 1,
+              "title": "BlendIn Coffee Club El Diviso Typica Mejorado - Shop",
+              "url": "https://shop.app/products/7754154541115/el-diviso-typica-mejorado?variantId=43959021862971"
+            },
+            {
+              "rank": 2,
+              "title": "Ombligon Decaf Coffee – El Diviso, Sugarcane EA, Colombia",
+              "url": "https://frequentcoffee.com/products/ombligon-decaf-coffee-el-diviso-colombia?utm_source=every.coffee"
+            },
+            {
+              "rank": 3,
+              "title": "El Diviso - Nestor Lasso | Advanced Natural Colombian Coffee",
+              "url": "https://www.harmonycoffee.co.uk/products/el-diviso"
+            },
+            {
+              "rank": 4,
+              "title": "El Diviso. Coffee from Colombia - Kima Coffee Roaster",
+              "url": "https://every.coffee/roaster/kima-coffee-roaster/el-diviso-coffee-from-colombia"
+            },
+            {
+              "rank": 5,
+              "title": "El Diviso - Commonfolk Coffee",
+              "url": "https://every.coffee/roaster/commonfolk-coffee/el-diviso"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "path_divisa",
+      "query": "Path Coffee La Divisa resting coffee",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.585,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Oscar Restrepo's Finca La Divisa Castillo Natural",
+              "url": "https://judge.me/reviews/stores/laclara-coffee.com/products/castillo-natural"
+            },
+            {
+              "rank": 2,
+              "title": "Vantablack / Ultra-Dark Roast Coffee",
+              "url": "https://pathcoffees.com/product/vantablack-dark-roast-coffee/"
+            },
+            {
+              "rank": 3,
+              "title": "建中路，忽冷忽热的双子座_澎湃号·湃客_澎湃新闻-The Paper",
+              "url": "https://m.thepaper.cn/newsDetail_forward_24712234"
+            },
+            {
+              "rank": 4,
+              "title": "幸运咖官网",
+              "url": "https://www.xingyunka.com/brand"
+            },
+            {
+              "rank": 5,
+              "title": "Volcanica Coffee Colombia La Divisa Coffee - Shop",
+              "url": "https://shop.app/products/7438015955002/colombia-la-divisa-coffee?variantId=40970376282170"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.766,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Colombia - La Divisa | Pink Bourbon Washed",
+              "url": "https://roguewavecoffee.ca/products/colombia-la-divisa-pink-bourbon-washed?pr_prod_strat=e5_desc&pr_rec_id=d8ad6f6d7&pr_rec_pid=15357665411443&pr_ref_pid=15230980587891&pr_seq=uniform"
+            },
+            {
+              "rank": 2,
+              "title": "La Divisa - Obadiah Coffee",
+              "url": "https://every.coffee/roaster/obadiah-coffee/la-divisa"
+            },
+            {
+              "rank": 3,
+              "title": "La Divisa Coffee",
+              "url": "https://yirmiyedikuzguncuk.com/collections/deal-coffee/products/la-divisa"
+            },
+            {
+              "rank": 4,
+              "title": "Rogue Wave Coffee - La Divisa Pink Bourbon - Colombia - Washed",
+              "url": "https://specialitycoffee.ca/products/rogue-wave-coffee-colombia-la-divisa-pink-bourbon-washed?pr_prod_strat=e5_desc&pr_rec_id=c90cfdffa&pr_rec_pid=10247553057051&pr_ref_pid=10194661507355&pr_seq=uniform"
+            },
+            {
+              "rank": 5,
+              "title": "LA DIVISA | GESHA NATURAL",
+              "url": "https://kissaten.app/roasters/ripsnorter/la_divisa_gesha_natural_natural_ef2_011012"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "disciple_product",
+      "query": "DISCIPLE Jorge Rojas Gesha coffee resting",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.473,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Lion Rush Coffee",
+              "url": "https://www.evepla.com/US/Miami/101287528600441/Lion-Rush-Coffee"
+            },
+            {
+              "rank": 2,
+              "title": "What are the characteristics of the hot Rosa coffee? How should Rosa coffee taste good? Oct/04 Update World Gafei",
+              "url": "https://world.gafei.com/coffee133054.html"
+            },
+            {
+              "rank": 3,
+              "title": "How to drink the top geisha? The origin story of Ethiopia's Gesha Village. How about drinking this taste? Oct/12 Update World Gafei",
+              "url": "https://world.gafei.com/coffee144374.html"
+            },
+            {
+              "rank": 4,
+              "title": "WHAT IS THE #1 COFFEE IN THE WORLD?",
+              "url": "https://coffeehero.com.au/blogs/news/whatnis-the-1-coffee-in-the-world"
+            },
+            {
+              "rank": 5,
+              "title": "Gesha Coffee",
+              "url": "https://beannbeancoffee.com/collections/gesha-coffee?srsltid=AfmBOoo0GF1tFZ_8mlqQ1RFAuBoqDtOwj7EYQF1Z9x8UjzasFunKc77Z"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.591,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Colombia Jorge Rojas",
+              "url": "https://hscoffeeroasters.com/products/colombia-jorge-rojas?pr_prod_strat=jac&pr_rec_id=8b42a4552&pr_rec_pid=7577324486714&pr_ref_pid=7568008773690&pr_seq=uniform&variant=41538901835834"
+            },
+            {
+              "rank": 2,
+              "title": "Colombia Jorge Rojas - H&S Coffee Roasters",
+              "url": "https://every.coffee/roaster/h-s-coffee-roasters/colombia-jorge-rojas"
+            },
+            {
+              "rank": 3,
+              "title": "H&S Coffee - Colombia Jorge Rojas - Geisha - Anaerobic washed - Colomb",
+              "url": "https://normasupply.co/products/h-s-coffee-colombia-jorge-rojas-geisha-anaerobic-washed-colombia-125g?pr_prod_strat=collection_fallback&pr_rec_id=08e6d3c4d&pr_rec_pid=8440568021036&pr_ref_pid=8219500281900&pr_seq=uniform"
+            },
+            {
+              "rank": 4,
+              "title": "Colombia Jorge Rojas",
+              "url": "https://kissaten.app/roasters/h&s_coffee_roasters/colombia_jorge_rojas_anaerobic_washed_130250"
+            },
+            {
+              "rank": 5,
+              "title": "Jorge Rojas - Colombia (Extra-Light)",
+              "url": "https://september.coffee/products/jorge-rojas-colombia-extra-light?utm_medium=website&utm_source=shop-website"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "general_en",
+      "query": "light roast filter coffee rest days peak freshness roaster official",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.601,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Don't Drink Fresh Coffee: Why Resting Coffee Matters – Bold Bean Coffee Roasters",
+              "url": "https://boldbeancoffee.com/blogs/news/resting-light-roast-coffee"
+            },
+            {
+              "rank": 2,
+              "title": "Coffee Freshness & Roast Dates",
+              "url": "https://www.roastcc.com/learn/coffee-freshness-roast-dates"
+            },
+            {
+              "rank": 3,
+              "title": "The Case for Patience: Resting Roasted Coffee",
+              "url": "https://makeworthcoffee.com/blogs/news/the-case-for-patience-resting-roasted-coffee"
+            },
+            {
+              "rank": 4,
+              "title": "How Long to Wait After Roast Date?",
+              "url": "https://completehomebarista.com/faqs/troubleshooting/beans-and-storage/how-long-wait-after-roast/"
+            },
+            {
+              "rank": 5,
+              "title": "GB Roasters | Specialty Coffee Roastery",
+              "url": "https://www.gbroastery.com/"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.657,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Why Your Coffee Needs Time",
+              "url": "https://kissthehippo.com/blogs/news/why-your-coffee-needs-time"
+            },
+            {
+              "rank": 2,
+              "title": "How long does stay fresh? | How to brew old coffee | drop",
+              "url": "https://dropbylocal.com/learn/coffee/how-long-do-coffee-beans-stay-fresh"
+            },
+            {
+              "rank": 3,
+              "title": "Freshness, degassing and roast date",
+              "url": "https://asante.coffee/en/blogs/news/frescura-desgaseificacao-e-a-data-de-torra"
+            },
+            {
+              "rank": 4,
+              "title": "How Fresh Should Light-Roast Coffee Be For Drip Coffee? | Coffee Maker Buyer Guides",
+              "url": "https://coffeebumper.com/info/how-fresh-should-light-roast-coffee-be-for-drip-coffee/"
+            },
+            {
+              "rank": 5,
+              "title": "Brewing Elm Coffee.",
+              "url": "https://elmcoffeeroasters.com/pages/brew"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "general_zh",
+      "query": "精品手冲 浅烘焙 咖啡豆 养豆期 最佳赏味期 烘焙商",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.638,
+          "results": [
+            {
+              "rank": 1,
+              "title": "瑰夏咖啡豆浅烘好还是深度烘焙好风味描述以及口感特点介绍 咖啡网 10月16日更新",
+              "url": "https://www.gafei.com/kafeibiji-93660"
+            },
+            {
+              "rank": 2,
+              "title": "萧山日报数字报-咖啡豆的那些“讲究”是玄学还是真门道?",
+              "url": "https://xsrb.xsnet.cn/html/2025-11/05/content_79500_19017637.htm"
+            },
+            {
+              "rank": 3,
+              "title": "你买的“新鲜烘焙”咖啡豆，可能已经过了风味巅峰两周_咖啡_什么值得买",
+              "url": "https://post.m.smzdm.com/p/a4qexlrl/"
+            },
+            {
+              "rank": 4,
+              "title": "想喝“新鲜烘焙”?别只看牌子，这份不踩雷的买豆避坑指南请收好_前街_风味_日期",
+              "url": "https://www.sohu.com/a/986733525_120731548"
+            },
+            {
+              "rank": 5,
+              "title": "手冲精品独立咖啡馆产品体系如何搭建?4个维度说清+FAQ|手冲咖啡|精品咖啡|独立咖啡馆|产品体系|咖啡创业_新浪新闻",
+              "url": "https://www.sina.cn/news/article/comos_nirqwer1080318.html"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.971,
+          "results": [
+            {
+              "rank": 1,
+              "title": "咖啡变质了还可以喝吗？咖啡有保质期吗?咖啡豆放多久会不新鲜？",
+              "url": "https://www.makecoffee.cn/archives138622.html"
+            },
+            {
+              "rank": 2,
+              "title": "咖啡香气从浓到淡的旅程里，烘焙深浅悄悄改写了时间表",
+              "url": "https://www.makecoffee.cn/archives141598.html"
+            },
+            {
+              "rank": 3,
+              "title": "興田咖啡焙煎所 自家焙煎-咖啡豆專賣店",
+              "url": "https://myship.7-11.com.tw/general/detail/GM2304247689082"
+            },
+            {
+              "rank": 4,
+              "title": "TUMAZ 黑熊咖啡 衣索比亞 精品咖啡 | TUMAZ 黑熊咖啡",
+              "url": "https://www.tumazcoffee.com/item/RC-LasNubesW"
+            },
+            {
+              "rank": 5,
+              "title": "为什么自己在家手冲咖啡总是没有在咖啡店的好喝? - 知乎",
+              "url": "https://www.zhihu.com/question/1927066367015753246/answer/2033244376911061889?utm_medium=openapi_platform&utm_source=e10c3ad29e50"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sey_official",
+      "query": "site:seycoffee.com coffee resting weeks freshness",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.62,
+          "results": [
+            {
+              "rank": 1,
+              "title": "Sey Coffee",
+              "url": "https://morningwines.com/wiki/roasters/sey-coffee"
+            },
+            {
+              "rank": 2,
+              "title": "Sey Coffee Reviews",
+              "url": "https://sey-coffee.tenereteam.com/"
+            },
+            {
+              "rank": 3,
+              "title": "SEY Coffee",
+              "url": "https://thepress.coffee/roasters/sey-coffee"
+            },
+            {
+              "rank": 4,
+              "title": "DRINK BEAUTIFUL COFFEE",
+              "url": "https://www.seycoffee.com/"
+            },
+            {
+              "rank": 5,
+              "title": "Is My Coffee Still Fresh?",
+              "url": "https://www.caffeine.supply/tools/coffee-freshness"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.628,
+          "results": [
+            {
+              "rank": 1,
+              "title": "SEY - 2021 Gildardo Hoyos; El Calamar - Colombia",
+              "url": "https://www.seycoffee.com/products/gildardo-hoyos"
+            },
+            {
+              "rank": 2,
+              "title": "SEY - 2023 Hamasho, Extended Fermentation - Ethiopia",
+              "url": "https://www.seycoffee.com/collections/archived-coffees/products/hamasho-extended-fermentation"
+            },
+            {
+              "rank": 3,
+              "title": "SEY - 2019 Gaaki; AA Separation - Kenya",
+              "url": "https://www.seycoffee.com/collections/frontpage/products/gaaki-aa"
+            },
+            {
+              "rank": 4,
+              "title": "SEY - 2022 Gathaithi; AA Separation - Kenya",
+              "url": "https://www.seycoffee.com/products/gathaithi-aa"
+            },
+            {
+              "rank": 5,
+              "title": "SEY - 2022 Benifacio José Marín - Mexico",
+              "url": "https://www.seycoffee.com/collections/archived-coffees/products/benifacio-jose-marin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "terraform_official",
+      "query": "Terraform 启程拓殖 养豆 赏味期 羊皮纸",
+      "providers": {
+        "volc": {
+          "http_status": 200,
+          "elapsed_seconds": 1.489,
+          "results": [
+            {
+              "rank": 1,
+              "title": "启程拓殖Terraform咖啡豆测评☕️太妃糖风味意式拼配真香警告",
+              "url": "https://mgoods.taobao.com/t/kafeidou_1851/42fa7c5193dca17e2ec65255f50d41fe.html"
+            },
+            {
+              "rank": 2,
+              "title": "【启程拓殖优惠】TERRAFORM COFFEE ROASTERS特价促销_什么值得买",
+              "url": "https://pinpai.m.smzdm.com/303545/youhui/"
+            },
+            {
+              "rank": 3,
+              "title": "启程拓殖咖啡豆_TERRAFORM COFFEE ROASTERS 启程拓殖 2024产季 PNG Tairora庄园 日晒咖啡豆 100g多少钱-什么值得买",
+              "url": "https://m.smzdm.com/p/130520977/"
+            },
+            {
+              "rank": 4,
+              "title": "启程拓殖咖啡豆_TERRAFORM COFFEE ROASTERS 启程拓殖 “甲辰新春”2024龙年手冲拼配咖啡豆 100g多少钱-什么值得买",
+              "url": "https://m.smzdm.com/p/119488915/"
+            },
+            {
+              "rank": 5,
+              "title": "10支豆子 Terraform 16g 呈现 2024希望庄园限定礼盒多元",
+              "url": "https://m.taobao.lc/item/RJw42ecVObkDzxgHp.html"
+            }
+          ]
+        },
+        "deepseek": {
+          "http_status": 200,
+          "elapsed_seconds": 0.588,
+          "results": [
+            {
+              "rank": 1,
+              "title": "有研究员喝过启程拓殖的豆子吗？ - 有研究员喝过启程拓殖的豆子吗？",
+              "url": "https://www.douban.com/group/topic/248709986/#1"
+            },
+            {
+              "rank": 2,
+              "title": "95 啟程拓殖 × O.P.S.：上海顶流咖啡主理人的真心话大冒险 - Coffeeplus播客 (podcast) - ABOUT THIS EPISODE",
+              "url": "https://www.listennotes.com/podcasts/coffeeplus%E6%92%AD%E5%AE%A2/95-%E5%95%9F%E7%A8%8B%E6%8B%93%E6%AE%96-ops%E4%B8%8A%E6%B5%B7%E9%A1%B6%E6%B5%81%E5%92%96%E5%95%A1%E4%B8%BB%E7%90%86%E4%BA%BA%E7%9A%84%E7%9C%9F%E5%BF%83%E8%AF%9D%E5%A4%A7%E5%86%92%E9%99%A9-c4MBTiVKpbJ/#1"
+            },
+            {
+              "rank": 3,
+              "title": "95 Terraform 啟程拓殖 × O.P.S.：上海顶流咖啡主理人的真心话大冒险",
+              "url": "https://coffeepluspodcast.typlog.io/episodes/95-qi-cheng-tuo-zhi-x-o-p-s-shang-hai-ding-liu-k-c3fe4133"
+            },
+            {
+              "rank": 4,
+              "title": "【啟程拓殖/TERRAFORM COFFEE ROASTERS口碑】啟程拓殖/TERRAFORM COFFEE ROASTERS评价_怎么样_好不好_什么值得买 - - 最近很爱喝的一支SOE咖啡豆｜ 啟程拓殖 SHOEGAZE 奶油葡萄干 🔆大家好",
+              "url": "https://pinpai.smzdm.com/303545/koubei/#1"
+            },
+            {
+              "rank": 5,
+              "title": "TERRAFORM COFFEE ROASTERS/啟程拓殖 - TERRAFORM COFFEE ROASTERS/啟程拓殖",
+              "url": "https://m.smzdm.com/interest/a9465oj/#1"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "manual_judgment_evidence": {
+    "exact_target_official_match": {
+      "query_id": "sey_product",
+      "provider": "deepseek",
+      "rank": 2,
+      "url": "https://www.seycoffee.com/products/2026-sike-bokasso-ethiopia"
+    },
+    "rejected_examples": [
+      "Wrong SEY coffee is not an exact Sike Bokasso match.",
+      "Other roasters offering Jorge Rojas, La Divisa or Illumination do not establish the current roaster's resting advice.",
+      "The Rosso product URL redirected to general homepage content; HTTP 200 alone did not validate the product.",
+      "Numbers for harvest, cherry fermentation, green-bean drying, and general storage duration do not establish a post-roast peak window."
+    ],
+    "follow_up": "DeepSeek Search with need_content=true and Fetch were used to inspect roaster-owned source pages after the same-query comparison."
+  }
+}

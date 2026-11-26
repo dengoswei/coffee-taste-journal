@@ -6,17 +6,33 @@ public struct CoffeeJournalSnapshot: Codable, Equatable, Sendable {
     public var coffees: [Coffee]
     public var bags: [CoffeeBag]
     public var brewLogs: [BrewLog]
+    public var pairwiseComparisons: [PairwiseComparison]
 
     public init(
         schemaVersion: Int = 3,
         coffees: [Coffee],
         bags: [CoffeeBag],
-        brewLogs: [BrewLog]
+        brewLogs: [BrewLog],
+        pairwiseComparisons: [PairwiseComparison] = []
     ) {
         self.schemaVersion = schemaVersion
         self.coffees = coffees
         self.bags = bags
         self.brewLogs = brewLogs
+        self.pairwiseComparisons = pairwiseComparisons
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion, coffees, bags, brewLogs, pairwiseComparisons
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 3
+        self.coffees = try container.decode([Coffee].self, forKey: .coffees)
+        self.bags = try container.decode([CoffeeBag].self, forKey: .bags)
+        self.brewLogs = try container.decode([BrewLog].self, forKey: .brewLogs)
+        self.pairwiseComparisons = try container.decodeIfPresent([PairwiseComparison].self, forKey: .pairwiseComparisons) ?? []
     }
 }
 
@@ -45,23 +61,27 @@ public final class CoffeeJournalStore {
     public private(set) var coffees: [Coffee]
     public private(set) var bags: [CoffeeBag]
     public private(set) var brewLogs: [BrewLog]
+    public private(set) var pairwiseComparisons: [PairwiseComparison]
     @ObservationIgnored public var onChange: ((CoffeeJournalSnapshot) -> Void)?
 
     public init(
         coffees: [Coffee] = [],
         bags: [CoffeeBag] = [],
-        brewLogs: [BrewLog] = []
+        brewLogs: [BrewLog] = [],
+        pairwiseComparisons: [PairwiseComparison] = []
     ) {
         self.coffees = coffees
         self.bags = bags
         self.brewLogs = brewLogs
+        self.pairwiseComparisons = pairwiseComparisons
     }
 
     public convenience init(snapshot: CoffeeJournalSnapshot) {
         self.init(
             coffees: snapshot.coffees,
             bags: snapshot.bags,
-            brewLogs: snapshot.brewLogs
+            brewLogs: snapshot.brewLogs,
+            pairwiseComparisons: snapshot.pairwiseComparisons
         )
     }
 
@@ -69,7 +89,8 @@ public final class CoffeeJournalStore {
         CoffeeJournalSnapshot(
             coffees: coffees,
             bags: bags,
-            brewLogs: brewLogs
+            brewLogs: brewLogs,
+            pairwiseComparisons: pairwiseComparisons
         )
     }
 
@@ -406,8 +427,64 @@ public final class CoffeeJournalStore {
 
     public func deleteBrewLog(_ logID: UUID) {
         guard let index = brewLogs.firstIndex(where: { $0.id == logID }) else { return }
-        brewLogs.remove(at: index)
+        let removed = brewLogs.remove(at: index)
+        if removed.verdict != nil {
+            recomputeCoffeeVerdict(for: removed.coffeeID)
+        }
         persist()
+    }
+
+    @discardableResult
+    public func deleteBag(_ bagID: UUID) -> Bool {
+        guard let bagIndex = bags.firstIndex(where: { $0.id == bagID }) else { return false }
+        let coffeeID = bags[bagIndex].coffeeID
+        bags.remove(at: bagIndex)
+        brewLogs.removeAll { $0.bagID == bagID }
+
+        let hasRemainingBags = bags.contains { $0.coffeeID == coffeeID }
+        let hasRemainingLogs = brewLogs.contains { $0.coffeeID == coffeeID }
+        if !hasRemainingBags, !hasRemainingLogs {
+            coffees.removeAll { $0.id == coffeeID }
+            pairwiseComparisons.removeAll { $0.winnerCoffeeID == coffeeID || $0.loserCoffeeID == coffeeID }
+        } else {
+            recomputeCoffeeVerdict(for: coffeeID)
+        }
+        persist()
+        return true
+    }
+
+    @discardableResult
+    public func deleteCoffee(_ coffeeID: UUID) -> Bool {
+        guard coffees.contains(where: { $0.id == coffeeID }) else { return false }
+        coffees.removeAll { $0.id == coffeeID }
+        bags.removeAll { $0.coffeeID == coffeeID }
+        brewLogs.removeAll { $0.coffeeID == coffeeID }
+        pairwiseComparisons.removeAll { $0.winnerCoffeeID == coffeeID || $0.loserCoffeeID == coffeeID }
+        persist()
+        return true
+    }
+
+    @discardableResult
+    public func recordPairwiseComparison(
+        winnerCoffeeID: UUID,
+        loserCoffeeID: UUID,
+        tier: Verdict,
+        at date: Date = Date()
+    ) -> PairwiseComparison? {
+        guard winnerCoffeeID != loserCoffeeID,
+              coffees.contains(where: { $0.id == winnerCoffeeID }),
+              coffees.contains(where: { $0.id == loserCoffeeID }) else {
+            return nil
+        }
+        let comparison = PairwiseComparison(
+            winnerCoffeeID: winnerCoffeeID,
+            loserCoffeeID: loserCoffeeID,
+            tier: tier,
+            createdAt: date
+        )
+        pairwiseComparisons.append(comparison)
+        persist()
+        return comparison
     }
 
     @discardableResult
@@ -476,7 +553,8 @@ public final class CoffeeJournalStore {
                 latestCoffeeName: latest.coffee.name,
                 latestFinishedAt: latest.latestFinishedAt
             )
-            guard normalizedQuery.isEmpty || group.displayName.localizedCaseInsensitiveContains(normalizedQuery) else {
+            let names = records.map(\.displayRoaster) + RoasterIdentity.spellings(of: latest.coffee.roaster)
+            guard normalizedQuery.isEmpty || names.contains(where: { $0.localizedCaseInsensitiveContains(normalizedQuery) }) else {
                 return nil
             }
             return (group, latest)
@@ -594,14 +672,16 @@ public final class CoffeeJournalStore {
             coffee.roaster,
             coffee.name,
             coffee.origin,
+            BeanExplorerScorer.canonicalOrigin(coffee.origin),
             coffee.farm,
             coffee.variety,
             coffee.process,
             coffee.notes
-        ] + coffee.flavorNotes).joined(separator: " ")
+        ] + coffee.flavorNotes + RoasterIdentity.spellings(of: coffee.roaster)).joined(separator: " ")
     }
 
     private static func normalizedRoasterKey(_ value: String) -> String {
+        if let curatedKey = RoasterIdentity.canonicalKey(value) { return curatedKey }
         let collapsed = value
             .split(whereSeparator: { $0.isWhitespace })
             .joined(separator: " ")
@@ -613,23 +693,33 @@ public final class CoffeeJournalStore {
     }
 
     private static func displayRoaster(_ value: String) -> String {
-        let collapsed = value
-            .split(whereSeparator: { $0.isWhitespace })
-            .joined(separator: " ")
+        let collapsed = RoasterIdentity.displayName(value)
         return collapsed.isEmpty ? "Unknown Roaster" : collapsed
     }
 
     private func matchingCoffee(for candidate: Coffee) -> Coffee? {
         coffees.first {
-            coffeeMatchComponent($0.roaster) == coffeeMatchComponent(candidate.roaster) &&
-            coffeeMatchComponent($0.origin) == coffeeMatchComponent(candidate.origin) &&
+            roasterMatchComponent($0.roaster) == roasterMatchComponent(candidate.roaster) &&
+            coffeeMatchComponent($0.name) == coffeeMatchComponent(candidate.name) &&
+            coffeeMatchComponent(BeanExplorerScorer.canonicalOrigin($0.origin)) ==
+                coffeeMatchComponent(BeanExplorerScorer.canonicalOrigin(candidate.origin)) &&
+            coffeeMatchComponent($0.farm) == coffeeMatchComponent(candidate.farm) &&
+            coffeeMatchComponent($0.variety) == coffeeMatchComponent(candidate.variety) &&
             coffeeMatchComponent($0.process) == coffeeMatchComponent(candidate.process) &&
-            coffeeMatchComponent($0.variety) == coffeeMatchComponent(candidate.variety)
+            coffeeFlavorSignature($0.flavorNotes) == coffeeFlavorSignature(candidate.flavorNotes)
         }
+    }
+
+    private func roasterMatchComponent(_ value: String) -> String {
+        RoasterIdentity.canonicalKey(value) ?? coffeeMatchComponent(value)
     }
 
     private func coffeeMatchComponent(_ value: String) -> String {
         value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    private func coffeeFlavorSignature(_ values: [String]) -> [String] {
+        Array(Set(values.map(coffeeMatchComponent).filter { !$0.isEmpty })).sorted()
     }
 
     private func mergedVerdict(existing: Verdict?, new: Verdict) -> Verdict {

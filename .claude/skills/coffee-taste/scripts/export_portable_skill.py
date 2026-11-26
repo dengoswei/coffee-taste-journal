@@ -14,6 +14,7 @@ Outputs (into the explicitly supplied --out directory):
   profile-snapshot.md          (data-driven; regenerated each run)
   profile-prior.json           (aggregate sufficient statistics; no raw rows)
   scripts/rank_candidates.py   (standalone deterministic portable scorer)
+  scripts/coffee_flavor_lexicon.py (reviewed vocabulary used by the scorer)
   scripts/refresh_from_iphone.py (data-preserving incremental refresh workflow)
   references/scoring-method.md
   references/prestige-regions-estates.md   (copied from this skill)
@@ -90,6 +91,25 @@ def build_snapshot(observations: list[dict], *, dataset_generated_at: str) -> st
         default=None,
     )
 
+    rated_entities = packet["data_quality"].get("rated_entities", rated)
+    variety_lines = [
+        f"- {row['feature']}: {row['weighted_rating']}（n={row['observations']}）"
+        for row in packet.get("variety_stats", [])[:6]
+        if row.get("weighted_rating") is not None
+    ]
+    style_labels = {
+        "ultra_light": "极浅 Nordic / Ultra-Light",
+        "light_filter": "浅烘手冲 Light Filter",
+        "omni_light_medium": "中浅 / 通用烘焙 Omni / Light-Medium",
+        "expressive_ferment": "高发酵 / 特殊处理 Expressive Ferment",
+    }
+    roast_style_lines = [
+        f"- {style_labels.get(row['feature'], row['feature'])} (`{row['feature']}`): "
+        f"{row['weighted_rating']}（n={row['observations']}）"
+        for row in packet.get("roast_style_stats", [])
+        if row.get("weighted_rating") is not None
+    ]
+
     def pct(n):
         return f"{round(100 * n / rated)}%" if rated else "—"
 
@@ -103,7 +123,8 @@ def build_snapshot(observations: list[dict], *, dataset_generated_at: str) -> st
         "",
         "## 证据基础",
         "",
-        f"- {rated} 条明确评分 / {notes} 条第一人称笔记(笔记**不**参与偏好判定)。",
+        f"- {rated_entities} 支独立咖啡实体（共 {rated} 条明确评分） / {notes} 条第一人称笔记(笔记**不**参与偏好判定)。",
+        f"- 实体级全球先验均值 `global_prior_rating = {packet.get('global_prior_rating', 2.0)}`（Empirical Bayes 先验强度 m=5）。",
         f"- 档位分布:**Loved {tiers['Loved']}（{pct(tiers['Loved'])}）· "
         f"Liked {tiers['Liked']}（{pct(tiers['Liked'])}）· "
         f"Ok {tiers['Ok']}（{pct(tiers['Ok'])}）· Disliked {tiers['Disliked']}**。",
@@ -146,13 +167,15 @@ def build_snapshot(observations: list[dict], *, dataset_generated_at: str) -> st
             f"{likely_by_cat[lowest_thin['category']]['weighted_rating']},全场最低档)。"
             if lowest_thin else ""
         ),
-        "- **均分别过度解读**:自选样本把几乎所有家族的均分压在 2.0 附近,"
-        "家族间区分度低——**以 Loved 计数为主信号**,不是均分。",
+        "- **均分别过度解读**:自选样本把多数家族均分拉在 2.0 附近, Scorer v15 已引入 Empirical Bayes（m=5）收缩小样本均分,"
+        "但家族覆盖深度仍**以 Loved 计数为主信号**。",
         f"- **Disliked = {tiers['Disliked']}**:负评证据不足时,画像无法可靠锚定口味下限。",
         "- **价格未建模**:贵豆和便宜豆同等对待,性价比自行判断。",
-        f"- ~{rated} 条数据 + 偏斜档位下,**中段排序不稳**:一条 Loved 就能重排中间。"
+        f"- ~{rated_entities} 支独立咖啡下,**中段排序不稳**:一条 Loved 就能重排中间。"
         "可信的是两端,别把中段精确名次当真。",
         "",
+        *(["## 品种统计（实体去重）", "", *variety_lines, ""] if variety_lines else []),
+        *(["## 烘焙风格统计（实体去重）", "", *roast_style_lines, ""] if roast_style_lines else []),
     ]
     return "\n".join(lines)
 
@@ -176,14 +199,14 @@ for estate/region provenance.
 ## Choose the scoring mode
 
 1. Always produce the shared `portable_profile` ranking first. Normalize the
-   candidates into `{"candidates": [...]}` with explicit confirmation and
-   provenance fields. Resolve
-   paths relative to this `SKILL.md`, then run:
+   candidates into `{"candidates": [...]}` — either with explicit confirmation
+   and provenance fields, or pass `--portable-defaults` on clean candidate lists.
+   Resolve paths relative to this `SKILL.md`, then run:
 
-   `python3 <skill-dir>/scripts/rank_candidates.py --profile <skill-dir>/profile-prior.json --candidates <file>`
+   `python3 <skill-dir>/scripts/rank_candidates.py --profile <skill-dir>/profile-prior.json --candidates <file> --portable-defaults`
 
-   Its `profile_fit_score` is the App-aligned baseline; `history_adjustment` is
-   unavailable, not zero.
+   Its `profile_fit_score` is the App-aligned Scorer v15 baseline;
+   `history_adjustment` is unavailable, not zero.
 2. If the journal repo and private dataset are available, a `private_full`
    result may be shown only as a separately labeled sensitivity view after the
    portable ranking. Never let it silently replace the baseline.
@@ -291,13 +314,14 @@ same profile-fit formula and vocabulary version as the journal export.
 ## Flavor families (map descriptors to these)
 
 `fruit.citrus` (lime, orange, lemon, bergamot) · `fruit.stone` (peach, apricot,
-nectarine, plum) · `fruit.berry` (strawberry, raspberry, blueberry, mulberry) ·
+nectarine, plum) · `fruit.berry` (strawberry, raspberry, blueberry, mulberry, cloudberry) ·
 `fruit.tropical` (mango, pineapple, passionfruit, lychee, soursop) ·
-`fruit.dried` (raisin, dried fig, dates) · `fruit.melon` · `fruit.grape` (grape,
-riesling, wine, champagne when no boozy/fermented cue is present) · `floral`
+`fruit.dried` (raisin, dried fig, dates) · `fruit.melon` (melon, watermelon, cantaloupe) ·
+`fruit.pome` (apple, pear) · `fruit.grape` (grape, riesling, wine, champagne when no boozy/fermented cue is present) · `floral`
 (jasmine, rose, orange blossom, honeysuckle) ·
 `spice_herbal` (cardamom, mint, lavender, eucalyptus, clove) · `tea` (black tea,
-rooibos, oolong) · `sweet.browning` (honey, caramel, sugarcane, chocolate) ·
+rooibos, oolong) · `sweet.browning` (honey, caramel, toffee, sugarcane) · `cocoa_nut`
+(cocoa, dark chocolate, almond, hazelnut) ·
 `fermented_alcoholic` (rum, boozy, fermented, winey). Map both Chinese and
 English terms. Plain `champagne` / `香槟` is a grape/wine aroma association;
 only explicit alcoholic or fermentation cues add this family.
@@ -307,27 +331,33 @@ uses canonical family IDs rather than English display strings. A release must
 verify equivalent Chinese-only, English-only, and bilingual candidate sets;
 unmatched raw terms are reported instead of silently ignored.
 
-## Fit ordering (higher = better predicted match)
+## Fit ordering (Scorer v15 — higher = better predicted match)
+
+All profile statistics are deduplicated at the **coffee entity** level (with within-tier Bradley-Terry pairwise adjustments when recorded) and smoothed with **Empirical Bayes** (`m = 5.0` toward `global_prior_rating`).
 
 Exact base blend:
-- **Sensory (0.75)** — the average standing of the bean's matched families in the
-  snapshot. A family in the **top-tier / positive-correlation** set pulls fit up;
-  a family with a below-neutral average (e.g. floral) pulls it down. This is the
-  dominant term.
-- **Origin (0.15)** and **Process (0.10)** — small nudges from how that
-  origin/process has rated historically; neutral if unknown.
+- **Sensory (0.75)** — Empirical Bayes smoothed standing of matched families, sorted descending and combined with anti-dilution weighting (`top 2` carry `0.70`, remaining carry `0.30`). If none match stats, falls back to the user's Empirical Bayes global prior.
+- **Origin (0.15)** and **Process (0.10)** — Empirical Bayes smoothed nudges from historical origin/process ratings; unfamiliar provided values fall back to global prior; missing single-origin receives `0.0` Origin Fit.
 
-Then the exported config applies the exact capped top-tier-family bonus.
-Seller quality adjectives and roaster identity do not move portable Fit.
-Direct history is deliberately not exported. When private data is available
-the journal may show it separately as a sensitivity view; same-farm-only
-evidence receives one-third credit.
+Bonuses & style modifiers:
+- **Graduated top-tier affinity bonus** — `2.5` per firm Loved-tier family (`n >= 3`), `1.0` per thin Loved-tier family (`n == 2`), capped at `5.0`.
+- **Roast style bonus** — maps roaster/process/roast wording into `ultra_light`, `light_filter`, `omni_light_medium`, or `expressive_ferment`, nudging Fit gently (`scale = 0.08`, capped `±2.5`) around the user's Empirical Bayes baseline.
+- Seller quality adjectives (`quality_bonus.cap = 0.0`) and raw roaster stats (`roaster_stats = []`) do not move portable Fit.
+- Direct history is deliberately not exported. When private data is available, `private_full` may show it separately as a sensitivity view; same-farm-only evidence receives one-third credit.
 
-## Novelty
+## Novelty (0–100, continuous with variety)
 
-Portable novelty is exactly: 50% family familiarity + 25% origin familiarity +
-25% process familiarity, inverted to 0-100. Private mode may reduce novelty for
-positive direct history. Variety is not currently scored.
+Portable novelty is weighted continuously across four dimensions:
+- **40%** flavor-family familiarity (`6` entities = full familiarity)
+- **20%** origin familiarity (`8` entities = full familiarity; blank origin = `0` novelty contribution)
+- **20%** process familiarity (`8` entities = full familiarity)
+- **20%** cultivar/variety familiarity (`5` entities = full familiarity; missing/unknown variety = `0` novelty contribution)
+
+Frontier pick (`frontier_pick`) requires Fit >= 60.0, a qualified familiar bridge, and meaningful novelty separation (`max - min > 0.05`).
+
+## Rarity highlights (non-scoring badges)
+
+Notable/rare cultivars (e.g., `Batian`, `Sudan Rume`, `Eugenioides`, `Laurina`) and curated micro-regions/estates surface in `rarity_highlights` as informational badges without inflating Fit or Novelty scores.
 
 ## Estate signature bonus
 
@@ -339,9 +369,9 @@ be shown in the recommendation reason.
 
 ## What does NOT enter fit
 
-Generic `provenance_reputation` (estate/region tier), `accolades` (competition
-wins), and **price** are context only. They do not move ordering unless the
-candidate independently satisfies one of the exact signature rules above.
+Generic `provenance_reputation`, `accolades`, `rarity_highlights`, and **price**
+are context only. They do not move ordering unless the candidate independently
+satisfies one of the exact estate signature rules above.
 """
 
 
@@ -401,6 +431,7 @@ def export_skill(dataset: dict, out: Path) -> dict:
     (out / "SKILL.md").write_text(SKILL_MD)
     (out / "references" / "scoring-method.md").write_text(SCORING_MD)
     shutil.copy2(PORTABLE_SCORER, out / "scripts" / "rank_candidates.py")
+    shutil.copy2(PORTABLE_SCORER.with_name("coffee_flavor_lexicon.py"), out / "scripts")
     shutil.copy2(
         SKILL_DIR / "scripts" / "refresh_from_iphone.py",
         out / "scripts" / "refresh_from_iphone.py",
@@ -414,10 +445,15 @@ def export_skill(dataset: dict, out: Path) -> dict:
         "profile-snapshot.md",
         "profile-prior.json",
         "scripts/rank_candidates.py",
+        "scripts/coffee_flavor_lexicon.py",
         "scripts/refresh_from_iphone.py",
         "references/scoring-method.md",
         "references/prestige-regions-estates.md",
     ]
+    data_schemas = SKILL_DIR / "references" / "data-schemas.md"
+    if data_schemas.is_file():
+        shutil.copyfile(data_schemas, out / "references" / "data-schemas.md")
+        managed_files.append("references/data-schemas.md")
     manifest = {
         "workflow_version": 4,
         "source_project": "coffee-taste-journal",

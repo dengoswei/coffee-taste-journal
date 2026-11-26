@@ -20,7 +20,7 @@ enum BeanExplorerPersistence {
         var imageFiles: [ImageFile]
         var updatedAt: Date
         var comparison: BeanExplorerComparison?
-        var normalizationCache: [String: CoffeeDescriptorNormalized]
+        var normalizationCache: [String: CoffeeDescriptorNormalized]?
         var rankingSignature: String?
         var rankingComplete: Bool
         var extractionContractHash: String?
@@ -50,7 +50,7 @@ enum BeanExplorerPersistence {
             imageFiles: [ImageFile],
             updatedAt: Date,
             comparison: BeanExplorerComparison? = nil,
-            normalizationCache: [String: CoffeeDescriptorNormalized] = [:],
+            normalizationCache: [String: CoffeeDescriptorNormalized]? = nil,
             rankingSignature: String? = nil,
             rankingComplete: Bool = false,
             extractionContractHash: String? = BeanExplorerExtractionContract.approvedPromptSHA256,
@@ -78,7 +78,7 @@ enum BeanExplorerPersistence {
             normalizationCache = try container.decodeIfPresent(
                 [String: CoffeeDescriptorNormalized].self,
                 forKey: .normalizationCache
-            ) ?? [:]
+            )
             rankingSignature = try container.decodeIfPresent(String.self, forKey: .rankingSignature)
             rankingComplete = try container.decodeIfPresent(Bool.self, forKey: .rankingComplete) ?? false
             extractionContractHash = try container.decodeIfPresent(String.self, forKey: .extractionContractHash)
@@ -92,7 +92,6 @@ enum BeanExplorerPersistence {
         var session: BeanExplorerSession
         var images: [(id: UUID, image: UIImage, data: Data)]
         var comparison: BeanExplorerComparison?
-        var normalizationCache: [String: CoffeeDescriptorNormalized]
         var rankingSignature: String?
         var rankingComplete: Bool
     }
@@ -125,14 +124,15 @@ enum BeanExplorerPersistence {
                 images.append((file.id, image, imageData))
             }
             let keepRanking = reusePolicy == .reuseAll
+            var session = snapshot.session
             if !keepRanking {
                 debugLog("Keeping Discover extraction and invalidating profile/rank cache")
+                session.discardFlavorSuggestions()
             }
             return RestoredState(
-                session: snapshot.session,
+                session: session,
                 images: images,
                 comparison: keepRanking ? snapshot.comparison : nil,
-                normalizationCache: keepRanking ? snapshot.normalizationCache : [:],
                 rankingSignature: keepRanking ? snapshot.rankingSignature : nil,
                 rankingComplete: keepRanking && snapshot.rankingComplete
             )
@@ -146,7 +146,6 @@ enum BeanExplorerPersistence {
         session: BeanExplorerSession,
         images: [(id: UUID, data: Data)],
         comparison: BeanExplorerComparison?,
-        normalizationCache: [String: CoffeeDescriptorNormalized],
         rankingSignature: String?,
         rankingComplete: Bool
     ) {
@@ -174,7 +173,7 @@ enum BeanExplorerPersistence {
                 imageFiles: imageFiles,
                 updatedAt: Date(),
                 comparison: comparison,
-                normalizationCache: normalizationCache,
+                normalizationCache: nil,
                 rankingSignature: rankingSignature,
                 rankingComplete: rankingComplete
             )
@@ -205,23 +204,39 @@ enum BeanExplorerPersistence {
         return .reuseAll
     }
 
-    static func rankingSignature(for session: BeanExplorerSession) -> String {
+    static func rankingSignature(
+        for session: BeanExplorerSession,
+        extraProfileSignature: String = ""
+    ) -> String {
         let parts = session.activeCandidates
             .sorted { $0.id < $1.id }
             .map { candidate -> String in
                 let draft = candidate.draft
                 let notes = draft.flavorNotes.joined(separator: "\u{1f}")
+                let aliases = candidate.appliedFlavorAliases.sorted { $0.key < $1.key }
+                    .map { "\($0.key)\u{1f}\($0.value)" }.joined(separator: "\u{1c}")
+                let classified = (candidate.classifiedFlavorFamilies ?? [:]).sorted { $0.key < $1.key }
+                    .map { "\($0.key)\u{1f}\($0.value.joined(separator: ","))" }.joined(separator: "\u{1c}")
+                let suppressed = (candidate.suppressedIntensityNotes ?? []).sorted().joined(separator: "\u{1c}")
                 return [
                     candidate.id,
                     draft.roaster,
                     draft.name,
+                    draft.farm,
+                    draft.variety,
                     draft.origin,
                     draft.process,
                     notes,
                     draft.uncertainFields.sorted().joined(separator: ","),
+                    aliases,
+                    classified,
+                    suppressed,
                 ].joined(separator: "\u{1e}")
             }
-        return parts.joined(separator: "\u{1d}")
+        if extraProfileSignature.isEmpty {
+            return parts.joined(separator: "\u{1d}")
+        }
+        return ([extraProfileSignature] + parts).joined(separator: "\u{1d}")
     }
 
     static func clear() {

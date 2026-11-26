@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "profile_id": "3e44143b8f137e29a5ed22d035c62222ee994cc6eb7c09d2b15c06f9b4b46e19",
+  "scorer_version": "066aabb4d9b1f79a5bd206bdfa83f03c7d24dd990d9c3127c85149d0682639c1",
+  "old_profile_id": "485f2bd7e193a802a5c57c036ed07aa84fc8167006b9966844057e50aa0b4947",
+  "coverage_cases": 159,
+  "coverage_failures_before": 56,
+  "coverage_failures_after": 0,
+  "python_tests": {
+    "passed": 123,
+    "log": "/private/tmp/flavor-python.log"
+  },
+  "swift_core_tests": {
+    "passed": 88,
+    "log": "/private/tmp/flavor-swift.log"
+  },
+  "simulator_app_tests": {
+    "passed": 41,
+    "log": "/private/tmp/flavor-simulator-final.log"
+  },
+  "app_portable_profile_and_language_parity": "passed",
+  "ios_build": "passed",
+  "physical_install_and_e2e": {
+    "status": "passed",
+    "device_state": "connected",
+    "bundle_id": "com.dengos.CoffeeJournal",
+    "app_launch": "passed",
+    "tests_passed": 40,
+    "tests_skipped": 1,
+    "skip_reason": "Host source-hash binding is unavailable on physical iPhone; passed on simulator.",
+    "test_log": "/private/tmp/flavor-device-e2e.log",
+    "store_before_sha256": "4c77ec699156a173d9ca818778739787e7c86816cd6144f45264b8e70bcd79e2",
+    "store_after_e2e_sha256": "4c77ec699156a173d9ca818778739787e7c86816cd6144f45264b8e70bcd79e2",
+    "store_preserved": true,
+    "counts": {
+      "coffees": 43,
+      "bags": 44,
+      "brewLogs": 37
+    },
+    "extraction_session_preserved": true,
+    "session_comparison_note": "Only uncertainFields (Swift Set) array ordering is ignored. No field values or candidates changed.",
+    "package_images_preserved": true,
+    "extraction_contract_preserved": true,
+    "profile_cache_invalidated_and_reranked": true,
+    "unmatched_descriptors_after": 0,
+    "origin_information_warning_preserved": true,
+    "scores": [
+      {
+        "id": "candidate-120",
+        "fit": 60.5,
+        "novelty": 5
+      },
+      {
+        "id": "candidate-122",
+        "fit": 60.5,
+        "novelty": 5
+      },
+      {
+        "id": "candidate-121",
+        "fit": 59.2,
+        "novelty": 5
+      },
+      {
+        "id": "candidate-119",
+        "fit": 59.1,
+        "novelty": 5
+      }
+    ],
+    "final_production_package_installed": true,
+    "test_plugins_removed": true,
+    "final_store_sha256": "4c77ec699156a173d9ca818778739787e7c86816cd6144f45264b8e70bcd79e2",
+    "final_discover_cache_preserved_byte_for_byte": true,
+    "final_auto_launch": "Blocked by automatic screen lock after reinstall; app launch and actual Discover view workflow passed before removing test plugins."
+  },
+  "frozen_score_diff": "eval/coffee_taste/flavor-coverage-score-diff-2026-10-18.json",
+  "privacy_audit": {
+    "status": "passed",
+    "artifact": "eval/coffee_taste/flavor-coverage-privacy-audit-final-2026-10-18.json",
+    "private_matches": 0,
+    "sentinel_cases": 7600
+  }
+}

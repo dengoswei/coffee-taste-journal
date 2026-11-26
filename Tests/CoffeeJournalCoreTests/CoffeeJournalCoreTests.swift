@@ -59,7 +59,7 @@ final class CoffeeJournalCoreTests: XCTestCase {
         XCTAssertEqual(store.finishedBags.map(\.id), [firstBag.id])
     }
 
-    func testCoffeeMatchingIgnoresUnstableName() {
+    func testCoffeeMatchingDoesNotMergeConflictingExplicitNames() {
         let store = CoffeeJournalStore()
         let draft = MockBagScanner().scanSampleBag()
         let firstBag = store.addCoffee(from: draft)
@@ -68,8 +68,120 @@ final class CoffeeJournalCoreTests: XCTestCase {
 
         let secondBag = store.addCoffee(from: renamedDraft)
 
+        XCTAssertEqual(store.coffees.count, 2)
+        XCTAssertNotEqual(secondBag.coffeeID, firstBag.coffeeID)
+        XCTAssertEqual(store.coffee(for: secondBag.coffeeID)?.name, "Different bag label")
+    }
+
+    func testCoffeeMatchingDoesNotMergeWhenOnlyOneNameIsPresent() {
+        let store = CoffeeJournalStore()
+        let draft = MockBagScanner().scanSampleBag()
+        let firstBag = store.addCoffee(from: draft)
+        var missingNameDraft = draft
+        missingNameDraft.coffee = copyCoffee(draft.coffee, name: "")
+
+        let secondBag = store.addCoffee(from: missingNameDraft)
+
+        XCTAssertEqual(store.coffees.count, 2)
+        XCTAssertNotEqual(secondBag.coffeeID, firstBag.coffeeID)
+    }
+
+    func testCoffeeMatchingDoesNotMergeWhenFarmDiffersDespiteMatchingName() {
+        let store = CoffeeJournalStore()
+        var draft = MockBagScanner().scanSampleBag()
+        draft.coffee = copyCoffee(draft.coffee, farm: "Alo")
+        let firstBag = store.addCoffee(from: draft)
+        var differentFarmDraft = draft
+        differentFarmDraft.coffee = copyCoffee(draft.coffee, farm: "Guji")
+
+        let secondBag = store.addCoffee(from: differentFarmDraft)
+
+        XCTAssertEqual(store.coffees.count, 2)
+        XCTAssertNotEqual(secondBag.coffeeID, firstBag.coffeeID)
+    }
+
+    func testCoffeeMatchingDoesNotMergeWhenFlavorNotesDiffer() {
+        let store = CoffeeJournalStore()
+        let draft = MockBagScanner().scanSampleBag()
+        let firstBag = store.addCoffee(from: draft)
+        var differentFlavorsDraft = draft
+        differentFlavorsDraft.coffee = copyCoffee(
+            draft.coffee,
+            flavorNotes: ["watermelon", "peach", "lemongrass"]
+        )
+
+        let secondBag = store.addCoffee(from: differentFlavorsDraft)
+
+        XCTAssertEqual(store.coffees.count, 2)
+        XCTAssertNotEqual(secondBag.coffeeID, firstBag.coffeeID)
+    }
+
+    func testCoffeeMatchingTreatsFieldsMissingOnBothSidesAsEqual() {
+        let store = CoffeeJournalStore()
+        var draft = MockBagScanner().scanSampleBag()
+        draft.coffee = copyCoffee(draft.coffee, name: "", farm: "", flavorNotes: [])
+        let firstBag = store.addCoffee(from: draft)
+
+        let secondBag = store.addCoffee(from: draft)
+
         XCTAssertEqual(store.coffees.count, 1)
         XCTAssertEqual(secondBag.coffeeID, firstBag.coffeeID)
+    }
+
+    func testDeleteBagRemovesItsLogsButPreservesOtherBagsAndCoffee() {
+        let store = CoffeeJournalStore()
+        let draft = MockBagScanner().scanSampleBag()
+        let firstBag = store.addCoffee(from: draft)
+        let secondBag = store.addCoffee(from: draft)
+        _ = store.logCup(
+            coffeeID: firstBag.coffeeID,
+            bagID: firstBag.id,
+            verdict: .liked,
+            tastingNote: "Wrong bag"
+        )
+        let retainedLog = store.logCup(
+            coffeeID: secondBag.coffeeID,
+            bagID: secondBag.id,
+            verdict: .loved,
+            tastingNote: "Keep this bag"
+        )
+
+        XCTAssertTrue(store.deleteBag(firstBag.id))
+
+        XCTAssertEqual(store.bags.map(\.id), [secondBag.id])
+        XCTAssertEqual(store.brewLogs.map(\.id), [retainedLog.id])
+        XCTAssertEqual(store.coffees.map(\.id), [secondBag.coffeeID])
+        XCTAssertEqual(store.coffee(for: secondBag.coffeeID)?.verdict, .loved)
+    }
+
+    func testDeleteLastBagRemovesOrphanedCoffee() {
+        let store = CoffeeJournalStore()
+        let bag = store.addCoffee(from: MockBagScanner().scanSampleBag())
+
+        XCTAssertTrue(store.deleteBag(bag.id))
+
+        XCTAssertTrue(store.bags.isEmpty)
+        XCTAssertTrue(store.coffees.isEmpty)
+        XCTAssertTrue(store.brewLogs.isEmpty)
+    }
+
+    func testDeleteCoffeeRemovesAllBagsAndTasteMemory() {
+        let store = CoffeeJournalStore()
+        let draft = MockBagScanner().scanSampleBag()
+        let firstBag = store.addCoffee(from: draft)
+        _ = store.addCoffee(from: draft)
+        _ = store.logCup(
+            coffeeID: firstBag.coffeeID,
+            bagID: firstBag.id,
+            verdict: .liked,
+            tastingNote: "Delete with coffee"
+        )
+
+        XCTAssertTrue(store.deleteCoffee(firstBag.coffeeID))
+
+        XCTAssertTrue(store.coffees.isEmpty)
+        XCTAssertTrue(store.bags.isEmpty)
+        XCTAssertTrue(store.brewLogs.isEmpty)
     }
 
     func testCoffeeMatchingSeparatesDifferentVariety() {
@@ -135,6 +247,18 @@ final class CoffeeJournalCoreTests: XCTestCase {
 
         XCTAssertTrue(store.brewLogs.isEmpty)
         XCTAssertTrue(store.logs(for: bag.coffeeID).isEmpty)
+        XCTAssertNil(store.coffee(for: bag.coffeeID)?.verdict)
+    }
+
+    func testDeletingUnratedBrewDoesNotClearLegacyVerdict() {
+        var coffee = MockBagScanner().scanSampleBag().coffee
+        coffee.verdict = .liked
+        let log = BrewLog(coffeeID: coffee.id, tastingNote: "")
+        let store = CoffeeJournalStore(coffees: [coffee], brewLogs: [log])
+
+        store.deleteBrewLog(log.id)
+
+        XCTAssertEqual(store.coffee(for: coffee.id)?.verdict, .liked)
     }
 
     func testTasteInsightsBecomeExplainableAfterEnoughLogs() {
@@ -391,6 +515,48 @@ final class CoffeeJournalCoreTests: XCTestCase {
         XCTAssertEqual(bag.status, .finished)
         XCTAssertEqual(bag.remainingGrams, 0)
         XCTAssertNotNil(bag.finishedAt)
+    }
+
+    func testCuratedRoasterSpellingsGroupAsOneCompanyAndKeepPrintedNames() {
+        let spellings = ["启程拓殖", "啟程拓殖", "TERRAFORM", "TERRAFORM COFFEE ROASTERS"]
+        let coffees = spellings.enumerated().map { index, roaster in
+            Coffee(roaster: roaster, name: "Lot \(index)", origin: "", variety: "", process: "", flavorNotes: [])
+        } + [Coffee(roaster: "Terra Coffee", name: "Other", origin: "", variety: "", process: "", flavorNotes: [])]
+        let finishedAt = Date(timeIntervalSince1970: 1_000)
+        let bags = coffees.map {
+            CoffeeBag(coffeeID: $0.id, totalGrams: 250, remainingGrams: 0, status: .finished, finishedAt: finishedAt)
+        }
+        let store = CoffeeJournalStore(coffees: coffees, bags: bags)
+
+        let groups = store.pastRoasterGroups()
+        XCTAssertEqual(groups.count, 2)
+        XCTAssertEqual(groups.first?.coffeeCount, 4)
+        let records = store.pastCoffees(roasterKey: groups.first?.key)
+        XCTAssertEqual(Set(records.map(\.displayRoaster)), ["Terraform Coffee Roasters"])
+        XCTAssertEqual(Set(records.map { $0.coffee.roaster }), Set(spellings))
+        for spelling in spellings {
+            XCTAssertEqual(store.pastRoasterGroups(matching: spelling).first?.coffeeCount, 4, spelling)
+            XCTAssertEqual(store.pastCoffees(matching: spelling).count, 4, spelling)
+        }
+    }
+
+    func testCuratedRoasterSpellingsAreOneDuplicateIdentityOnlyForTheSameCoffee() {
+        func draft(_ roaster: String, name: String = "Lot A") -> BagScanDraft {
+            BagScanDraft(
+                coffee: Coffee(roaster: roaster, name: name, origin: "Kenya", variety: "SL28", process: "Washed", flavorNotes: ["blackcurrant"]),
+                totalGrams: 250
+            )
+        }
+        let store = CoffeeJournalStore()
+        store.addCoffee(from: draft("启程拓殖"))
+        store.addCoffee(from: draft("TERRAFORM COFFEE ROASTERS"))
+        XCTAssertEqual(store.coffees.count, 1)
+        XCTAssertEqual(store.coffees.first?.roaster, "启程拓殖")
+        XCTAssertEqual(store.bags.count, 2)
+
+        store.addCoffee(from: draft("TERRAFORM", name: "Lot B"))
+        store.addCoffee(from: draft("Terra Coffee"))
+        XCTAssertEqual(store.coffees.count, 3)
     }
 
     func testPastBeansPutTimestampedCompletionsBeforeLegacyWriteOrder() {
@@ -730,6 +896,91 @@ final class CoffeeJournalCoreTests: XCTestCase {
         XCTAssertEqual(archive.finish.map(\.rawValue), ["Lingering"])
     }
 
+    func testLegacySnapshotWithoutPairwiseComparisonsDecodesCleanly() throws {
+        let legacyJSON = """
+        {
+          "schemaVersion": 3,
+          "coffees": [],
+          "bags": [],
+          "brewLogs": []
+        }
+        """
+        let snapshot = try JSONDecoder().decode(CoffeeJournalSnapshot.self, from: Data(legacyJSON.utf8))
+        XCTAssertEqual(snapshot.schemaVersion, 3)
+        XCTAssertTrue(snapshot.pairwiseComparisons.isEmpty)
+    }
+
+    func testPairwiseRankerAndStoreDeleteCleanupAndNextOpponents() {
+        let c1 = Coffee(addedAt: Date(timeIntervalSince1970: 100), roaster: "R", name: "Lot 1", origin: "Ethiopia", variety: "Gesha", process: "Washed", flavorNotes: ["Peach"], verdict: .loved)
+        let c2 = Coffee(addedAt: Date(timeIntervalSince1970: 200), roaster: "R", name: "Lot 2", origin: "Kenya", variety: "SL28", process: "Washed", flavorNotes: ["Peach"], verdict: .loved)
+        let c3 = Coffee(addedAt: Date(timeIntervalSince1970: 300), roaster: "R", name: "Lot 3", origin: "Colombia", variety: "Pink Bourbon", process: "Washed", flavorNotes: ["Peach"], verdict: .loved)
+        let store = CoffeeJournalStore(coffees: [c1, c2, c3])
+
+        XCTAssertNotNil(store.recordPairwiseComparison(winnerCoffeeID: c1.id, loserCoffeeID: c2.id, tier: .loved))
+        XCTAssertNotNil(store.recordPairwiseComparison(winnerCoffeeID: c1.id, loserCoffeeID: c3.id, tier: .loved))
+        XCTAssertNotNil(store.recordPairwiseComparison(winnerCoffeeID: c2.id, loserCoffeeID: c3.id, tier: .loved))
+
+        let ranked = PairwiseRanker.rankedCoffeeIDs(in: .loved, coffees: store.coffees, comparisons: store.pairwiseComparisons)
+        XCTAssertEqual(ranked, [c1.id, c2.id, c3.id])
+
+        let scores = PairwiseRanker.solveBradleyTerry(comparisons: [
+            (c1.id.uuidString, c2.id.uuidString),
+            (c1.id.uuidString, c3.id.uuidString),
+            (c2.id.uuidString, c3.id.uuidString),
+        ])
+        XCTAssertEqual((scores[c1.id.uuidString] ?? 0) + (scores[c3.id.uuidString] ?? 0), 0.0, accuracy: 1e-5)
+        XCTAssertLessThanOrEqual(abs(PairwiseRanker.withinTierAdjustment(theta: 10.0)), 0.25)
+
+        let next = PairwiseRanker.nextOpponents(for: c3.id, in: .loved, coffees: store.coffees, comparisons: store.pairwiseComparisons, limit: 2)
+        XCTAssertEqual(next.count, 2)
+
+        XCTAssertTrue(store.deleteCoffee(c2.id))
+        XCTAssertEqual(store.pairwiseComparisons.count, 1)
+    }
+
+    func testLiveTasteProfileBuilderMergesPostBaselineWithoutDoubleCountingPreBaseline() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json")
+        let baseline = try BeanExplorerProfile.decode(Data(contentsOf: url))
+
+        let preDate = Date(timeIntervalSince1970: 1_000_000)
+        let postDate = Date().addingTimeInterval(3600 * 24 * 365)
+        let preCoffee = Coffee(
+            addedAt: preDate,
+            roaster: "R", name: "Old Bean", origin: "Ethiopia", variety: "Heirloom",
+            process: "Washed", flavorNotes: ["Jasmine"], verdict: .liked
+        )
+        let preLog = BrewLog(coffeeID: preCoffee.id, date: preDate, verdict: .liked, tastingNote: "")
+        let postCoffee1 = Coffee(
+            addedAt: postDate,
+            roaster: "Heart Roasters", name: "New Batian", origin: "Kenya", variety: "Batian",
+            process: "Washed", flavorNotes: ["Cloudberry", "Peach"], verdict: .loved
+        )
+        let postLog1 = BrewLog(coffeeID: postCoffee1.id, date: postDate, verdict: .loved, tastingNote: "Juicy berries")
+        let postLog2 = BrewLog(coffeeID: postCoffee1.id, date: postDate.addingTimeInterval(60), verdict: .loved, tastingNote: "Clean cup")
+
+        let store = CoffeeJournalStore(
+            coffees: [preCoffee, postCoffee1],
+            brewLogs: [preLog, postLog1, postLog2]
+        )
+        let result = LiveTasteProfileBuilder.effectiveProfile(baseline: baseline, store: store)
+        XCTAssertEqual(result.addedEntitiesCount, 1)
+        XCTAssertEqual(result.addedRatedObservationsCount, 2)
+        XCTAssertEqual(
+            result.effectiveProfile.evidenceBase.ratedEntities,
+            (baseline.evidenceBase.ratedEntities ?? 0) + 1
+        )
+        XCTAssertEqual(
+            result.effectiveProfile.statistics.varietyStats.first { $0.feature == "Batian" }?.n,
+            (baseline.statistics.varietyStats.first { $0.feature == "Batian" }?.n ?? 0) + 1
+        )
+        XCTAssertNotEqual(result.liveSignature, baseline.profileId)
+        XCTAssertNoThrow(try BeanExplorerScorer(profile: result.effectiveProfile))
+    }
+
     private func makeCoffee(roaster: String, name: String) -> Coffee {
         Coffee(
             roaster: roaster,
@@ -754,16 +1005,18 @@ final class CoffeeJournalCoreTests: XCTestCase {
     private func copyCoffee(
         _ coffee: Coffee,
         name: String? = nil,
-        variety: String? = nil
+        farm: String? = nil,
+        variety: String? = nil,
+        flavorNotes: [String]? = nil
     ) -> Coffee {
         Coffee(
             roaster: coffee.roaster,
             name: name ?? coffee.name,
             origin: coffee.origin,
-            farm: coffee.farm,
+            farm: farm ?? coffee.farm,
             variety: variety ?? coffee.variety,
             process: coffee.process,
-            flavorNotes: coffee.flavorNotes,
+            flavorNotes: flavorNotes ?? coffee.flavorNotes,
             verdict: coffee.verdict,
             notes: coffee.notes,
             flavorArtwork: coffee.flavorArtwork

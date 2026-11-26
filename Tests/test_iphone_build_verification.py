@@ -13,6 +13,25 @@ PROFILE_ROOT = ROOT / "Sources" / "CoffeeJournalApp" / "Resources" / "TasteProfi
 
 
 class IPhoneBuildVerificationTests(unittest.TestCase):
+    def test_ignores_xcode_user_state_but_tracks_project_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for directory in ("scripts", "Sources", "Configuration", "CoffeeTasteJournal.xcodeproj"):
+                (root / directory).mkdir()
+            verify = root / "scripts" / VERIFY.name
+            shutil.copy2(VERIFY, verify)
+            project = root / "CoffeeTasteJournal.xcodeproj" / "project.pbxproj"
+            project.write_text("first")
+            state = root / "CoffeeTasteJournal.xcodeproj" / "xcuserdata" / "user.xcuserdatad" / "state"
+            state.parent.mkdir(parents=True)
+            state.write_text("first")
+            fingerprint = lambda: subprocess.check_output([str(verify), "--print-source-fingerprint"], text=True).strip()
+            initial = fingerprint()
+            state.write_text("second")
+            self.assertEqual(initial, fingerprint())
+            project.write_text("second")
+            self.assertNotEqual(initial, fingerprint())
+
     def make_bundle(self, root: Path) -> Path:
         bundle = root / "Coffee Journal.app"
         bundle.mkdir()

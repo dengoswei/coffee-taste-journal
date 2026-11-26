@@ -10,6 +10,7 @@ struct QuickLogLaunch: Identifiable, Equatable {
 
 struct JournalView: View {
     let store: CoffeeJournalStore
+    @ScaledMetric(relativeTo: .body) private var quickLogCardHeight: CGFloat = 192
     @State private var quickLogLaunch: QuickLogLaunch?
     @State private var selectedQuickLogBagID: UUID?
     @State private var editingLog: BrewLog?
@@ -61,7 +62,7 @@ struct JournalView: View {
                 PeekBeanCarousel(
                     items: store.activeBags,
                     selectedID: $selectedQuickLogBagID,
-                    height: 238,
+                    height: quickLogCardHeight,
                     cardWidthRatio: 0.80
                 ) { bag in
                     QuickLogBeanCard(store: store, bag: bag)
@@ -163,7 +164,9 @@ private struct QuickLogBeanCard: View {
     var body: some View {
         let coffee = store.coffee(for: bag.coffeeID)
         ZStack(alignment: .bottomLeading) {
-            FlavorArtworkImage(filename: coffee?.flavorArtwork?.cardFilename, cornerRadius: 20)
+            Color.clear.overlay {
+                FlavorArtworkImage(filename: coffee?.flavorArtwork?.cardFilename, cornerRadius: 20)
+            }
 
             LinearGradient(
                 colors: [.black.opacity(0.06), .black.opacity(0.66)],

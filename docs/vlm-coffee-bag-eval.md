@@ -29,19 +29,19 @@ The probe can read `config.json`:
   "api_key": {
     "secret": "ark-..."
   },
-  "model": "doubao-seed-1-6-flash-250828",
+  "model": "doubao-seed-2-1-lite-260915",
   "base_url": "https://ark.cn-beijing.volces.com/api/v3"
 }
 ```
 
 The only required field is `api_key.secret`. The script defaults to the external
-Ark base URL and `doubao-seed-1-6-flash-250828`.
+Ark base URL and `doubao-seed-2-1-lite-260915`.
 
 Environment variables still override config:
 
 ```bash
 export ARK_API_KEY="..."
-export ARK_MODEL="doubao-seed-1-6-flash-250828"
+export ARK_MODEL="doubao-seed-2-1-lite-260915"
 export ARK_BASE_URL="https://ark.cn-beijing.volces.com/api/v3"
 ```
 
@@ -64,7 +64,7 @@ For the faster App-style path, use low image detail and the compact schema:
 
 ```bash
 python3 scripts/coffee_bag_vlm_probe.py /path/to/front.jpg \
-  --model ep-20260516191128-js45j \
+  --model doubao-seed-2-1-lite-260915 \
   --detail low \
   --prompt-mode compact \
   --max-tokens 1500
@@ -119,7 +119,7 @@ Focused App-speed variants can be run like this:
 
 ```bash
 python3 scripts/evaluate_coffee_bag_models.py \
-  --models ep-20260516191128-js45j \
+  --models doubao-seed-2-1-lite-260915 \
   --detail low \
   --prompt-mode compact \
   --max-side 1800 \
@@ -129,6 +129,11 @@ python3 scripts/evaluate_coffee_bag_models.py \
   --force-prepare \
   --force-run
 ```
+
+The 2026-09-23 replacement evaluation compares this model with DeepSeek V4.1
+Flash on the five local Add Bean labels and one six-card Discover image. See
+[`eval/bag_extraction/model-replacement-2026-09-23.md`](../eval/bag_extraction/model-replacement-2026-09-23.md)
+for results, field-level misses, and the model decision.
 
 Cost estimation is optional. Token usage is always reported. To estimate cost,
 add a local-only pricing table to `config.json`:

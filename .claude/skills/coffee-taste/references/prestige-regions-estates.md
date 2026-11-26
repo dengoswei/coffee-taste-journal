@@ -8,7 +8,9 @@ the roaster name, or a non-signature variety never qualifies.
 Current scored signatures are the machine-readable rules in
 `profile-prior.json`: Tier 1 signatures receive +4.0; Finca Deborah × Panama
 Gesha receives +3.0. This file explains why those names are allowlisted; the
-profile is the executable source of truth.
+profile is the executable source of truth. Non-signature rare cultivars and
+notable micro-regions (e.g., `Batian`, `Sudan Rume`, `Nakuru`) surface only as
+non-scoring `rarity_highlights` context badges.
 
 Reputation is inherently fuzzy and shifts year to year. This is a short curated
 consensus list from a handful of sources + well-known competition results, not

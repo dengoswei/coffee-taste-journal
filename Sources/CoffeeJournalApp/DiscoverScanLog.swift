@@ -1,3 +1,4 @@
+import Foundation
 import OSLog
 import CoffeeJournalCore
 
@@ -109,6 +110,38 @@ enum DiscoverScanLog {
         #endif
     }
 
+    @MainActor
+    static func logFlavorNormalization(candidate: BeanExplorerCandidate, original: String, canonical: String, family: String) {
+        let event = [
+            "timestamp": ISO8601DateFormatter().string(from: Date()),
+            "candidateID": candidate.id,
+            "sourceID": candidate.sourceID.uuidString,
+            "original": original,
+            "canonical": canonical,
+            "family": family,
+        ]
+        do {
+            let support = try FileManager.default.url(
+                for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let directory = support.appending(path: "CoffeeJournal/Diagnostics", directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let url = directory.appending(path: "discover-flavor-normalization.jsonl")
+            var line = try JSONSerialization.data(withJSONObject: event, options: [.sortedKeys])
+            line.append(0x0A)
+            if FileManager.default.fileExists(atPath: url.path) {
+                let handle = try FileHandle(forWritingTo: url)
+                defer { try? handle.close() }
+                try handle.seekToEnd()
+                try handle.write(contentsOf: line)
+            } else {
+                try line.write(to: url, options: .atomic)
+            }
+        } catch {
+            log.error("Failed to write Discover flavor normalization audit")
+        }
+    }
+
     static func logCommit(sourceID: UUID, reason: String, candidateCount: Int) {
         #if DEBUG
         log.info(
@@ -161,6 +194,7 @@ enum DiscoverScanLog {
         if reason == "http" { return reason }
         if reason == "missing_api_key" { return reason }
         if reason == "candidate_limit" { return reason }
+        if reason == "output_limit" { return reason }
         if reason.hasPrefix("http_") { return "http" }
         return "error"
     }

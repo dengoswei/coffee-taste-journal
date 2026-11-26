@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-09-11T10:03:31.245834+00:00",
+  "candidate_set": "/Users/bytedance/PersonalWorkspace/playaround/coffee-taste-journal/eval/coffee_taste/discover-candidates-2026-09-06-sey-expanded-confirmed.json",
+  "candidate_set_sha256": "f1f8ebf8a73aca8b5dd75079e6037ef1837e389848185f21e50e139e24fca54d",
+  "increment": {
+    "rated_observations_added": 0,
+    "change": "B+ reviewed flavor aliases and one-character CJK whole-descriptor matching"
+  },
+  "old_profile_id": "d760af324aaf9a661442b947f08ed0006192f00c2fea2ed84815e63de7db06e9",
+  "old_scorer_version": "f54dde84afd77df0adec02672292732d836020dc070be70574731186caca4f74",
+  "new_profile_id": "3b37be56c7daaf5589230d40ac6de1a2a05166eb7b953e6e01f4595bd29d53fe",
+  "new_scorer_version": "c5bcb9e687608142f621f49c8965fc0f40a5fe32129443fa3341a17984af7d05",
+  "old_recommendations": {
+    "top_fit_candidates": [
+      "savage_finca_deborah_illumination_gesha"
+    ],
+    "frontier_pick": "monogram_takesi_java_washed"
+  },
+  "new_recommendations": {
+    "top_fit_candidates": [
+      "savage_finca_deborah_illumination_gesha"
+    ],
+    "frontier_pick": "sey_sike_bokasso_landrace_washed",
+    "reasons": {
+      "best_supported_match": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "frontier_pick": "Why this pick: its seller notes connect to Stone fruit, which recur in your higher-rated coffees, while adding flavor families with sparse snapshot coverage for exploration. Seller notes are claims, not guaranteed cup results.",
+      "top_fit_candidates": {
+        "savage_finca_deborah_illumination_gesha": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results."
+      }
+    }
+  },
+  "changes": [
+    {
+      "candidate_id": "monogram_takesi_java_washed",
+      "old": {
+        "eligible": true,
+        "rank": 18,
+        "fit": 67.0,
+        "novelty": 27.5
+      },
+      "new": {
+        "eligible": true,
+        "rank": 19,
+        "fit": 67.0,
+        "novelty": 27.5
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "prodigal_boulder_blend",
+      "old": {
+        "eligible": false,
+        "rank": null,
+        "fit": null,
+        "novelty": null,
+        "exclusion_reason": "Add at least one seller flavor note recognized by the profile."
+      },
+      "new": {
+        "eligible": false,
+        "rank": null,
+        "fit": null,
+        "novelty": null,
+        "exclusion_reason": "Add at least one seller flavor note recognized by the profile."
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "prodigal_habtamu_danche_washed",
+      "old": {
+        "eligible": true,
+        "rank": 16,
+        "fit": 67.7,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 17,
+        "fit": 67.7,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "prodigal_jorge_rojas_16_hour_gesha",
+      "old": {
+        "eligible": true,
+        "rank": 9,
+        "fit": 69.3,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 9,
+        "fit": 69.3,
+        "novelty": 10.0
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "prodigal_muburi_ab_washed",
+      "old": {
+        "eligible": true,
+        "rank": 15,
+        "fit": 67.9,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 16,
+        "fit": 67.9,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "savage_don_eduardo_washed_catuai",
+      "old": {
+        "eligible": true,
+        "rank": 5,
+        "fit": 71.5,
+        "novelty": 18.3
+      },
+      "new": {
+        "eligible": true,
+        "rank": 5,
+        "fit": 71.5,
+        "novelty": 18.3
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "savage_finca_deborah_afterglow_gesha",
+      "old": {
+        "eligible": true,
+        "rank": 8,
+        "fit": 70.3,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 8,
+        "fit": 70.3,
+        "novelty": 10.0
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "savage_finca_deborah_echo_gesha",
+      "old": {
+        "eligible": true,
+        "rank": 2,
+        "fit": 72.8,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 2,
+        "fit": 72.8,
+        "novelty": 10.0
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "savage_finca_deborah_illumination_gesha",
+      "old": {
+        "eligible": true,
+        "rank": 1,
+        "fit": 73.9,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 1,
+        "fit": 73.9,
+        "novelty": 10.0
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "savage_finca_deborah_interstellar_gesha",
+      "old": {
+        "eligible": true,
+        "rank": 3,
+        "fit": 72.1,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 3,
+        "fit": 72.1,
+        "novelty": 10.0
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "savage_finca_deborah_terroir_gesha",
+      "old": {
+        "eligible": true,
+        "rank": 4,
+        "fit": 71.7,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 4,
+        "fit": 71.7,
+        "novelty": 10.0
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "savage_natural_caturra",
+      "old": {
+        "eligible": true,
+        "rank": 7,
+        "fit": 70.4,
+        "novelty": 22.5
+      },
+      "new": {
+        "eligible": true,
+        "rank": 7,
+        "fit": 70.4,
+        "novelty": 22.5
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "savage_washed_caturra",
+      "old": {
+        "eligible": true,
+        "rank": 5,
+        "fit": 71.5,
+        "novelty": 18.3
+      },
+      "new": {
+        "eligible": true,
+        "rank": 5,
+        "fit": 71.5,
+        "novelty": 18.3
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "sey_alejandrina_maytan_sl9_washed",
+      "old": {
+        "eligible": true,
+        "rank": 12,
+        "fit": 68.0,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 13,
+        "fit": 68.0,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "sey_carmen_montoya_chiroso_washed",
+      "old": {
+        "eligible": true,
+        "rank": 11,
+        "fit": 68.3,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 12,
+        "fit": 68.3,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "sey_demeka_becha_landrace_washed",
+      "old": {
+        "eligible": true,
+        "rank": 19,
+        "fit": 66.7,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 20,
+        "fit": 66.7,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+      "old": {
+        "eligible": true,
+        "rank": 12,
+        "fit": 68.0,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 13,
+        "fit": 68.0,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "sey_mate_matiwos_keramo_honey",
+      "old": {
+        "eligible": true,
+        "rank": 10,
+        "fit": 68.6,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 11,
+        "fit": 68.6,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "sey_raro_boda_uraga_landrace_washed",
+      "old": {
+        "eligible": true,
+        "rank": 21,
+        "fit": 63.8,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 21,
+        "fit": 63.8,
+        "novelty": 10.0
+      },
+      "changed": false
+    },
+    {
+      "candidate_id": "sey_sike_bokasso_landrace_washed",
+      "old": {
+        "eligible": true,
+        "rank": 20,
+        "fit": 65.6,
+        "novelty": 18.3
+      },
+      "new": {
+        "eligible": true,
+        "rank": 10,
+        "fit": 69.0,
+        "novelty": 26.7
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "sey_susan_meneses_pink_bourbon_washed",
+      "old": {
+        "eligible": true,
+        "rank": 12,
+        "fit": 68.0,
+        "novelty": 10.0
+      },
+      "new": {
+        "eligible": true,
+        "rank": 13,
+        "fit": 68.0,
+        "novelty": 10.0
+      },
+      "changed": true
+    },
+    {
+      "candidate_id": "sey_william_ortiz_chiroso_end_of_season_washed",
+      "old": {
+        "eligible": true,
+        "rank": 16,
+        "fit": 67.7,
+        "novelty": 18.3
+      },
+      "new": {
+        "eligible": true,
+        "rank": 17,
+        "fit": 67.7,
+        "novelty": 18.3
+      },
+      "changed": true
+    }
+  ],
+  "assessment_status": "accepted_intentional_change",
+  "review_requirement": "Completed: every material movement is explained by the reviewed lexicon and matching-contract change.",
+  "reasoned_review": {
+    "reviewed_at": "2026-09-11",
+    "eligibility_changes": 0,
+    "score_changes": 1,
+    "rank_changes": 11,
+    "explanation": "SEY Sike Bokasso changes from rank 20 to 10, Fit 65.6 to 69.0, and Novelty 18.3 to 26.7 because the corrected longest-phrase vocabulary maps 柠檬草 to spice_herbal instead of the fruit.citrus substring 柠檬. Its existing 西瓜 and 桃/桃子 matches remain fruit.melon and fruit.stone. The other ten changed rows retain identical Fit and Novelty and shift down by one rank only because Sike Bokasso moved above them.",
+    "recommendation_changes": "The top Fit candidate remains Savage Finca Deborah Illumination Gesha. The frontier pick intentionally changes from Monogram Takesi Java Washed to SEY Sike Bokasso because Sike now has the corrected spice_herbal evidence and still satisfies the familiar-bridge rule.",
+    "tie_review": "No Fit or Novelty values changed outside Sike Bokasso; existing equal-score rank groups remain exact ties under the deterministic candidate-ID tiebreak contract."
+  }
+}

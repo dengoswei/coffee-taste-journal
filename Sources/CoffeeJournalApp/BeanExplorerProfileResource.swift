@@ -15,6 +15,7 @@ enum BeanExplorerProfileResource {
         let lexiconVersion: String
         let swiftScorerSourceSha256: String
         let pythonScorerSourceSha256: String
+        let flavorLexiconSourceSha256: String
         let files: [String: String]
     }
 
@@ -60,7 +61,8 @@ enum BeanExplorerProfileResource {
               manifest.scorerVersion == BeanExplorerScorer.compiledScorerVersion,
               manifest.lexiconVersion == BeanExplorerGeneratedContract.lexiconVersion,
               manifest.swiftScorerSourceSha256 == BeanExplorerGeneratedContract.swiftScorerSourceSHA256,
-              manifest.pythonScorerSourceSha256 == BeanExplorerGeneratedContract.pythonScorerSourceSHA256 else {
+              manifest.pythonScorerSourceSha256 == BeanExplorerGeneratedContract.pythonScorerSourceSHA256,
+              manifest.flavorLexiconSourceSha256 == BeanExplorerGeneratedContract.flavorLexiconSourceSHA256 else {
             throw BeanExplorerProfileResourceError.integrityMismatch
         }
 

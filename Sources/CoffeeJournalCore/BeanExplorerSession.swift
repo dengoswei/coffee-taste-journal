@@ -83,6 +83,14 @@ public struct BeanExplorerCandidate: Identifiable, Equatable, Sendable, Codable 
     public var confirmedFields: Set<String>
     public var fieldProvenance: [String: BeanExplorerFieldProvenance]
     public var isRemoved: Bool
+    public var confirmedFlavorAliases: [String: String]?
+    public var modelFlavorAliases: [String: String]?
+    public var classifiedFlavorFamilies: [String: [String]]?
+    public var suppressedIntensityNotes: Set<String>?
+
+    public var appliedFlavorAliases: [String: String] {
+        (modelFlavorAliases ?? [:]).merging(confirmedFlavorAliases ?? [:]) { _, confirmed in confirmed }
+    }
 
     public init(
         id: String,
@@ -126,6 +134,8 @@ public struct BeanExplorerSource: Identifiable, Equatable, Sendable, Codable {
     public var requestRevision: Int
     public var requestState: RequestState
     public var isRemoved: Bool
+    /// Optional so that saved sessions written without this key still decode.
+    public var automaticResumeAttempted: Bool?
 
     public init(
         id: UUID,
@@ -133,7 +143,8 @@ public struct BeanExplorerSource: Identifiable, Equatable, Sendable, Codable {
         kind: Kind,
         requestRevision: Int = 0,
         requestState: RequestState = .idle,
-        isRemoved: Bool = false
+        isRemoved: Bool = false,
+        automaticResumeAttempted: Bool? = nil
     ) {
         self.id = id
         self.ordinal = ordinal
@@ -141,6 +152,7 @@ public struct BeanExplorerSource: Identifiable, Equatable, Sendable, Codable {
         self.requestRevision = requestRevision
         self.requestState = requestState
         self.isRemoved = isRemoved
+        self.automaticResumeAttempted = automaticResumeAttempted
     }
 }
 
@@ -150,12 +162,16 @@ public struct BeanExplorerSession: Equatable, Sendable, Codable {
 
     public private(set) var sources: [BeanExplorerSource] = []
     public private(set) var candidates: [BeanExplorerCandidate] = []
+    // An empty value records an abstention. Candidate-level mappings record
+    // which validated results were adopted and distinguish legacy manual edits.
+    public private(set) var suggestedFlavorAliases: [String: String]?
 
     public init() {}
 
     public mutating func clear() {
         sources = []
         candidates = []
+        suggestedFlavorAliases = nil
     }
 
     public var activeCandidates: [BeanExplorerCandidate] {
@@ -172,6 +188,39 @@ public struct BeanExplorerSession: Equatable, Sendable, Codable {
 
     public func activeSource(id: UUID) -> BeanExplorerSource? {
         sources.first { $0.id == id && !$0.isRemoved }
+    }
+
+    /// Image sources whose read was interrupted before the model answered, restartable without a
+    /// tap. Each source qualifies once, so repeated interruptions cannot loop; a model answer, even
+    /// an empty one, and a failure both wait for a deliberate retry.
+    public func sourcesToResumeAutomatically(liveSourceIDs: Set<UUID>) -> [UUID] {
+        guard activeCandidates.count < Self.maximumCandidates else { return [] }
+        return activeSources.compactMap { source in
+            guard source.kind == .image,
+                  source.automaticResumeAttempted != true,
+                  !liveSourceIDs.contains(source.id) else { return nil }
+            switch source.requestState {
+            case .idle, .uploading, .cancelled:
+                return source.id
+            case .failed, .succeeded, .partialSuccess:
+                return nil
+            }
+        }
+    }
+
+    public mutating func markAutomaticResumeAttempted(sourceID: UUID) throws {
+        let index = try activeSourceIndex(id: sourceID)
+        sources[index].automaticResumeAttempted = true
+    }
+
+    /// Copy seller intensity wording kept in flavor notes into each candidate's seller archive.
+    public mutating func archiveSellerIntensityWording() {
+        for index in candidates.indices {
+            candidates[index].draft.sellerSensoryArchive = SellerIntensityWording.archive(
+                candidates[index].draft.sellerSensoryArchive,
+                addingWordingFrom: candidates[index].draft.flavorNotes
+            )
+        }
     }
 
     @discardableResult
@@ -244,6 +293,7 @@ public struct BeanExplorerSession: Equatable, Sendable, Codable {
             )
         }
         candidates.append(contentsOf: newCandidates)
+        archiveSellerIntensityWording()
         if rejectedCount > 0 {
             sources[sourceIndex].requestState = .partialSuccess(
                 validCount: drafts.count,
@@ -283,21 +333,79 @@ public struct BeanExplorerSession: Equatable, Sendable, Codable {
 
     public mutating func updateCandidate(
         id: String,
-        draft: BeanExplorerCandidateDraft
+        draft: BeanExplorerCandidateDraft,
+        reviewedFields: Set<String> = []
     ) throws {
         let index = try activeCandidateIndex(id: id)
         let previous = candidates[index].draft
         var resolvedDraft = draft
         var provenance = candidates[index].fieldProvenance
-        for field in Self.changedFields(from: previous, to: draft) {
+        // Explicit review can resolve a readable but uncertain value without
+        // forcing the user to change its spelling. Empty fields stay unresolved.
+        let reviewed = reviewedFields.intersection(Self.populatedFields(in: draft))
+        for field in Self.changedFields(from: previous, to: draft).union(reviewed) {
             resolvedDraft.uncertainFields.remove(field)
             provenance[field] = .userEntered
         }
         candidates[index].draft = resolvedDraft
+        candidates[index].confirmedFlavorAliases = candidates[index].confirmedFlavorAliases?
+            .filter { resolvedDraft.flavorNotes.contains($0.key) }
+        candidates[index].modelFlavorAliases = candidates[index].modelFlavorAliases?
+            .filter { resolvedDraft.flavorNotes.contains($0.key) }
+        candidates[index].classifiedFlavorFamilies = candidates[index].classifiedFlavorFamilies?
+            .filter { resolvedDraft.flavorNotes.contains($0.key) }
+        candidates[index].suppressedIntensityNotes = candidates[index].suppressedIntensityNotes?
+            .filter { resolvedDraft.flavorNotes.contains($0) }
         candidates[index].fieldProvenance = provenance
         candidates[index].isConfirmed = false
         candidates[index].confirmedFields = []
     }
+
+    public mutating func adoptFlavorSuggestions(_ aliases: [String: String]) {
+        let activeNotes = Set(activeCandidates.flatMap(\.draft.flavorNotes))
+        let current = aliases.filter { activeNotes.contains($0.key) }
+        suggestedFlavorAliases = (suggestedFlavorAliases ?? [:]).merging(current) { _, new in new }
+        for index in candidates.indices where !candidates[index].isRemoved {
+            var adopted = candidates[index].modelFlavorAliases ?? [:]
+            for note in candidates[index].draft.flavorNotes {
+                guard let term = current[note], !term.isEmpty else { continue }
+                adopted[note] = term
+            }
+            candidates[index].modelFlavorAliases = adopted.isEmpty ? nil : adopted
+        }
+    }
+
+    public mutating func adoptFlavorClassifications(
+        _ familiesByNormalizedNote: [String: [String]],
+        suppressedIntensityKeys: Set<String> = []
+    ) {
+        for index in candidates.indices where !candidates[index].isRemoved {
+            var updatedFamilies = candidates[index].classifiedFlavorFamilies ?? [:]
+            var updatedSuppressed = candidates[index].suppressedIntensityNotes ?? []
+            for note in candidates[index].draft.flavorNotes {
+                let key = BeanExplorerScorer.contractNormalize(note)
+                if let families = familiesByNormalizedNote[key], !families.isEmpty {
+                    updatedFamilies[note] = families
+                    updatedSuppressed.remove(note)
+                } else if suppressedIntensityKeys.contains(key) {
+                    updatedFamilies.removeValue(forKey: note)
+                    updatedSuppressed.insert(note)
+                }
+            }
+            candidates[index].classifiedFlavorFamilies = updatedFamilies.isEmpty ? nil : updatedFamilies
+            candidates[index].suppressedIntensityNotes = updatedSuppressed.isEmpty ? nil : updatedSuppressed
+        }
+    }
+
+    public mutating func discardFlavorSuggestions() {
+        suggestedFlavorAliases = nil
+        for index in candidates.indices {
+            candidates[index].modelFlavorAliases = nil
+            candidates[index].classifiedFlavorFamilies = nil
+            candidates[index].suppressedIntensityNotes = nil
+        }
+    }
+
 
     public mutating func confirmCandidate(id: String) throws {
         let index = try activeCandidateIndex(id: id)

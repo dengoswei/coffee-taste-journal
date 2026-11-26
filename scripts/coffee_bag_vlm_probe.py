@@ -22,7 +22,7 @@ from typing import Any
 
 
 DEFAULT_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
-DEFAULT_MODEL = "doubao-seed-1-6-flash-250828"
+DEFAULT_MODEL = "doubao-seed-2-1-lite-260915"
 DEFAULT_CONFIG = "config.json"
 
 SYSTEM_PROMPT = """You extract Add Bean draft information from coffee bag photos for a private coffee journal.

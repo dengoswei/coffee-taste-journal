@@ -7,12 +7,23 @@ import UIKit
 #endif
 
 struct BeansView: View {
+    private struct BagFinishDuelPrompt: Identifiable {
+        let id = UUID()
+        let coffee: Coffee
+        let tier: Verdict
+    }
+
     let store: CoffeeJournalStore
     @Environment(\.dismissSearch) private var dismissSearch
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var referenceDate = Date()
     @State private var pastMode: PastBeansMode = .recent
     @State private var recentSearchText = ""
     @State private var roasterSearchText = ""
     @State private var isAddingBean = false
+    @State private var pendingBagDeletion: CoffeeBag?
+    @State private var duelPrompt: BagFinishDuelPrompt?
 
     var body: some View {
         List {
@@ -23,13 +34,33 @@ struct BeansView: View {
                 } else {
                     ForEach(filteredActiveBags) { bag in
                         NavigationLink {
-                            BeanDetailView(store: store, coffeeID: bag.coffeeID)
+                            BeanDetailView(store: store, coffeeID: bag.coffeeID, bagID: bag.id)
                         } label: {
-                            ActiveBeanRow(store: store, bag: bag)
+                            ActiveBeanRow(store: store, bag: bag, now: referenceDate)
+                        }
+                        .listRowBackground(drinkingBackground(for: bag))
+                        .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                pendingBagDeletion = bag
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            .tint(.red)
                         }
                         .swipeActions(edge: .trailing) {
                             Button {
                                 store.finishBag(bag.id)
+                                if let coffee = store.coffee(for: bag.coffeeID),
+                                   let tier = coffee.verdict,
+                                   !PairwiseRanker.nextOpponents(
+                                       for: coffee.id,
+                                       in: tier,
+                                       coffees: store.coffees,
+                                       comparisons: store.pairwiseComparisons,
+                                       limit: 2
+                                   ).isEmpty {
+                                    duelPrompt = BagFinishDuelPrompt(coffee: coffee, tier: tier)
+                                }
                             } label: {
                                 Label("Finished", systemImage: "checkmark.circle.fill")
                             }
@@ -85,6 +116,10 @@ struct BeansView: View {
         .onChange(of: pastMode) { _, _ in
             dismissSearch()
         }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { referenceDate = $0 }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { referenceDate = Date() }
+        }
         .toolbar {
             Button {
                 isAddingBean = true
@@ -95,6 +130,31 @@ struct BeansView: View {
         .addBeanPresentation(isPresented: $isAddingBean) {
             AddBeanSheet(store: store)
         }
+        .sheet(item: $duelPrompt) { prompt in
+            PairwiseDuelSheet(
+                store: store,
+                anchorCoffee: prompt.coffee,
+                tier: prompt.tier
+            )
+        }
+        .alert(
+            "Delete this bag?",
+            isPresented: Binding(
+                get: { pendingBagDeletion != nil },
+                set: { if !$0 { pendingBagDeletion = nil } }
+            ),
+            presenting: pendingBagDeletion
+        ) { bag in
+            Button("Delete Bag", role: .destructive) {
+                store.deleteBag(bag.id)
+                pendingBagDeletion = nil
+            }
+            Button("Cancel", role: .cancel) {
+                pendingBagDeletion = nil
+            }
+        } message: { _ in
+            Text("This deletes the bag and any cups logged from it. Other bags and taste memory stay intact.")
+        }
     }
 
     private var filteredActiveBags: [CoffeeBag] {
@@ -102,6 +162,13 @@ struct BeansView: View {
             guard let coffee = store.coffee(for: bag.coffeeID) else { return false }
             return matchesSearch(coffee, query: recentSearchText)
         }
+    }
+
+    private func drinkingBackground(for bag: CoffeeBag) -> Color {
+        guard let coffee = store.coffee(for: bag.coffeeID) else { return CoffeeTheme.card }
+        let guidance = DrinkingGuidanceCatalog.guidance(coffee: coffee, bag: bag)
+        let window = DrinkingWindow(roastDate: bag.roastDate, now: referenceDate, guidance: guidance)
+        return DrinkingCardPalette(window: window, scheme: colorScheme).background
     }
 
     private var filteredPastCoffees: [PastCoffeeRecord] {
@@ -259,32 +326,40 @@ struct RoasterPastBeansView: View {
 struct ActiveBeanRow: View {
     let store: CoffeeJournalStore
     let bag: CoffeeBag
+    var now = Date()
 
     var body: some View {
         let coffee = store.coffee(for: bag.coffeeID)
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             FlavorArtworkImage(filename: coffee?.flavorArtwork?.thumbnailFilename, cornerRadius: 10)
-                .frame(width: 58, height: 58)
+                .frame(width: 46, height: 46)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(coffee?.roaster.nonEmpty ?? "Unknown roaster")
                             .font(.headline)
                         Text(activeBeanSubtitle(for: coffee))
-                            .font(.subheadline)
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text(bag.remainingGrams.gramsText + " left")
-                        .font(.caption)
-                        .foregroundStyle(CoffeeTheme.accent)
-                }
-                ProgressView(value: bag.remainingRatio)
-                    .tint(CoffeeTheme.accent)
-                Text(bag.roastDate.map { "Roasted \($0.shortCoffeeDate)" } ?? "Roast date unknown")
+                    VStack(alignment: .trailing, spacing: 3) {
+                        Text(bag.remainingGrams.gramsText + " left")
+                            .foregroundStyle(CoffeeTheme.accent)
+                        if let coffee, let label = beanVerdictLabel(for: coffee, in: store.brewLogs) {
+                            Text(label)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                }
+                if let coffee {
+                    DrinkingAgeStrip(window: DrinkingWindow(
+                        roastDate: bag.roastDate, now: now,
+                        guidance: DrinkingGuidanceCatalog.guidance(coffee: coffee, bag: bag)
+                    ))
+                }
             }
         }
         .padding(.vertical, 4)
@@ -310,16 +385,16 @@ struct BeanSummaryRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(coffee.roaster.nonEmpty ?? "Unknown roaster")
+                    Text(RoasterIdentity.displayName(coffee.roaster).nonEmpty ?? "Unknown roaster")
                         .font(.headline)
                     Spacer()
-                    if let verdict = coffee.verdict {
-                        Text(verdict.rawValue)
+                    if let label = beanVerdictLabel(for: coffee, in: store.brewLogs) {
+                        Text(label)
                             .font(.caption)
                             .foregroundStyle(CoffeeTheme.accent)
                     }
                 }
-                Text([coffee.origin, coffee.process].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text([BeanExplorerScorer.canonicalOrigin(coffee.origin), coffee.process].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Text(coffee.flavorNotes.joined(separator: ", "))
@@ -333,11 +408,25 @@ struct BeanSummaryRow: View {
     }
 }
 
+func beanVerdictLabel(for coffee: Coffee, in logs: [BrewLog]) -> String? {
+    if let verdict = coffee.verdict { return verdict.rawValue }
+    let hasTasteMemory = logs.contains { log in
+        log.coffeeID == coffee.id && (log.verdict != nil || log.tastingNote.nonEmpty != nil
+            || log.sensoryObservation?.isEmpty == false)
+    }
+    return hasTasteMemory ? nil : "OK (default)"
+}
+
 struct BeanDetailView: View {
     let store: CoffeeJournalStore
     let coffeeID: UUID
+    var bagID: UUID? = nil
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var referenceDate = Date()
     @State private var isEditing = false
     @State private var isRegeneratingArtwork = false
+    @State private var pendingBagDeletion: CoffeeBag?
+    @State private var editingRestBag: CoffeeBag?
 
     var body: some View {
         if let coffee = store.coffee(for: coffeeID) {
@@ -360,7 +449,7 @@ struct BeanDetailView: View {
 
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(coffee.roaster)
+                        Text(RoasterIdentity.displayName(coffee.roaster))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Text(displayName(for: coffee))
@@ -379,13 +468,19 @@ struct BeanDetailView: View {
                             FlowTags(tags: coffee.flavorNotes)
                         }
 
-                        if let verdict = coffee.verdict {
-                            Label(verdict.rawValue, systemImage: "heart")
+                        if let label = beanVerdictLabel(for: coffee, in: store.brewLogs) {
+                            Label(label, systemImage: "heart")
                                 .font(.caption)
                                 .foregroundStyle(CoffeeTheme.accent)
                         }
                     }
                     .padding(.vertical, 8)
+                }
+
+                if let bag = guidanceBag {
+                    DrinkingGuidanceDetail(coffee: coffee, bag: bag, now: referenceDate) {
+                        editingRestBag = bag
+                    }
                 }
 
                 Section("Bags") {
@@ -401,6 +496,14 @@ struct BeanDetailView: View {
                             Text(bag.status.rawValue.capitalized)
                                 .font(.caption)
                                 .foregroundStyle(bag.status == .active ? CoffeeTheme.accent : .secondary)
+                        }
+                        .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                pendingBagDeletion = bag
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            .tint(.red)
                         }
                     }
                 }
@@ -452,6 +555,10 @@ struct BeanDetailView: View {
             .background(CoffeeTheme.background.ignoresSafeArea())
             .navigationTitle("")
             .coffeeNavigationInlineTitle()
+            .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { referenceDate = $0 }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { referenceDate = Date() }
+            }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Edit") {
@@ -461,6 +568,27 @@ struct BeanDetailView: View {
             }
             .sheet(isPresented: $isEditing) {
                 EditBeanSheet(store: store, coffee: coffee)
+            }
+            .sheet(item: $editingRestBag) { bag in
+                BagRestEditor(store: store, bag: bag)
+            }
+            .alert(
+                "Delete this bag?",
+                isPresented: Binding(
+                    get: { pendingBagDeletion != nil },
+                    set: { if !$0 { pendingBagDeletion = nil } }
+                ),
+                presenting: pendingBagDeletion
+            ) { bag in
+                Button("Delete Bag", role: .destructive) {
+                    store.deleteBag(bag.id)
+                    pendingBagDeletion = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    pendingBagDeletion = nil
+                }
+            } message: { _ in
+                Text("This deletes the bag and any cups logged from it. Other bags and taste memory stay intact.")
             }
         } else {
             ContentUnavailableView("Coffee not found", systemImage: "questionmark.circle")
@@ -472,6 +600,11 @@ struct BeanDetailView: View {
             ?? [coffee.origin, coffee.variety].filter { !$0.isEmpty }.joined(separator: " ").nonEmpty
             ?? coffee.roaster.nonEmpty
             ?? "Coffee"
+    }
+
+    private var guidanceBag: CoffeeBag? {
+        if let selected = store.bag(for: bagID), selected.coffeeID == coffeeID { return selected }
+        return store.activeBag(for: coffeeID) ?? store.bags.first { $0.coffeeID == coffeeID }
     }
 
     private func displayPhotoAssetIdentifier(for coffeeID: UUID) -> String? {
@@ -487,7 +620,7 @@ struct BeanDetailView: View {
     }
 
     private func beanSummary(for coffee: Coffee) -> String? {
-        [coffee.origin, coffee.farm, coffee.variety, coffee.process]
+        [BeanExplorerScorer.canonicalOrigin(coffee.origin), coffee.farm, coffee.variety, coffee.process]
             .compactMap(\.nonEmpty)
             .joined(separator: " · ")
             .nonEmpty
@@ -522,6 +655,7 @@ struct EditBeanSheet: View {
     @State private var totalGrams: Double
     @State private var remainingGrams: Double
     @State private var brewAdvice: String
+    @State private var isConfirmingBeanDeletion = false
 
     init(store: CoffeeJournalStore, coffee: Coffee) {
         self.store = store
@@ -559,8 +693,8 @@ struct EditBeanSheet: View {
                         TextField("Country", text: $origin)
                             .multilineTextAlignment(.trailing)
                     }
-                    LabeledContent("Farm") {
-                        TextField("Farm or producer", text: $farm)
+                    LabeledContent("Farm / Region") {
+                        TextField("Farm, producer, or region", text: $farm)
                             .multilineTextAlignment(.trailing)
                     }
                     LabeledContent("Variety") {
@@ -605,6 +739,14 @@ struct EditBeanSheet: View {
                         TextField("Brew advice", text: $brewAdvice, axis: .vertical)
                     }
                 }
+
+                Section {
+                    Button("Delete Bean", role: .destructive) {
+                        isConfirmingBeanDeletion = true
+                    }
+                } footer: {
+                    Text("Deletes this bean, all of its bags, and all taste-memory entries for it.")
+                }
             }
             .navigationTitle("Edit Bean")
             .toolbar {
@@ -621,6 +763,19 @@ struct EditBeanSheet: View {
             .onChange(of: selectedBagID) { _, newValue in
                 guard let bag = store.bag(for: newValue) else { return }
                 load(bag)
+            }
+            .confirmationDialog(
+                "Delete this bean and all of its history?",
+                isPresented: $isConfirmingBeanDeletion,
+                titleVisibility: .visible
+            ) {
+                Button("Delete Bean", role: .destructive) {
+                    store.deleteCoffee(coffee.id)
+                    dismiss()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This cannot be undone in the app. All bags and taste-memory entries for this bean will be deleted.")
             }
         }
     }
@@ -874,8 +1029,8 @@ struct AddBeanSheet: View {
                     TextField("Country", text: $draft.coffee.origin)
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("Farm") {
-                    TextField("Farm or producer", text: $draft.coffee.farm)
+                LabeledContent("Farm / Region") {
+                    TextField("Farm, producer, or region", text: $draft.coffee.farm)
                         .multilineTextAlignment(.trailing)
                 }
                 LabeledContent("Variety") {

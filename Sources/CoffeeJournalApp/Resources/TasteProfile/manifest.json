@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
-  "profile_id": "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5",
-  "scorer_version": "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4",
-  "lexicon_version": "27d4e223026285f83a98ff6341ead7d773c03f7fc352501b0dc79cb582b8aaad",
-  "swift_scorer_source_sha256": "74fbac4352f6b79693a5ce1be92a7452a9c6d9c5f2e58adcf89bb4da397822cf",
-  "python_scorer_source_sha256": "94eff124653f4bb81e6da2a7e7c3962831fe11e210d49f85396d0dd6e40f1840",
-  "release_source_identity": "14ff88fea26f1efbc2e833e91bc62eab0bd66cdb4f95ba4430699f93e7c2b071",
+  "profile_id": "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6",
+  "scorer_version": "331f2424c1dd2b4b43590db272a0df506df4ec9f5a1bcd0e0cd8c930427bde44",
+  "lexicon_version": "cfd59c1507d99275b72a302e7274a73199e30264954d2172ca8f235bfb13a631",
+  "swift_scorer_source_sha256": "46800849b811115913352c42b0cba62154bdee8e4a0e483fe20610446868ce9b",
+  "python_scorer_source_sha256": "9a2f4a79e1d420078aa5d5044f9610b6376fccc3a50e4d01658d8471aadf65f5",
+  "flavor_lexicon_source_sha256": "0e27f69d0c748ad970f2d5798a69dcc20410d8064c4c23f73ebc379626f5deb4",
+  "release_source_identity": "eccd02200f1d033c29e5d1d301df3e929aadbee26f2d5cfa90b2727e8107ad04",
   "files": {
-    "profile-prior.json": "71c8437480f9c08aeb03481e74e8d4e221087189dc9c90b4e84c5ca51c8f1314",
-    "profile-canonical.json": "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5",
-    "profile-parity-fixtures.json": "dfa7a2f23c55e4c3bd36cee39a1e65b4e4f47968109fd7051d177c38e3bb24af"
+    "profile-prior.json": "43aae4a9e0e9373735d84fcb1fda064df5530b4f7184f56f59dbcc3cd4e0e931",
+    "profile-canonical.json": "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6",
+    "profile-parity-fixtures.json": "a7bd04029c9c1858636ec1eac442a353e416f366138509ce7292700bb9b44f22"
   }
 }

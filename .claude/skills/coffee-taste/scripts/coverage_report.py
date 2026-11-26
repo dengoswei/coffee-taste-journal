@@ -27,6 +27,7 @@ from evaluate_coffee_taste_prompts import (  # noqa: E402
     TOP_TIER_MIN_OBSERVATIONS,
     build_evidence_packet,
 )
+from portable_coffee_rank import canonical_roaster_name, roaster_identity  # noqa: E402
 
 PRIVATE = REPO / "private" / "coffee_taste"
 
@@ -59,13 +60,24 @@ def main() -> int:
 
     def facet(key: str) -> list[tuple[str, int, float | None]]:
         buckets: dict[str, list[float]] = defaultdict(list)
+        display_names: dict[str, str] = {}
         for o in rated:
             value = (o["coffee"].get(key) or "").strip()
-            if value:
-                buckets[value].append(o["rating"]["score"])
+            if not value:
+                continue
+            if key == "roaster":
+                canonical = canonical_roaster_name(value)
+                bucket_key = roaster_identity(canonical)
+                current = display_names.get(bucket_key)
+                if current is None or (canonical != value) or (not current.istitle() and canonical.istitle()):
+                    display_names[bucket_key] = canonical
+            else:
+                bucket_key = value
+                display_names.setdefault(bucket_key, value)
+            buckets[bucket_key].append(o["rating"]["score"])
         rows = [
-            (name, len(scores), round(sum(scores) / len(scores), 2))
-            for name, scores in buckets.items()
+            (display_names[bucket_key], len(scores), round(sum(scores) / len(scores), 2))
+            for bucket_key, scores in buckets.items()
         ]
         return sorted(rows, key=lambda r: (-r[1], r[0]))
 

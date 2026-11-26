@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "source_sha256": "5b03d6798a7413afe52e1982e92e645a44b9ab5eddd4f8d9b7fe2c503bbd04b4",
+  "cases": [
+    {
+      "id": "nomad_4340_six_cards",
+      "source_image": "/Users/bytedance/Downloads/4340.JPG",
+      "packages": [
+        {
+          "roaster": "Nomad Coffee",
+          "name": "布隆迪 Nemba",
+          "origin": "布隆迪",
+          "farm": null,
+          "variety": "红波旁",
+          "process": "水洗",
+          "flavor_notes": ["杏干", "蜂蜜", "白色花香"]
+        },
+        {
+          "roaster": "Nomad Coffee",
+          "name": "布隆迪 Gahahe",
+          "origin": "布隆迪",
+          "farm": null,
+          "variety": "红波旁",
+          "process": "水洗",
+          "flavor_notes": ["花香", "蜜橘", "烤菠萝"]
+        },
+        {
+          "roaster": "Nomad Coffee",
+          "name": "肯尼亚 Karimiku",
+          "origin": "肯尼亚",
+          "farm": null,
+          "variety": "SL-28、SL-34、BATIAN、RUIRU-11",
+          "process": "水洗",
+          "flavor_notes": ["红茶", "金桔", "杏"]
+        },
+        {
+          "roaster": "Nomad Coffee",
+          "name": "埃塞俄比亚 Shakiso Hadeso",
+          "origin": "埃塞俄比亚",
+          "farm": null,
+          "variety": "原生种",
+          "process": "日晒",
+          "flavor_notes": ["玫瑰", "糖渍蓝莓", "树莓"]
+        },
+        {
+          "roaster": "Nomad Coffee",
+          "name": "秘鲁 Timbuyaku 沸泉庄园 瑰夏",
+          "origin": "秘鲁",
+          "farm": "Timbuyaku 沸泉庄园",
+          "variety": "瑰夏",
+          "process": "水洗",
+          "flavor_notes": ["白茶", "山竹", "接骨木花"]
+        },
+        {
+          "roaster": "Nomad Coffee",
+          "name": "坦桑尼亚 Acacia Hills 瑰夏",
+          "origin": "坦桑尼亚",
+          "farm": "Acacia Hills",
+          "variety": "瑰夏",
+          "process": "水洗",
+          "flavor_notes": ["乌龙茶", "黄奇异果", "青柠皮"]
+        }
+      ]
+    }
+  ]
+}

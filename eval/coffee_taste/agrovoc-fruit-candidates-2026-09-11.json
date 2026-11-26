@@ -1,0 +1,3975 @@
+{
+  "schema_version": 1,
+  "source": {
+    "name": "FAO AGROVOC",
+    "url": "https://www.fao.org/agrovoc/",
+    "license": "CC-BY IGO 3.0",
+    "role": "multilingual concept labels and agricultural hierarchy",
+    "endpoint": "https://agrovoc.fao.org/sparql",
+    "query_sha256": "a9d0a2b8f41c6810709f74444ba29f967f177241da3c586605616a03a8e41b36"
+  },
+  "policy": "Source discovery is report-only. Only explicit reviewed mappings in scripts/coffee_flavor_lexicon.py enter the bundled scorer vocabulary.",
+  "summary": {
+    "source_concepts": 103,
+    "accepted_concepts": 62,
+    "deferred_concepts": 41,
+    "accepted_aliases": 263
+  },
+  "concepts": [
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_8697",
+      "preferred_labels": {
+        "en": [
+          "akees"
+        ],
+        "zh": [
+          "阿开木"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "achee",
+          "ackee",
+          "akee apple"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "ackee",
+        "ackees",
+        "achee",
+        "akee apple",
+        "阿开木"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_541",
+      "preferred_labels": {
+        "en": [
+          "apples"
+        ],
+        "zh": [
+          "苹果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "crab apples"
+        ],
+        "zh": [
+          "酸苹果"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25497",
+          "labels": {
+            "en": [
+              "pome fruits"
+            ],
+            "zh": [
+              "仁果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_545",
+      "preferred_labels": {
+        "en": [
+          "apricots"
+        ],
+        "zh": [
+          "杏"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.stone",
+      "curated_aliases": [
+        "apricot",
+        "apricots",
+        "杏",
+        "杏子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_9022",
+      "preferred_labels": {
+        "en": [
+          "avocados"
+        ],
+        "zh": [
+          "油梨"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "alligator pear",
+          "avocado pear"
+        ],
+        "zh": [
+          "鳄梨"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_806",
+      "preferred_labels": {
+        "en": [
+          "bananas"
+        ],
+        "zh": [
+          "香蕉"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "banana",
+        "bananas",
+        "香蕉"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_9233",
+      "preferred_labels": {
+        "en": [
+          "bergamot orange"
+        ],
+        "zh": [
+          "香柠檬"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "bergamot orange",
+        "香柠檬"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_aeec9b59",
+      "preferred_labels": {
+        "en": [
+          "bilberries"
+        ],
+        "zh": [
+          "欧洲越桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "European blueberries",
+          "whortleberries"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "bilberry",
+        "bilberries",
+        "whortleberry",
+        "whortleberries",
+        "欧洲越桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_945",
+      "preferred_labels": {
+        "en": [
+          "black currants"
+        ],
+        "zh": [
+          "黑加仑"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "blackcurrants"
+        ],
+        "zh": [
+          "黑茶藨子"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7d974be2",
+          "labels": {
+            "en": [
+              "currants"
+            ],
+            "zh": [
+              "加仑子"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "black currant",
+        "black currants",
+        "blackcurrant",
+        "blackcurrants",
+        "黑加仑",
+        "黑茶藨子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_947",
+      "preferred_labels": {
+        "en": [
+          "blackberries"
+        ],
+        "zh": [
+          "欧洲黑莓"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "Brambles"
+        ],
+        "zh": [
+          "复果"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_974",
+      "preferred_labels": {
+        "en": [
+          "blueberries"
+        ],
+        "zh": [
+          "蓝莓"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": [
+          "越桔"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_8e2fec74",
+      "preferred_labels": {
+        "en": [
+          "bog blueberries"
+        ],
+        "zh": [
+          "沼泽蓝莓"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "bog blueberry",
+        "bog blueberries",
+        "沼泽蓝莓"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_1f256793",
+      "preferred_labels": {
+        "en": [
+          "breadfruits"
+        ],
+        "zh": [
+          "面包果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "breadfruit",
+        "breadfruits",
+        "面包果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_ba7fc495",
+      "preferred_labels": {
+        "en": [
+          "cactus pears"
+        ],
+        "zh": [
+          "仙人掌果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "Indian figs",
+          "prickly pears"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "cactus pear",
+        "cactus pears",
+        "prickly pear",
+        "prickly pears",
+        "仙人掌果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_15497",
+      "preferred_labels": {
+        "en": [
+          "calamondins"
+        ],
+        "zh": [
+          "四季橘"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "kalamansi",
+          "musk limes"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "calamondin",
+        "calamondins",
+        "calamansi",
+        "kalamansi",
+        "musk lime",
+        "musk limes",
+        "四季橘"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12714",
+      "preferred_labels": {
+        "en": [
+          "cantaloupes"
+        ],
+        "zh": [
+          "香瓜"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_12487",
+          "labels": {
+            "en": [
+              "muskmelons"
+            ],
+            "zh": [
+              "甜瓜"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.melon",
+      "curated_aliases": [
+        "cantaloupe",
+        "cantaloupes",
+        "香瓜"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_3b22c756",
+      "preferred_labels": {
+        "en": [
+          "cape gooseberry"
+        ],
+        "zh": [
+          "食用酸浆"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "cape gooseberry",
+        "cape gooseberries",
+        "physalis",
+        "食用酸浆"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_9605",
+      "preferred_labels": {
+        "en": [
+          "carambolas"
+        ],
+        "zh": [
+          "五敛子"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "star fruit"
+        ],
+        "zh": [
+          "洋桃"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "carambola",
+        "carambolas",
+        "star fruit",
+        "starfruit",
+        "五敛子",
+        "洋桃",
+        "杨桃"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_972d313c",
+      "preferred_labels": {
+        "en": [
+          "cassabananas"
+        ],
+        "zh": [
+          "麝香黄瓜"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "kuruguas",
+          "musk cucumbers"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_9761",
+      "preferred_labels": {
+        "en": [
+          "cherimoyas"
+        ],
+        "zh": [
+          "南美番荔枝"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "cherimoya",
+        "cherimoyas",
+        "南美番荔枝"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_1534",
+      "preferred_labels": {
+        "en": [
+          "cherries"
+        ],
+        "zh": [
+          "樱桃"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_66133b33",
+      "preferred_labels": {
+        "en": [
+          "chinotto"
+        ],
+        "zh": [
+          "奇诺托橙"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "myrtle-leaf orange"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "chinotto",
+        "myrtle-leaf orange",
+        "奇诺托橙"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_1629",
+      "preferred_labels": {
+        "en": [
+          "citranges"
+        ],
+        "zh": [
+          "枳橙"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "citrange",
+        "citranges",
+        "枳橙"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_1632",
+      "preferred_labels": {
+        "en": [
+          "citrons"
+        ],
+        "zh": [
+          "香橼"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "citron",
+        "citrons",
+        "香橼"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+      "preferred_labels": {
+        "en": [
+          "citrus fruits"
+        ],
+        "zh": [
+          "柑橘类水果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": [
+          "柑桔类水果"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_9895",
+      "preferred_labels": {
+        "en": [
+          "clementines"
+        ],
+        "zh": [
+          "克莱门氏小柑桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "clementine",
+        "clementines",
+        "克莱门氏小柑桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_1944",
+      "preferred_labels": {
+        "en": [
+          "cranberries"
+        ],
+        "zh": [
+          "蔓越橘"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_526caa65",
+      "preferred_labels": {
+        "en": [
+          "crowberries"
+        ],
+        "zh": [
+          "岩高兰"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "crowberry",
+        "crowberries",
+        "岩高兰"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_2005",
+      "preferred_labels": {
+        "en": [
+          "cucurbit fruits"
+        ],
+        "zh": [
+          "葫芦科果实"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7d974be2",
+      "preferred_labels": {
+        "en": [
+          "currants"
+        ],
+        "zh": [
+          "加仑子"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "currant",
+        "currants",
+        "加仑子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_25475",
+      "preferred_labels": {
+        "en": [
+          "dates"
+        ],
+        "zh": [
+          "棕枣"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.dried",
+      "curated_aliases": [
+        "date",
+        "dates",
+        "棕枣"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_2215",
+      "preferred_labels": {
+        "en": [
+          "dessert grapes"
+        ],
+        "zh": [
+          "甜食葡萄"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3359",
+          "labels": {
+            "en": [
+              "grapes"
+            ],
+            "zh": [
+              "葡萄"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.grape",
+      "curated_aliases": [
+        "dessert grape",
+        "dessert grapes",
+        "甜食葡萄"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_2232",
+      "preferred_labels": {
+        "en": [
+          "dewberries"
+        ],
+        "zh": [
+          "黑莓"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "dewberry",
+        "dewberries"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_42ce209e",
+      "preferred_labels": {
+        "en": [
+          "dragon fruits"
+        ],
+        "zh": [
+          "火龙果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "pitahaya",
+          "pitaya",
+          "strawberry pear"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "dragon fruit",
+        "dragon fruits",
+        "pitaya",
+        "pitahaya",
+        "strawberry pear",
+        "火龙果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_10488",
+      "preferred_labels": {
+        "en": [
+          "durians"
+        ],
+        "zh": [
+          "榴莲果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "durian",
+        "durians",
+        "榴莲",
+        "榴莲果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_10840",
+      "preferred_labels": {
+        "en": [
+          "figs"
+        ],
+        "zh": [
+          "无花果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_caacd4d4",
+      "preferred_labels": {
+        "en": [
+          "goji berries"
+        ],
+        "zh": [
+          "枸杞子"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "wolfberry"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "goji berry",
+        "goji berries",
+        "wolfberry",
+        "wolfberries",
+        "枸杞",
+        "枸杞子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_3333",
+      "preferred_labels": {
+        "en": [
+          "gooseberries"
+        ],
+        "zh": [
+          "茶藨子"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": [
+          "醋栗"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "gooseberry",
+        "gooseberries",
+        "茶藨子",
+        "醋栗"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_3358",
+      "preferred_labels": {
+        "en": [
+          "grapefruits"
+        ],
+        "zh": [
+          "葡萄柚"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "grapefruit",
+        "grapefruits",
+        "葡萄柚",
+        "西柚"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_3359",
+      "preferred_labels": {
+        "en": [
+          "grapes"
+        ],
+        "zh": [
+          "葡萄"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_11392",
+      "preferred_labels": {
+        "en": [
+          "guavas"
+        ],
+        "zh": [
+          "番石榴"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_11556",
+      "preferred_labels": {
+        "en": [
+          "highbush blueberries"
+        ],
+        "zh": [
+          "伞房花越橘"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_974",
+          "labels": {
+            "en": [
+              "blueberries"
+            ],
+            "zh": [
+              "蓝莓"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_11864",
+      "preferred_labels": {
+        "en": [
+          "jackfruit"
+        ],
+        "zh": [
+          "菠萝蜜"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "jakfruit"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "jackfruit",
+        "jackfruits",
+        "jakfruit",
+        "菠萝蜜"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_11934",
+      "preferred_labels": {
+        "en": [
+          "kaki"
+        ],
+        "zh": [
+          "柿"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "persimmons"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12002",
+      "preferred_labels": {
+        "en": [
+          "kiwifruits"
+        ],
+        "zh": [
+          "猕猴桃"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "chinese gooseberry"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "kiwi",
+        "kiwi fruit",
+        "kiwifruit",
+        "kiwifruits",
+        "chinese gooseberry",
+        "猕猴桃",
+        "獼猴桃",
+        "奇异果",
+        "奇異果"
+      ],
+      "source_ids": [
+        "agrovoc",
+        "taiwan_moa_kiwi"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_22df2056",
+      "preferred_labels": {
+        "en": [
+          "kumquats"
+        ],
+        "zh": [
+          "金橘"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "kumquat",
+        "kumquats",
+        "金橘",
+        "金桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_4259",
+      "preferred_labels": {
+        "en": [
+          "lemons"
+        ],
+        "zh": [
+          "柠檬"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_4340",
+      "preferred_labels": {
+        "en": [
+          "limequats"
+        ],
+        "zh": [
+          "莱姆金桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "limequat",
+        "limequats",
+        "莱姆金桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_4341",
+      "preferred_labels": {
+        "en": [
+          "limes"
+        ],
+        "zh": [
+          "来檬"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_ebfdf3a4",
+      "preferred_labels": {
+        "en": [
+          "lingonberries"
+        ],
+        "zh": [
+          "红豆越桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "cowberries"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "lingonberry",
+        "lingonberries",
+        "cowberry",
+        "cowberries",
+        "红豆越桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12283",
+      "preferred_labels": {
+        "en": [
+          "litchis"
+        ],
+        "zh": [
+          "荔枝"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "litchis (fruits)",
+          "lychees"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_8055f171",
+      "preferred_labels": {
+        "en": [
+          "loganberries"
+        ],
+        "zh": [
+          "木果悬钩子"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "loganberry",
+        "loganberries",
+        "木果悬钩子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_331528",
+      "preferred_labels": {
+        "en": [
+          "longans"
+        ],
+        "zh": [
+          "龙眼"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "dragon's eye",
+          "longanberries",
+          "longyen"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "longan",
+        "longans",
+        "longanberry",
+        "longanberries",
+        "dragon's eye",
+        "龙眼"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12246",
+      "preferred_labels": {
+        "en": [
+          "loquats"
+        ],
+        "zh": [
+          "枇杷"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12258",
+      "preferred_labels": {
+        "en": [
+          "lowbush blueberries"
+        ],
+        "zh": [
+          "窄叶越桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_974",
+          "labels": {
+            "en": [
+              "blueberries"
+            ],
+            "zh": [
+              "蓝莓"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_4456",
+      "preferred_labels": {
+        "en": [
+          "lucumas"
+        ],
+        "zh": [
+          "蛋黄果属"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "lucuma",
+        "lucumas",
+        "蛋黄果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_4568",
+      "preferred_labels": {
+        "en": [
+          "mandarins"
+        ],
+        "zh": [
+          "柑橘"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12367",
+      "preferred_labels": {
+        "en": [
+          "mangoes"
+        ],
+        "zh": [
+          "芒果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": [
+          "杧果"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12368",
+      "preferred_labels": {
+        "en": [
+          "mangosteens"
+        ],
+        "zh": [
+          "倒捻子"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "mangosteen",
+        "mangosteens",
+        "山竹",
+        "倒捻子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_25487",
+      "preferred_labels": {
+        "en": [
+          "mulberries"
+        ],
+        "zh": [
+          "桑"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12487",
+      "preferred_labels": {
+        "en": [
+          "muskmelons"
+        ],
+        "zh": [
+          "甜瓜"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "melons"
+        ],
+        "zh": [
+          "糙皮甜瓜"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.melon",
+      "curated_aliases": [
+        "muskmelon",
+        "muskmelons",
+        "糙皮甜瓜"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_5100",
+      "preferred_labels": {
+        "en": [
+          "nectarines"
+        ],
+        "zh": [
+          "油桃"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_cc2ed5ee",
+      "preferred_labels": {
+        "en": [
+          "oleaginous fruits"
+        ],
+        "zh": [
+          "含油水果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_12926",
+      "preferred_labels": {
+        "en": [
+          "olives"
+        ],
+        "zh": [
+          "橄榄"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_5375",
+      "preferred_labels": {
+        "en": [
+          "orangequats"
+        ],
+        "zh": [
+          "橙金桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "orangequat",
+        "orangequats",
+        "橙金桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_32501",
+      "preferred_labels": {
+        "en": [
+          "out of season fruits"
+        ],
+        "zh": [
+          "淡季水果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_13087",
+      "preferred_labels": {
+        "en": [
+          "papayas"
+        ],
+        "zh": [
+          "番木瓜"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "pawpaw (carica papaya)"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "papaya",
+        "papayas",
+        "番木瓜"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_13127",
+      "preferred_labels": {
+        "en": [
+          "passion fruits"
+        ],
+        "zh": [
+          "鸡蛋果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": [
+          "西番莲果"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "passion fruit",
+        "passion fruits",
+        "passionfruit",
+        "鸡蛋果",
+        "西番莲果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_ceb1a952",
+      "preferred_labels": {
+        "en": [
+          "pawpaws"
+        ],
+        "zh": [
+          "泡泡果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "papaw",
+          "pawpaw (Asimina)"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "pawpaw",
+        "pawpaws",
+        "papaw",
+        "泡泡果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_5638",
+      "preferred_labels": {
+        "en": [
+          "peaches"
+        ],
+        "zh": [
+          "桃"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.stone",
+      "curated_aliases": [
+        "peach",
+        "peaches",
+        "yellow peach",
+        "white peach",
+        "桃",
+        "桃子",
+        "黄桃",
+        "白桃"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_5645",
+      "preferred_labels": {
+        "en": [
+          "pears"
+        ],
+        "zh": [
+          "梨"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25497",
+          "labels": {
+            "en": [
+              "pome fruits"
+            ],
+            "zh": [
+              "仁果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_ea979075",
+      "preferred_labels": {
+        "en": [
+          "pepino"
+        ],
+        "zh": [
+          "香瓜茄"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "melon pear"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_13394",
+      "preferred_labels": {
+        "en": [
+          "pineapples"
+        ],
+        "zh": [
+          "菠萝"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_6028",
+      "preferred_labels": {
+        "en": [
+          "plums"
+        ],
+        "zh": [
+          "李"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "damsons",
+          "gages (fruits)",
+          "greengages"
+        ],
+        "zh": [
+          "西洋李子",
+          "青梅"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.stone",
+      "curated_aliases": [
+        "plum",
+        "plums",
+        "damson",
+        "damsons",
+        "greengage",
+        "greengages",
+        "李",
+        "李子",
+        "西洋李子",
+        "青梅"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_25497",
+      "preferred_labels": {
+        "en": [
+          "pome fruits"
+        ],
+        "zh": [
+          "仁果类"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": [
+          "仁果类水果"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_13505",
+      "preferred_labels": {
+        "en": [
+          "pomegranates"
+        ],
+        "zh": [
+          "石榴"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_6367",
+      "preferred_labels": {
+        "en": [
+          "pummelos"
+        ],
+        "zh": [
+          "柚"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "pomelo"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_13714",
+      "preferred_labels": {
+        "en": [
+          "quinces"
+        ],
+        "zh": [
+          "榅桲"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25497",
+          "labels": {
+            "en": [
+              "pome fruits"
+            ],
+            "zh": [
+              "仁果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.pome",
+      "curated_aliases": [
+        "quince",
+        "quinces",
+        "榅桲"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_60480662",
+      "preferred_labels": {
+        "en": [
+          "rabbiteye blueberries"
+        ],
+        "zh": [
+          "兔眼越桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": [
+          "兔眼蓝莓"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_974",
+          "labels": {
+            "en": [
+              "blueberries"
+            ],
+            "zh": [
+              "蓝莓"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "rabbiteye blueberry",
+        "rabbiteye blueberries",
+        "兔眼蓝莓",
+        "兔眼越桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_13754",
+      "preferred_labels": {
+        "en": [
+          "rambutans"
+        ],
+        "zh": [
+          "红毛丹"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.tropical",
+      "curated_aliases": [
+        "rambutan",
+        "rambutans",
+        "红毛丹"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_6458",
+      "preferred_labels": {
+        "en": [
+          "raspberries"
+        ],
+        "zh": [
+          "树莓"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "European raspberry",
+          "red raspberry"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "raspberry",
+        "raspberries",
+        "red raspberry",
+        "red raspberries",
+        "树莓"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_6479",
+      "preferred_labels": {
+        "en": [
+          "red currants"
+        ],
+        "zh": [
+          "红醋栗"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7d974be2",
+          "labels": {
+            "en": [
+              "currants"
+            ],
+            "zh": [
+              "加仑子"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_50142",
+      "preferred_labels": {
+        "en": [
+          "rose hips"
+        ],
+        "zh": [
+          "蔷薇果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "hip rose",
+          "rosehips"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "rose hip",
+        "rose hips",
+        "rosehip",
+        "rosehips",
+        "蔷薇果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_34775",
+      "preferred_labels": {
+        "en": [
+          "safou"
+        ],
+        "zh": [
+          "非洲梨"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "African plums",
+          "safou (fruit)"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_6819",
+      "preferred_labels": {
+        "en": [
+          "satsumas"
+        ],
+        "zh": [
+          "温州蜜桔"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "satsuma",
+        "satsumas",
+        "温州蜜桔"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_bfa826ad",
+      "preferred_labels": {
+        "en": [
+          "sea-buckthorn berries"
+        ],
+        "zh": [
+          "鼠李莓"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "sea-buckthorn fruit"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.berry",
+      "curated_aliases": [
+        "sea buckthorn",
+        "sea-buckthorn",
+        "sea buckthorn berry",
+        "sea-buckthorn berries",
+        "鼠李莓"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7006",
+      "preferred_labels": {
+        "en": [
+          "Seville oranges"
+        ],
+        "zh": [
+          "酸橙"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "sour orange"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "seville orange",
+        "seville oranges",
+        "sour orange",
+        "sour oranges",
+        "酸橙"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_c2d57e35",
+      "preferred_labels": {
+        "en": [
+          "sloes"
+        ],
+        "zh": [
+          "黑刺李果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+          "labels": {
+            "en": [
+              "stone fruits"
+            ],
+            "zh": [
+              "核果类"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.stone",
+      "curated_aliases": [
+        "sloe",
+        "sloes",
+        "blackthorn fruit",
+        "黑刺李果"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+      "preferred_labels": {
+        "en": [
+          "soft fruits"
+        ],
+        "zh": [
+          "浆果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "berries (product)",
+          "berry fruits",
+          "cane fruits"
+        ],
+        "zh": [
+          "浆果制品"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_9767",
+      "preferred_labels": {
+        "en": [
+          "sour cherries"
+        ],
+        "zh": [
+          "酸樱桃"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1534",
+          "labels": {
+            "en": [
+              "cherries"
+            ],
+            "zh": [
+              "樱桃"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.stone",
+      "curated_aliases": [
+        "sour cherry",
+        "sour cherries",
+        "酸樱桃"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_25461",
+      "preferred_labels": {
+        "en": [
+          "stone fruits"
+        ],
+        "zh": [
+          "核果类"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7443",
+      "preferred_labels": {
+        "en": [
+          "strawberries"
+        ],
+        "zh": [
+          "草莓"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7151",
+          "labels": {
+            "en": [
+              "soft fruits"
+            ],
+            "zh": [
+              "浆果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_9769",
+      "preferred_labels": {
+        "en": [
+          "sweet cherries"
+        ],
+        "zh": [
+          "甜樱桃"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1534",
+          "labels": {
+            "en": [
+              "cherries"
+            ],
+            "zh": [
+              "樱桃"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.stone",
+      "curated_aliases": [
+        "sweet cherry",
+        "sweet cherries",
+        "甜樱桃"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7550",
+      "preferred_labels": {
+        "en": [
+          "sweet oranges"
+        ],
+        "zh": [
+          "甜橙"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "oranges (not otherwise specified)"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "sweet orange",
+        "sweet oranges",
+        "blood orange",
+        "blood oranges",
+        "orange",
+        "oranges",
+        "甜橙",
+        "血橙",
+        "橙",
+        "橙子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_acbdb4b0",
+      "preferred_labels": {
+        "en": [
+          "table grapes"
+        ],
+        "zh": [
+          "鲜葡萄"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3359",
+          "labels": {
+            "en": [
+              "grapes"
+            ],
+            "zh": [
+              "葡萄"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.grape",
+      "curated_aliases": [
+        "table grape",
+        "table grapes",
+        "鲜葡萄"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7600",
+      "preferred_labels": {
+        "en": [
+          "tangelos"
+        ],
+        "zh": [
+          "橘柚"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "uglis"
+        ],
+        "zh": [
+          "桔柚"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "tangelo",
+        "tangelos",
+        "ugli",
+        "uglis",
+        "橘柚",
+        "桔柚"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7601",
+      "preferred_labels": {
+        "en": [
+          "tangerines"
+        ],
+        "zh": [
+          "橘"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "tangerine",
+        "tangerines",
+        "蜜橘",
+        "橘",
+        "橘子"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7602",
+      "preferred_labels": {
+        "en": [
+          "tangors"
+        ],
+        "zh": [
+          "桔橙"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_1641",
+          "labels": {
+            "en": [
+              "citrus fruits"
+            ],
+            "zh": [
+              "柑橘类水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.citrus",
+      "curated_aliases": [
+        "tangor",
+        "tangors",
+        "桔橙"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7655",
+      "preferred_labels": {
+        "en": [
+          "temperate fruits"
+        ],
+        "zh": [
+          "温带水果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_7974",
+      "preferred_labels": {
+        "en": [
+          "tropical fruits"
+        ],
+        "zh": [
+          "热带水果"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "subtropical fruits"
+        ],
+        "zh": [
+          "亚热带水果"
+        ]
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_15277",
+      "preferred_labels": {
+        "en": [
+          "watermelons"
+        ],
+        "zh": [
+          "西瓜"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "water melons"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3131",
+          "labels": {
+            "en": [
+              "fruits"
+            ],
+            "zh": [
+              "水果"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_8379",
+      "preferred_labels": {
+        "en": [
+          "white currants"
+        ],
+        "zh": [
+          "白醋栗"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_7d974be2",
+          "labels": {
+            "en": [
+              "currants"
+            ],
+            "zh": [
+              "加仑子"
+            ]
+          }
+        }
+      ],
+      "review_status": "deferred",
+      "family": null,
+      "curated_aliases": [],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_8403",
+      "preferred_labels": {
+        "en": [
+          "wine grapes"
+        ],
+        "zh": [
+          "酿酒葡萄"
+        ]
+      },
+      "alternate_labels": {
+        "en": [],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_3359",
+          "labels": {
+            "en": [
+              "grapes"
+            ],
+            "zh": [
+              "葡萄"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.grape",
+      "curated_aliases": [
+        "wine grape",
+        "wine grapes",
+        "酿酒葡萄"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    },
+    {
+      "uri": "http://aims.fao.org/aos/agrovoc/c_acf09bff",
+      "preferred_labels": {
+        "en": [
+          "winter melons"
+        ],
+        "zh": [
+          "冬甜瓜"
+        ]
+      },
+      "alternate_labels": {
+        "en": [
+          "honeydew melons"
+        ],
+        "zh": []
+      },
+      "broader": [
+        {
+          "uri": "http://aims.fao.org/aos/agrovoc/c_12487",
+          "labels": {
+            "en": [
+              "muskmelons"
+            ],
+            "zh": [
+              "甜瓜"
+            ]
+          }
+        }
+      ],
+      "review_status": "accepted",
+      "family": "fruit.melon",
+      "curated_aliases": [
+        "honeydew melon",
+        "honeydew melons",
+        "冬甜瓜"
+      ],
+      "source_ids": [
+        "agrovoc"
+      ]
+    }
+  ]
+}

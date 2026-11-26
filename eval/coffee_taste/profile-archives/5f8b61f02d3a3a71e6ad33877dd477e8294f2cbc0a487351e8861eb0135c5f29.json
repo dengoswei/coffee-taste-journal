@@ -1,0 +1,1093 @@
+{
+  "schema_version": 1,
+  "mode": "portable_profile",
+  "dataset_generated_at": "2026-09-17T17:37:52.777457+00:00",
+  "scorer_version": "73f2923ae64c0197723b5093592834ef0d88ee42f56a62a9fe1434040297a1b6",
+  "privacy": {
+    "classification": "derived_personal_preference_aggregates",
+    "contains_raw_observations": false,
+    "contains_coffee_identities": false,
+    "contains_notes_dates_or_brew_details": false,
+    "history_adjustment_available": false,
+    "roaster_affinity_available": false
+  },
+  "evidence_base": {
+    "rated_observations": 70,
+    "rating_distribution": {
+      "Liked": 45,
+      "Loved": 9,
+      "Ok": 16
+    }
+  },
+  "statistics": {
+    "category_stats": [
+      {
+        "feature": "fruit.citrus",
+        "n": 32,
+        "weighted_rating": 1.979
+      },
+      {
+        "feature": "fruit.tropical",
+        "n": 21,
+        "weighted_rating": 2.002
+      },
+      {
+        "feature": "floral",
+        "n": 23,
+        "weighted_rating": 1.882
+      },
+      {
+        "feature": "fruit.stone",
+        "n": 27,
+        "weighted_rating": 1.933
+      },
+      {
+        "feature": "sweet.browning",
+        "n": 16,
+        "weighted_rating": 2.005
+      },
+      {
+        "feature": "fruit.berry",
+        "n": 20,
+        "weighted_rating": 1.906
+      },
+      {
+        "feature": "fruit.grape",
+        "n": 10,
+        "weighted_rating": 1.902
+      },
+      {
+        "feature": "fruit.dried",
+        "n": 9,
+        "weighted_rating": 2.023
+      },
+      {
+        "feature": "fruit.pome",
+        "n": 8,
+        "weighted_rating": 1.749
+      },
+      {
+        "feature": "cocoa_nut",
+        "n": 3,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "tea",
+        "n": 9,
+        "weighted_rating": 1.797
+      },
+      {
+        "feature": "spice_herbal",
+        "n": 6,
+        "weighted_rating": 1.849
+      },
+      {
+        "feature": "fermented_alcoholic",
+        "n": 2,
+        "weighted_rating": 1.49
+      },
+      {
+        "feature": "fruit.melon",
+        "n": 4,
+        "weighted_rating": 1.51
+      }
+    ],
+    "origin_stats": [
+      {
+        "feature": "Colombia",
+        "n": 20,
+        "weighted_rating": 1.955
+      },
+      {
+        "feature": "Panama",
+        "n": 12,
+        "weighted_rating": 2.237
+      },
+      {
+        "feature": "Peru",
+        "n": 7,
+        "weighted_rating": 1.749
+      },
+      {
+        "feature": "Ethiopia",
+        "n": 15,
+        "weighted_rating": 1.674
+      },
+      {
+        "feature": "Kenya",
+        "n": 3,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Bolivia",
+        "n": 2,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Burundi",
+        "n": 2,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Brazil",
+        "n": 1,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Colombia / Ethiopia",
+        "n": 1,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Ecuador",
+        "n": 1,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Yemen",
+        "n": 1,
+        "weighted_rating": 3.0
+      },
+      {
+        "feature": "Guatemala",
+        "n": 2,
+        "weighted_rating": 1.5
+      },
+      {
+        "feature": "Columbia",
+        "n": 1,
+        "weighted_rating": 1.0
+      }
+    ],
+    "process_stats": [
+      {
+        "feature": "Washed",
+        "n": 27,
+        "weighted_rating": 1.795
+      },
+      {
+        "feature": "Anaerobic Natural",
+        "n": 9,
+        "weighted_rating": 2.218
+      },
+      {
+        "feature": "Natural",
+        "n": 11,
+        "weighted_rating": 2.096
+      },
+      {
+        "feature": "Honey",
+        "n": 2,
+        "weighted_rating": 2.49
+      },
+      {
+        "feature": "Naturelle",
+        "n": 2,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Blend",
+        "n": 1,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Semi-washed",
+        "n": 1,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Anaerobic Washed",
+        "n": 2,
+        "weighted_rating": 2.0
+      },
+      {
+        "feature": "Carbonic Maceration",
+        "n": 2,
+        "weighted_rating": 2.0
+      }
+    ],
+    "roaster_stats": [],
+    "top_tier_families": [
+      {
+        "category": "fruit.citrus",
+        "top_tier_count": 5
+      },
+      {
+        "category": "fruit.stone",
+        "top_tier_count": 5
+      },
+      {
+        "category": "fruit.berry",
+        "top_tier_count": 4
+      },
+      {
+        "category": "fruit.tropical",
+        "top_tier_count": 4
+      },
+      {
+        "category": "floral",
+        "top_tier_count": 2
+      },
+      {
+        "category": "fruit.dried",
+        "top_tier_count": 2
+      },
+      {
+        "category": "spice_herbal",
+        "top_tier_count": 2
+      },
+      {
+        "category": "sweet.browning",
+        "top_tier_count": 2
+      }
+    ]
+  },
+  "lexicon": {
+    "category_terms": {
+      "cocoa_nut": [
+        "chocolate",
+        "cocoa",
+        "cacao",
+        "nut",
+        "nuts",
+        "almond",
+        "marzipan",
+        "praline",
+        "coconut",
+        "巧克力",
+        "可可",
+        "坚果",
+        "杏仁",
+        "椰子"
+      ],
+      "fermented_alcoholic": [
+        "ferment",
+        "fermented",
+        "anaerobic",
+        "anoxic",
+        "carbonic",
+        "cognac",
+        "rum",
+        "boozy",
+        "winey",
+        "wine-like",
+        "alcohol",
+        "发酵",
+        "厌氧",
+        "朗姆",
+        "酒精感",
+        "酒"
+      ],
+      "floral": [
+        "floral",
+        "florals",
+        "jasmine",
+        "honeysuckle",
+        "hibiscus",
+        "rose",
+        "lavender",
+        "chamomile",
+        "elderflower",
+        "flower",
+        "flowers",
+        "blossom",
+        "apple blossom",
+        "苹果花",
+        "花香",
+        "茉莉",
+        "金银花",
+        "接骨木花",
+        "洛神花",
+        "玫瑰",
+        "玫瑰茶",
+        "薰衣草",
+        "洋甘菊",
+        "牡丹",
+        "heather",
+        "broom heather",
+        "帚石楠",
+        "lilac",
+        "丁香花",
+        "紫丁香",
+        "white flower",
+        "white flowers",
+        "白色花",
+        "白花",
+        "桂花",
+        "osmanthus",
+        "橙花",
+        "orange blossom",
+        "orange blossoms"
+      ],
+      "fruit.berry": [
+        "berry",
+        "berries",
+        "blackberry",
+        "blueberry",
+        "cranberry",
+        "raspberry",
+        "strawberry",
+        "redcurrant",
+        "blackcurrant",
+        "elderberry",
+        "mulberry",
+        "pomegranate",
+        "石榴",
+        "莓",
+        "浆果",
+        "覆盆子",
+        "草莓",
+        "蓝莓",
+        "蔓越莓",
+        "黑莓",
+        "红醋栗",
+        "黑醋栗",
+        "桑葚",
+        "bilberry",
+        "bilberries",
+        "whortleberry",
+        "whortleberries",
+        "欧洲越桔",
+        "black currant",
+        "black currants",
+        "blackcurrants",
+        "黑加仑",
+        "黑茶藨子",
+        "bog blueberry",
+        "bog blueberries",
+        "沼泽蓝莓",
+        "cape gooseberry",
+        "cape gooseberries",
+        "physalis",
+        "食用酸浆",
+        "crowberry",
+        "crowberries",
+        "岩高兰",
+        "currant",
+        "currants",
+        "加仑子",
+        "dewberry",
+        "dewberries",
+        "goji berry",
+        "goji berries",
+        "wolfberry",
+        "wolfberries",
+        "枸杞",
+        "枸杞子",
+        "gooseberry",
+        "gooseberries",
+        "茶藨子",
+        "醋栗",
+        "lingonberry",
+        "lingonberries",
+        "cowberry",
+        "cowberries",
+        "红豆越桔",
+        "loganberry",
+        "loganberries",
+        "木果悬钩子",
+        "rabbiteye blueberry",
+        "rabbiteye blueberries",
+        "兔眼蓝莓",
+        "兔眼越桔",
+        "raspberries",
+        "red raspberry",
+        "red raspberries",
+        "树莓",
+        "sea buckthorn",
+        "sea-buckthorn",
+        "sea buckthorn berry",
+        "sea-buckthorn berries",
+        "鼠李莓",
+        "rose hip",
+        "rose hips",
+        "rosehip",
+        "rosehips",
+        "蔷薇果",
+        "marionberry",
+        "marionberries",
+        "马里恩莓",
+        "red berry",
+        "red berries",
+        "红莓",
+        "strawberries",
+        "blueberries",
+        "藍莓",
+        "樹莓",
+        "黑加侖"
+      ],
+      "fruit.citrus": [
+        "citrus",
+        "orange",
+        "tangerine",
+        "mandarin",
+        "lemon",
+        "lime",
+        "grapefruit",
+        "pomelo",
+        "bergamot",
+        "marmalade",
+        "柑橘",
+        "橙",
+        "橘",
+        "柚",
+        "柠檬",
+        "青柠",
+        "佛手柑",
+        "bergamot orange",
+        "香柠檬",
+        "calamondin",
+        "calamondins",
+        "calamansi",
+        "kalamansi",
+        "musk lime",
+        "musk limes",
+        "四季橘",
+        "chinotto",
+        "myrtle-leaf orange",
+        "奇诺托橙",
+        "citrange",
+        "citranges",
+        "枳橙",
+        "citron",
+        "citrons",
+        "香橼",
+        "clementine",
+        "clementines",
+        "克莱门氏小柑桔",
+        "grapefruits",
+        "葡萄柚",
+        "西柚",
+        "kumquat",
+        "kumquats",
+        "金橘",
+        "金桔",
+        "limequat",
+        "limequats",
+        "莱姆金桔",
+        "orangequat",
+        "orangequats",
+        "橙金桔",
+        "satsuma",
+        "satsumas",
+        "温州蜜桔",
+        "seville orange",
+        "seville oranges",
+        "sour orange",
+        "sour oranges",
+        "酸橙",
+        "sweet orange",
+        "sweet oranges",
+        "blood orange",
+        "blood oranges",
+        "oranges",
+        "甜橙",
+        "血橙",
+        "橙子",
+        "tangelo",
+        "tangelos",
+        "ugli",
+        "uglis",
+        "橘柚",
+        "桔柚",
+        "tangerines",
+        "蜜橘",
+        "橘子",
+        "tangor",
+        "tangors",
+        "桔橙",
+        "candied orange peel",
+        "蜜饯橙皮",
+        "pomelos",
+        "pummelo",
+        "pummelos",
+        "文旦",
+        "文旦柚",
+        "柚子",
+        "檸檬",
+        "lemons",
+        "橙肉"
+      ],
+      "fruit.dried": [
+        "raisin",
+        "dried",
+        "date",
+        "prune",
+        "fruit leather",
+        "fig",
+        "figs",
+        "果干",
+        "葡萄干",
+        "椰枣",
+        "西梅",
+        "无花果",
+        "dates",
+        "棕枣",
+        "葡萄乾",
+        "raisins",
+        "無花果"
+      ],
+      "fruit.grape": [
+        "grape",
+        "grapes",
+        "concord",
+        "wine",
+        "champagne",
+        "葡萄",
+        "葡萄酒",
+        "红酒",
+        "香槟",
+        "dessert grape",
+        "dessert grapes",
+        "甜食葡萄",
+        "table grape",
+        "table grapes",
+        "鲜葡萄",
+        "wine grape",
+        "wine grapes",
+        "酿酒葡萄"
+      ],
+      "fruit.melon": [
+        "melon",
+        "honeydew",
+        "watermelon",
+        "rock melon",
+        "哈密瓜",
+        "甜瓜",
+        "西瓜",
+        "cantaloupe",
+        "cantaloupes",
+        "香瓜",
+        "muskmelon",
+        "muskmelons",
+        "糙皮甜瓜",
+        "honeydew melon",
+        "honeydew melons",
+        "冬甜瓜"
+      ],
+      "fruit.pome": [
+        "apple",
+        "pear",
+        "苹果",
+        "梨",
+        "quince",
+        "quinces",
+        "榅桲",
+        "蘋果"
+      ],
+      "fruit.stone": [
+        "peach",
+        "apricot",
+        "nectarine",
+        "plum",
+        "cherry",
+        "loquat",
+        "stone fruit",
+        "stonefruit",
+        "桃",
+        "杏",
+        "李",
+        "布林",
+        "樱桃",
+        "枇杷",
+        "sour cherry",
+        "sour cherries",
+        "酸樱桃",
+        "sweet cherry",
+        "sweet cherries",
+        "甜樱桃",
+        "apricots",
+        "杏子",
+        "peaches",
+        "yellow peach",
+        "white peach",
+        "桃子",
+        "黄桃",
+        "白桃",
+        "plums",
+        "damson",
+        "damsons",
+        "greengage",
+        "greengages",
+        "李子",
+        "西洋李子",
+        "青梅",
+        "sloe",
+        "sloes",
+        "blackthorn fruit",
+        "黑刺李果",
+        "ripe stone fruit",
+        "成熟核果",
+        "stone fruits",
+        "核果",
+        "核果类",
+        "水蜜桃",
+        "水蜜桃莉",
+        "杏儿",
+        "杏桃",
+        "櫻桃",
+        "车厘子",
+        "車厘子",
+        "cherries",
+        "黃桃"
+      ],
+      "fruit.tropical": [
+        "mango",
+        "pineapple",
+        "passionfruit",
+        "passion fruit",
+        "guava",
+        "lychee",
+        "papaya",
+        "granadilla",
+        "kiwi",
+        "kiwi fruit",
+        "kiwifruit",
+        "tropical",
+        "芒果",
+        "菠萝",
+        "百香果",
+        "番石榴",
+        "荔枝",
+        "木瓜",
+        "猕猴桃",
+        "獼猴桃",
+        "奇异果",
+        "奇異果",
+        "热带水果",
+        "ackee",
+        "ackees",
+        "achee",
+        "akee apple",
+        "阿开木",
+        "banana",
+        "bananas",
+        "香蕉",
+        "breadfruit",
+        "breadfruits",
+        "面包果",
+        "cactus pear",
+        "cactus pears",
+        "prickly pear",
+        "prickly pears",
+        "仙人掌果",
+        "carambola",
+        "carambolas",
+        "star fruit",
+        "starfruit",
+        "五敛子",
+        "洋桃",
+        "杨桃",
+        "cherimoya",
+        "cherimoyas",
+        "南美番荔枝",
+        "dragon fruit",
+        "dragon fruits",
+        "pitaya",
+        "pitahaya",
+        "strawberry pear",
+        "火龙果",
+        "durian",
+        "durians",
+        "榴莲",
+        "榴莲果",
+        "jackfruit",
+        "jackfruits",
+        "jakfruit",
+        "菠萝蜜",
+        "kiwifruits",
+        "chinese gooseberry",
+        "longan",
+        "longans",
+        "longanberry",
+        "longanberries",
+        "dragon's eye",
+        "龙眼",
+        "lucuma",
+        "lucumas",
+        "蛋黄果",
+        "mangosteen",
+        "mangosteens",
+        "山竹",
+        "倒捻子",
+        "papayas",
+        "番木瓜",
+        "passion fruits",
+        "鸡蛋果",
+        "西番莲果",
+        "pawpaw",
+        "pawpaws",
+        "papaw",
+        "泡泡果",
+        "rambutan",
+        "rambutans",
+        "红毛丹",
+        "pineapples",
+        "菠蘿",
+        "凤梨",
+        "鳳梨",
+        "罗望子",
+        "羅望子",
+        "酸角",
+        "tamarind",
+        "tamarinds",
+        "黄皮果",
+        "黃皮果",
+        "wampee",
+        "wampi",
+        "lychees",
+        "litchi",
+        "litchis",
+        "西番蓮果"
+      ],
+      "spice_herbal": [
+        "spice",
+        "spices",
+        "herbal",
+        "eucalyptus",
+        "anise",
+        "lemon balm",
+        "baking spices",
+        "cardamom",
+        "mint",
+        "peppermint",
+        "spearmint",
+        "fig leaf",
+        "fig leaves",
+        "香料",
+        "草本",
+        "桉树",
+        "八角",
+        "豆蔻",
+        "薄荷",
+        "无花果叶",
+        "lemon grass",
+        "lemongrass",
+        "柠檬草",
+        "香茅",
+        "ginger",
+        "姜",
+        "生姜",
+        "黄姜",
+        "甜黄姜",
+        "檸檬草",
+        "無花果葉"
+      ],
+      "sweet.browning": [
+        "honey",
+        "sugar",
+        "caramel",
+        "molasses",
+        "toffee",
+        "brown sugar",
+        "jam",
+        "vanilla",
+        "sweet",
+        "wafer",
+        "candy",
+        "fudge",
+        "蜂蜜",
+        "红糖",
+        "黑糖",
+        "焦糖",
+        "果酱",
+        "香草",
+        "甜",
+        "蔗糖",
+        "甘蔗糖",
+        "甘蔗蔗糖"
+      ],
+      "tea": [
+        "tea",
+        "earl grey",
+        "pu'er",
+        "puer",
+        "black tea",
+        "green tea",
+        "oolong",
+        "红茶",
+        "绿茶",
+        "伯爵茶",
+        "普洱",
+        "熟普",
+        "乌龙",
+        "白茶",
+        "玫瑰茶",
+        "sencha",
+        "煎茶",
+        "龙井",
+        "龍井",
+        "longjing",
+        "dragon well tea",
+        "烏龍茶",
+        "紅茶",
+        "綠茶"
+      ]
+    },
+    "quality_terms": {
+      "acid_sweet_balance_positive": [
+        "acid-sweet",
+        "sweet acidity",
+        "酸甜",
+        "balanced acidity"
+      ],
+      "brew_variability": [
+        "not as good",
+        "没有昨天",
+        "worse"
+      ],
+      "brightness_positive": [
+        "bright",
+        "crisp",
+        "refreshing acidity",
+        "明亮"
+      ],
+      "clarity_positive": [
+        "clear",
+        "clarity",
+        "defined",
+        "obvious",
+        "明显",
+        "清晰"
+      ],
+      "cleanliness_positive": [
+        "clean",
+        "干净",
+        "没有发酵"
+      ],
+      "complexity_positive": [
+        "complex",
+        "complexity",
+        "复杂"
+      ],
+      "creaminess": [
+        "creamy",
+        "cream",
+        "奶油"
+      ],
+      "delicacy_positive": [
+        "delicate",
+        "精致"
+      ],
+      "fermentation_clean_positive": [
+        "no ferment",
+        "没有发酵",
+        "controlled fermentation"
+      ],
+      "juiciness_positive": [
+        "juicy",
+        "juice",
+        "juice-like",
+        "juicy mouthfeel",
+        "多汁",
+        "果汁感"
+      ]
+    },
+    "matching": "NFKC lowercase; ASCII word boundaries; one-character CJK whole-descriptor only; longer CJK substring"
+  },
+  "scoring": {
+    "rating_scale": {
+      "min": 0.0,
+      "max": 3.0
+    },
+    "fit_weights": {
+      "sensory": 0.75,
+      "origin": 0.15,
+      "process": 0.1
+    },
+    "unknown_fit": 50.0,
+    "quality_bonus": {
+      "cap": 0.0,
+      "signals": {}
+    },
+    "top_tier_bonus": {
+      "per_family": 2.5,
+      "cap": 5.0
+    },
+    "estate_signature_bonus": {
+      "cap": 4.0,
+      "rules": [
+        {
+          "id": "finca_deborah_panama_gesha",
+          "label": "Finca Deborah × Panama Gesha",
+          "origins": [
+            "Panama"
+          ],
+          "estate_aliases": [
+            "finca deborah",
+            "deborah estate",
+            "黛博拉庄园",
+            "黛博拉"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 3.0
+        },
+        {
+          "id": "cgle_cerro_azul_colombia_gesha",
+          "label": "CGLE Cerro Azul × Colombia Gesha",
+          "origins": [
+            "Colombia"
+          ],
+          "estate_aliases": [
+            "cerro azul",
+            "finca cerro azul"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "cgle_las_margaritas_sudan_rume",
+          "label": "CGLE Las Margaritas × Sudan Rume",
+          "origins": [
+            "Colombia"
+          ],
+          "estate_aliases": [
+            "las margaritas",
+            "las margaritas farm"
+          ],
+          "variety_aliases": [
+            "sudan rume",
+            "苏丹汝梅",
+            "苏丹鲁梅"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "hacienda_la_esmeralda_panama_gesha",
+          "label": "Hacienda La Esmeralda × Panama Gesha",
+          "origins": [
+            "Panama"
+          ],
+          "estate_aliases": [
+            "hacienda la esmeralda",
+            "finca esmeralda",
+            "翡翠庄园"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "lamastus_panama_gesha",
+          "label": "Lamastus/Elida/Luito × Panama Gesha",
+          "origins": [
+            "Panama"
+          ],
+          "estate_aliases": [
+            "lamastus family estates",
+            "elida estate",
+            "luito estate"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "finca_el_injerto_signature",
+          "label": "Finca El Injerto × Pacamara/Gesha",
+          "origins": [
+            "Guatemala"
+          ],
+          "estate_aliases": [
+            "finca el injerto",
+            "el injerto"
+          ],
+          "variety_aliases": [
+            "pacamara",
+            "gesha",
+            "geisha",
+            "帕卡马拉",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "gesha_village_ethiopia_gesha",
+          "label": "Gesha Village × Ethiopia Gesha",
+          "origins": [
+            "Ethiopia"
+          ],
+          "estate_aliases": [
+            "gesha village",
+            "瑰夏村"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        },
+        {
+          "id": "ninety_plus_gesha",
+          "label": "Ninety Plus × Gesha",
+          "origins": [
+            "Panama",
+            "Ethiopia"
+          ],
+          "estate_aliases": [
+            "ninety plus",
+            "ninetyplus",
+            "gesha estates",
+            "barú estates"
+          ],
+          "variety_aliases": [
+            "gesha",
+            "geisha",
+            "瑰夏"
+          ],
+          "bonus": 4.0
+        }
+      ]
+    },
+    "roaster_bonus": {
+      "scale": 0.09,
+      "cap": 3.0
+    },
+    "novelty": {
+      "weights": {
+        "category": 0.5,
+        "origin": 0.25,
+        "process": 0.25
+      },
+      "category_full_familiarity_observations": 6,
+      "origin_familiarity": {
+        "known": 80.0,
+        "unknown": 10.0
+      },
+      "process_familiarity": {
+        "known": 80.0,
+        "unknown": 20.0
+      }
+    },
+    "frontier": {
+      "min_fit": 60.0,
+      "novelty_weight": 0.55,
+      "fit_weight": 0.45,
+      "min_top_tier_count": 3,
+      "min_category_observations": 6
+    },
+    "near_tie_fit_delta": 1.5,
+    "history": {
+      "mode": "unavailable_without_private",
+      "fit_bonus": null,
+      "novelty_penalty": null
+    }
+  },
+  "profile_id": "5f8b61f02d3a3a71e6ad33877dd477e8294f2cbc0a487351e8861eb0135c5f29",
+  "lexicon_version": "b1f40b44817db23c2cf15e4a17abb0310502c903d008231f9642943dd0c0d67d"
+}

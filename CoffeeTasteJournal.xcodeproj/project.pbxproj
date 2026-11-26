@@ -14,32 +14,41 @@
 		2ED967C0EA84FB71FD44C0C0 /* CoffeeJournalCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E79D9D696793778849E26A2A /* CoffeeJournalCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		39664569A5E77DCC08ECBFFC /* BeanExplorerSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93BB470D2BF9E1DB96EF2865 /* BeanExplorerSessionTests.swift */; };
 		3BFD17CD96333496B75D0E2F /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59B473D256F72C6846449513 /* JournalView.swift */; };
-		3BFD17CD96333496B75D0E30 /* MavoBluetoothManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59B473D256F72C6846449514 /* MavoBluetoothManager.swift */; };
+		40B58CEFEBE92F251C35C8FE /* profile-canonical.json in Resources */ = {isa = PBXBuildFile; fileRef = F4B1DFDA1E09B3F77CFAD2B1 /* profile-canonical.json */; };
 		4525497F37A250486BE18776 /* FlavorArtworkGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E61B559DDD1BB4811A81CAF0 /* FlavorArtworkGenerator.swift */; };
 		4845B0B0E7E5A2886ECD3C18 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 827CD71C5A60AF95298DB254 /* manifest.json */; };
-		4A9C1E7B8F204C3DA51B6601 /* profile-canonical.json in Resources */ = {isa = PBXBuildFile; fileRef = 4A9C1E7B8F204C3DA51B6602 /* profile-canonical.json */; };
 		4C59835C1CF30D4932B52E44 /* PersonalTasteProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8DC5096033EBBAA69ACFEE5 /* PersonalTasteProfile.swift */; };
+		4C62CCDA6B21F7076943F465 /* CoffeeDescriptorNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6FEB7BB8BE50890CF91E62 /* CoffeeDescriptorNormalizer.swift */; };
+		66F637083B722D2FD1036BFE /* DrinkingWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0552E7EAF1FD69389243D9 /* DrinkingWindow.swift */; };
 		6765BE814F5551972EE01656 /* BeanExplorerGeneratedContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C9E99F54E7734C54CB5A424 /* BeanExplorerGeneratedContract.swift */; };
+		6901C1595CF1B2214C26CD8A /* DiscoverScanLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B5DBDDB79F9A8B84D83DC80 /* DiscoverScanLog.swift */; };
 		6AD19C9F1E48E948B84F079B /* CoffeeJournalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A85B3E331AC522746F2FAA6 /* CoffeeJournalStore.swift */; };
 		725CB63194D514E7090F6D32 /* TasteInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC1FC6D5839278326905BCC /* TasteInsights.swift */; };
+		734D29EB666DD189CD8803D8 /* LearnedFlavorCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524B172201E11370E5213FD2 /* LearnedFlavorCache.swift */; };
 		78332B15C33DDEDE62B6DE0D /* BeanExplorerExtraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FBB60289F46855866D162D /* BeanExplorerExtraction.swift */; };
 		7E84328F8BFD3A759F438A90 /* BeanExplorerExtractionContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = AACEE583B525AD462A7ECB93 /* BeanExplorerExtractionContract.swift */; };
 		8721416473F6A58AA3947C18 /* BeanExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFF24AD8709E604DE603D9D9 /* BeanExplorerView.swift */; };
-		A1B2C3D4E5F60718293A4B5C /* DiscoverScanLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C6D /* DiscoverScanLog.swift */; };
-		27984BEA1ACC407D81798711 /* CoffeeDescriptorNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607DDACB7DC0463BB9851532 /* CoffeeDescriptorNormalizer.swift */; };
 		9135DF14CF6044BC1161E397 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 733D90120682C6DDB93A8F77 /* Models.swift */; };
+		92D1A36BCD11E65D05BDBF4E /* DrinkingWindowAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA3D7980BAC8924CAA0A50D2 /* DrinkingWindowAppTests.swift */; };
 		94BD2C9AC025200EA2F5C64E /* BagPhotoScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B92F6180AC390F19A8E032C /* BagPhotoScanner.swift */; };
 		94BF4024C5B77D8BCF8699FB /* CoffeeJournalCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E79D9D696793778849E26A2A /* CoffeeJournalCore.framework */; };
+		955734C7DCB0E01F7D01B29D /* MavoBluetoothManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F38C2F80E9473B64E48610 /* MavoBluetoothManager.swift */; };
 		9F6FCA7A818F308CD7E8DE2E /* CoffeeJournalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD85A1953754840B868C27C /* CoffeeJournalApp.swift */; };
 		A4210475EDB7227834678EF1 /* BeanExplorerSessionPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D7125370741C01EC1F009B /* BeanExplorerSessionPersistenceTests.swift */; };
 		A4B51F377B8ECB14CA1022DC /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 005D53A8E210D637797E209D /* SampleData.swift */; };
 		A53BD5634E7862C1EE6AD9E5 /* profile-parity-fixtures.json in Resources */ = {isa = PBXBuildFile; fileRef = 990D8C6D05AD3A905BD39591 /* profile-parity-fixtures.json */; };
+		A5BC87DF76E82E533A17B1E5 /* DrinkingWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30479A5A05DA16778D88D6C /* DrinkingWindowTests.swift */; };
 		ABDED25F186FD14CF68AB8FE /* CoffeeJournalCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EDB166C375F46DBD7DEF3A8 /* CoffeeJournalCoreTests.swift */; };
 		B092399710FEDDB8A7790426 /* BeanExplorerProfileResourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D366FEACA799D9F1C3F0DBE /* BeanExplorerProfileResourceTests.swift */; };
 		B7EE412D176B877FC5525763 /* BeanExplorerPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43823121429BCF43F9701ED7 /* BeanExplorerPersistence.swift */; };
+		C4028B6CA9341FED23EE210E /* LiveTasteProfileBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916F474CB3C15A7E7BDB9CE5 /* LiveTasteProfileBuilder.swift */; };
 		CD0983AB0C9C8398D8ABE996 /* ArkSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7088610246FAC0012BEAD2A /* ArkSupport.swift */; };
+		CE7E45FA46B0156F88D26FF5 /* drinking-guidance.json in Resources */ = {isa = PBXBuildFile; fileRef = 8F3DC5C433CEE50843785947 /* drinking-guidance.json */; };
 		D509C23F94FB510DD1D0354A /* BagPhotoScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8B1D26885E2CD34475568C /* BagPhotoScannerTests.swift */; };
 		DCFE8FB1348B2F795FE9A791 /* CoffeeJournalCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E79D9D696793778849E26A2A /* CoffeeJournalCore.framework */; };
+		E711C0F89D58797E0D6969B6 /* DrinkingWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4477D965E722C3C9B76E118 /* DrinkingWindowView.swift */; };
+		E9371FB3681EF41DC409D45F /* PairwiseDuelSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33E546553D5F26086F86F321 /* PairwiseDuelSheet.swift */; };
+		EAA65FF2BF90E02F6F327030 /* PairwiseRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71B9DB478F857BD59BFE5911 /* PairwiseRanker.swift */; };
 		EFD2D5D8D44B98309A571DD7 /* TasteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87171CD88E94F2FD1D8B6EE0 /* TasteView.swift */; };
 		F0F7F6726A4FA016C215DFED /* profile-prior.json in Resources */ = {isa = PBXBuildFile; fileRef = E0B0D1D8BA82E2619F6466BD /* profile-prior.json */; };
 		F5F397B61BCE9031F7905C45 /* BeanExplorerScoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C406BA5EED8E9D241C027BF3 /* BeanExplorerScoring.swift */; };
@@ -106,38 +115,47 @@
 		19FBB60289F46855866D162D /* BeanExplorerExtraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerExtraction.swift; sourceTree = "<group>"; };
 		264DF502E7CE6ADF61FC929C /* BagPhotoLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagPhotoLibrary.swift; sourceTree = "<group>"; };
 		2A85B3E331AC522746F2FAA6 /* CoffeeJournalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoffeeJournalStore.swift; sourceTree = "<group>"; };
+		33E546553D5F26086F86F321 /* PairwiseDuelSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairwiseDuelSheet.swift; sourceTree = "<group>"; };
 		3495166DECA9E130727E554F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		43823121429BCF43F9701ED7 /* BeanExplorerPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerPersistence.swift; sourceTree = "<group>"; };
+		524B172201E11370E5213FD2 /* LearnedFlavorCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnedFlavorCache.swift; sourceTree = "<group>"; };
 		59B473D256F72C6846449513 /* JournalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalView.swift; sourceTree = "<group>"; };
-		59B473D256F72C6846449514 /* MavoBluetoothManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MavoBluetoothManager.swift; sourceTree = "<group>"; };
+		60F38C2F80E9473B64E48610 /* MavoBluetoothManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MavoBluetoothManager.swift; sourceTree = "<group>"; };
 		6636D643B05C92D53B399038 /* BeansView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeansView.swift; sourceTree = "<group>"; };
 		676CE3779DC28DDAB09CCF6F /* CoffeeJournalAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CoffeeJournalAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6B5DBDDB79F9A8B84D83DC80 /* DiscoverScanLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverScanLog.swift; sourceTree = "<group>"; };
 		6B92F6180AC390F19A8E032C /* BagPhotoScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagPhotoScanner.swift; sourceTree = "<group>"; };
 		6E8B1D26885E2CD34475568C /* BagPhotoScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagPhotoScannerTests.swift; sourceTree = "<group>"; };
+		71B9DB478F857BD59BFE5911 /* PairwiseRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairwiseRanker.swift; sourceTree = "<group>"; };
 		733D90120682C6DDB93A8F77 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		7D366FEACA799D9F1C3F0DBE /* BeanExplorerProfileResourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerProfileResourceTests.swift; sourceTree = "<group>"; };
 		7EDB166C375F46DBD7DEF3A8 /* CoffeeJournalCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoffeeJournalCoreTests.swift; sourceTree = "<group>"; };
 		827CD71C5A60AF95298DB254 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
-		4A9C1E7B8F204C3DA51B6602 /* profile-canonical.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "profile-canonical.json"; sourceTree = "<group>"; };
 		87171CD88E94F2FD1D8B6EE0 /* TasteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteView.swift; sourceTree = "<group>"; };
 		88AF5DFDC530AB680D498F5C /* BeanExplorerSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerSession.swift; sourceTree = "<group>"; };
+		8F3DC5C433CEE50843785947 /* drinking-guidance.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "drinking-guidance.json"; sourceTree = "<group>"; };
+		916F474CB3C15A7E7BDB9CE5 /* LiveTasteProfileBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTasteProfileBuilder.swift; sourceTree = "<group>"; };
 		93BB470D2BF9E1DB96EF2865 /* BeanExplorerSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerSessionTests.swift; sourceTree = "<group>"; };
 		95A6EB8BD0EDA0A804CCF927 /* FlavorArtworkBackgroundCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlavorArtworkBackgroundCoordinator.swift; sourceTree = "<group>"; };
 		990D8C6D05AD3A905BD39591 /* profile-parity-fixtures.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "profile-parity-fixtures.json"; sourceTree = "<group>"; };
+		A30479A5A05DA16778D88D6C /* DrinkingWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkingWindowTests.swift; sourceTree = "<group>"; };
 		A5D7125370741C01EC1F009B /* BeanExplorerSessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerSessionPersistenceTests.swift; sourceTree = "<group>"; };
 		AACEE583B525AD462A7ECB93 /* BeanExplorerExtractionContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerExtractionContract.swift; sourceTree = "<group>"; };
+		AB6FEB7BB8BE50890CF91E62 /* CoffeeDescriptorNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoffeeDescriptorNormalizer.swift; sourceTree = "<group>"; };
+		B4477D965E722C3C9B76E118 /* DrinkingWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkingWindowView.swift; sourceTree = "<group>"; };
 		B8DC5096033EBBAA69ACFEE5 /* PersonalTasteProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalTasteProfile.swift; sourceTree = "<group>"; };
+		BA3D7980BAC8924CAA0A50D2 /* DrinkingWindowAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkingWindowAppTests.swift; sourceTree = "<group>"; };
+		BB0552E7EAF1FD69389243D9 /* DrinkingWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkingWindow.swift; sourceTree = "<group>"; };
 		BDD85A1953754840B868C27C /* CoffeeJournalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoffeeJournalApp.swift; sourceTree = "<group>"; };
 		BFD61E103F07D9B048CD02ED /* CoffeeJournalCoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CoffeeJournalCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C406BA5EED8E9D241C027BF3 /* BeanExplorerScoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerScoring.swift; sourceTree = "<group>"; };
 		CCE602F5F55B2FB8CC287ECE /* BeanExplorerProfileResource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerProfileResource.swift; sourceTree = "<group>"; };
 		DFF24AD8709E604DE603D9D9 /* BeanExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerView.swift; sourceTree = "<group>"; };
-		B2C3D4E5F60718293A4B5C6D /* DiscoverScanLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverScanLog.swift; sourceTree = "<group>"; };
-		607DDACB7DC0463BB9851532 /* CoffeeDescriptorNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoffeeDescriptorNormalizer.swift; sourceTree = "<group>"; };
 		E0B0D1D8BA82E2619F6466BD /* profile-prior.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "profile-prior.json"; sourceTree = "<group>"; };
 		E138423FDB9840E15596526B /* BeanExplorerScoringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeanExplorerScoringTests.swift; sourceTree = "<group>"; };
 		E61B559DDD1BB4811A81CAF0 /* FlavorArtworkGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlavorArtworkGenerator.swift; sourceTree = "<group>"; };
 		E79D9D696793778849E26A2A /* CoffeeJournalCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = CoffeeJournalCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F4B1DFDA1E09B3F77CFAD2B1 /* profile-canonical.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "profile-canonical.json"; sourceTree = "<group>"; };
 		F7088610246FAC0012BEAD2A /* ArkSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArkSupport.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -180,7 +198,10 @@
 				C406BA5EED8E9D241C027BF3 /* BeanExplorerScoring.swift */,
 				88AF5DFDC530AB680D498F5C /* BeanExplorerSession.swift */,
 				2A85B3E331AC522746F2FAA6 /* CoffeeJournalStore.swift */,
+				BB0552E7EAF1FD69389243D9 /* DrinkingWindow.swift */,
+				916F474CB3C15A7E7BDB9CE5 /* LiveTasteProfileBuilder.swift */,
 				733D90120682C6DDB93A8F77 /* Models.swift */,
+				71B9DB478F857BD59BFE5911 /* PairwiseRanker.swift */,
 				005D53A8E210D637797E209D /* SampleData.swift */,
 				0AC1FC6D5839278326905BCC /* TasteInsights.swift */,
 			);
@@ -193,6 +214,7 @@
 			children = (
 				6DEEC913FC40E64F696CD864 /* TasteProfile */,
 				3495166DECA9E130727E554F /* Assets.xcassets */,
+				8F3DC5C433CEE50843785947 /* drinking-guidance.json */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -201,7 +223,7 @@
 			isa = PBXGroup;
 			children = (
 				827CD71C5A60AF95298DB254 /* manifest.json */,
-				4A9C1E7B8F204C3DA51B6602 /* profile-canonical.json */,
+				F4B1DFDA1E09B3F77CFAD2B1 /* profile-canonical.json */,
 				990D8C6D05AD3A905BD39591 /* profile-parity-fixtures.json */,
 				E0B0D1D8BA82E2619F6466BD /* profile-prior.json */,
 			);
@@ -215,6 +237,7 @@
 				A5D7125370741C01EC1F009B /* BeanExplorerSessionPersistenceTests.swift */,
 				93BB470D2BF9E1DB96EF2865 /* BeanExplorerSessionTests.swift */,
 				7EDB166C375F46DBD7DEF3A8 /* CoffeeJournalCoreTests.swift */,
+				A30479A5A05DA16778D88D6C /* DrinkingWindowTests.swift */,
 			);
 			name = CoffeeJournalCoreTests;
 			path = Tests/CoffeeJournalCoreTests;
@@ -225,6 +248,7 @@
 			children = (
 				6E8B1D26885E2CD34475568C /* BagPhotoScannerTests.swift */,
 				7D366FEACA799D9F1C3F0DBE /* BeanExplorerProfileResourceTests.swift */,
+				BA3D7980BAC8924CAA0A50D2 /* DrinkingWindowAppTests.swift */,
 			);
 			name = CoffeeJournalAppTests;
 			path = Tests/CoffeeJournalAppTests;
@@ -240,15 +264,18 @@
 				0C9E99F54E7734C54CB5A424 /* BeanExplorerGeneratedContract.swift */,
 				43823121429BCF43F9701ED7 /* BeanExplorerPersistence.swift */,
 				CCE602F5F55B2FB8CC287ECE /* BeanExplorerProfileResource.swift */,
-				B2C3D4E5F60718293A4B5C6D /* DiscoverScanLog.swift */,
 				DFF24AD8709E604DE603D9D9 /* BeanExplorerView.swift */,
-				607DDACB7DC0463BB9851532 /* CoffeeDescriptorNormalizer.swift */,
 				6636D643B05C92D53B399038 /* BeansView.swift */,
+				AB6FEB7BB8BE50890CF91E62 /* CoffeeDescriptorNormalizer.swift */,
 				BDD85A1953754840B868C27C /* CoffeeJournalApp.swift */,
+				6B5DBDDB79F9A8B84D83DC80 /* DiscoverScanLog.swift */,
+				B4477D965E722C3C9B76E118 /* DrinkingWindowView.swift */,
 				95A6EB8BD0EDA0A804CCF927 /* FlavorArtworkBackgroundCoordinator.swift */,
 				E61B559DDD1BB4811A81CAF0 /* FlavorArtworkGenerator.swift */,
 				59B473D256F72C6846449513 /* JournalView.swift */,
-				59B473D256F72C6846449514 /* MavoBluetoothManager.swift */,
+				524B172201E11370E5213FD2 /* LearnedFlavorCache.swift */,
+				60F38C2F80E9473B64E48610 /* MavoBluetoothManager.swift */,
+				33E546553D5F26086F86F321 /* PairwiseDuelSheet.swift */,
 				B8DC5096033EBBAA69ACFEE5 /* PersonalTasteProfile.swift */,
 				87171CD88E94F2FD1D8B6EE0 /* TasteView.swift */,
 			);
@@ -387,10 +414,10 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				6E877B1117CB20298A9251D8 /* CoffeeJournalApp */,
-				30477AA26AC874F83241F118 /* CoffeeJournalAppTests */,
 				AC8FF142B9DD04EDE7F30757 /* CoffeeJournalCore */,
+				6E877B1117CB20298A9251D8 /* CoffeeJournalApp */,
 				44B3B166A3F728475EC5D2D0 /* CoffeeJournalCoreTests */,
+				30477AA26AC874F83241F118 /* CoffeeJournalAppTests */,
 			);
 		};
 /* End PBXProject section */
@@ -401,8 +428,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				FC25AB7551275323E9089B00 /* Assets.xcassets in Resources */,
+				CE7E45FA46B0156F88D26FF5 /* drinking-guidance.json in Resources */,
 				4845B0B0E7E5A2886ECD3C18 /* manifest.json in Resources */,
-				4A9C1E7B8F204C3DA51B6601 /* profile-canonical.json in Resources */,
+				40B58CEFEBE92F251C35C8FE /* profile-canonical.json in Resources */,
 				A53BD5634E7862C1EE6AD9E5 /* profile-parity-fixtures.json in Resources */,
 				F0F7F6726A4FA016C215DFED /* profile-prior.json in Resources */,
 			);
@@ -420,7 +448,10 @@
 				F5F397B61BCE9031F7905C45 /* BeanExplorerScoring.swift in Sources */,
 				1C654F162B853BF82F011301 /* BeanExplorerSession.swift in Sources */,
 				6AD19C9F1E48E948B84F079B /* CoffeeJournalStore.swift in Sources */,
+				66F637083B722D2FD1036BFE /* DrinkingWindow.swift in Sources */,
+				C4028B6CA9341FED23EE210E /* LiveTasteProfileBuilder.swift in Sources */,
 				9135DF14CF6044BC1161E397 /* Models.swift in Sources */,
+				EAA65FF2BF90E02F6F327030 /* PairwiseRanker.swift in Sources */,
 				A4B51F377B8ECB14CA1022DC /* SampleData.swift in Sources */,
 				725CB63194D514E7090F6D32 /* TasteInsights.swift in Sources */,
 			);
@@ -432,6 +463,7 @@
 			files = (
 				D509C23F94FB510DD1D0354A /* BagPhotoScannerTests.swift in Sources */,
 				B092399710FEDDB8A7790426 /* BeanExplorerProfileResourceTests.swift in Sources */,
+				92D1A36BCD11E65D05BDBF4E /* DrinkingWindowAppTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -445,15 +477,18 @@
 				6765BE814F5551972EE01656 /* BeanExplorerGeneratedContract.swift in Sources */,
 				B7EE412D176B877FC5525763 /* BeanExplorerPersistence.swift in Sources */,
 				FD05B62F4482EEC41CD68761 /* BeanExplorerProfileResource.swift in Sources */,
-				A1B2C3D4E5F60718293A4B5C /* DiscoverScanLog.swift in Sources */,
 				8721416473F6A58AA3947C18 /* BeanExplorerView.swift in Sources */,
-				27984BEA1ACC407D81798711 /* CoffeeDescriptorNormalizer.swift in Sources */,
 				F7676B67938894F4F2E42F18 /* BeansView.swift in Sources */,
+				4C62CCDA6B21F7076943F465 /* CoffeeDescriptorNormalizer.swift in Sources */,
 				9F6FCA7A818F308CD7E8DE2E /* CoffeeJournalApp.swift in Sources */,
+				6901C1595CF1B2214C26CD8A /* DiscoverScanLog.swift in Sources */,
+				E711C0F89D58797E0D6969B6 /* DrinkingWindowView.swift in Sources */,
 				2E8CF66938A130F02BB7A58E /* FlavorArtworkBackgroundCoordinator.swift in Sources */,
 				4525497F37A250486BE18776 /* FlavorArtworkGenerator.swift in Sources */,
 				3BFD17CD96333496B75D0E2F /* JournalView.swift in Sources */,
-				3BFD17CD96333496B75D0E30 /* MavoBluetoothManager.swift in Sources */,
+				734D29EB666DD189CD8803D8 /* LearnedFlavorCache.swift in Sources */,
+				955734C7DCB0E01F7D01B29D /* MavoBluetoothManager.swift in Sources */,
+				E9371FB3681EF41DC409D45F /* PairwiseDuelSheet.swift in Sources */,
 				4C59835C1CF30D4932B52E44 /* PersonalTasteProfile.swift in Sources */,
 				EFD2D5D8D44B98309A571DD7 /* TasteView.swift in Sources */,
 			);
@@ -467,6 +502,7 @@
 				A4210475EDB7227834678EF1 /* BeanExplorerSessionPersistenceTests.swift in Sources */,
 				39664569A5E77DCC08ECBFFC /* BeanExplorerSessionTests.swift in Sources */,
 				ABDED25F186FD14CF68AB8FE /* CoffeeJournalCoreTests.swift in Sources */,
+				A5BC87DF76E82E533A17B1E5 /* DrinkingWindowTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -14,13 +14,14 @@ enum FlavorArtworkError: LocalizedError {
     case imageWriteFailed
     case staleRequest
     case requestFailed(String)
+    case requestRejected(String)
 
     var errorDescription: String? {
         switch self {
         case .missingAPIKey:
-            return "Ark API key is not configured."
+            return "The artwork API key is not configured."
         case .invalidResponse:
-            return "Ark returned an unreadable image response."
+            return "The artwork API returned an unreadable image response."
         case .imageDownloadFailed:
             return "Generated image could not be downloaded."
         case .imageDecodeFailed:
@@ -29,7 +30,7 @@ enum FlavorArtworkError: LocalizedError {
             return "Generated image variants could not be saved."
         case .staleRequest:
             return "A newer artwork request replaced this one."
-        case .requestFailed(let message):
+        case .requestFailed(let message), .requestRejected(let message):
             return message
         }
     }
@@ -38,7 +39,7 @@ enum FlavorArtworkError: LocalizedError {
         switch self {
         case .imageDownloadFailed, .requestFailed:
             return true
-        case .missingAPIKey, .invalidResponse, .imageDecodeFailed, .imageWriteFailed, .staleRequest:
+        case .missingAPIKey, .invalidResponse, .imageDecodeFailed, .imageWriteFailed, .staleRequest, .requestRejected:
             return false
         }
     }
@@ -50,8 +51,6 @@ struct FlavorArtworkGenerator {
         "1b02e168659fe8f6e6e411f1", // SEY Alo: opaque milk-coffee appearance
         "a74f128900a8f3a67e60a52b"  // ALO LOT-2: opaque milk-coffee appearance
     ]
-    private let defaultModel = "doubao-seedream-5-0-260128"
-    private let defaultBaseURL = URL(string: "https://ark.cn-beijing.volces.com/api/v3")!
 
     func identity(for coffee: Coffee) throws -> FlavorArtworkGenerationIdentity {
         let credentials = try credentials()
@@ -121,18 +120,8 @@ struct FlavorArtworkGenerator {
             try Self.saveIndex(index)
         }
 
-        let payload = ArkImageGenerationPayload(
-            model: credentials.model,
-            prompt: prompt,
-            sequentialImageGeneration: "disabled",
-            responseFormat: "url",
-            size: "2K",
-            stream: false,
-            watermark: false
-        )
-        Self.debugLog("request Ark image coffeeID=\(coffee.id) model=\(credentials.model) flavorKey=\(flavorKey)")
-        let response = try await requestImage(payload: payload, credentials: credentials)
-        let imageData = try await downloadImage(from: response.imageURL)
+        Self.debugLog("request image coffeeID=\(coffee.id) provider=\(credentials.provider.rawValue) model=\(credentials.model)")
+        let imageData = try await requestImage(prompt: prompt, credentials: credentials)
         guard let image = UIImage(data: imageData) else {
             throw FlavorArtworkError.imageDecodeFailed
         }
@@ -154,6 +143,8 @@ struct FlavorArtworkGenerator {
         ) else {
             throw FlavorArtworkError.staleRequest
         }
+        // Another artwork request may have published while this API call was pending.
+        index = try Self.loadIndex()
         index.entries[flavorKey] = FlavorArtworkIndexEntry(
             heroFilename: artwork.heroFilename,
             cardFilename: artwork.cardFilename,
@@ -164,42 +155,73 @@ struct FlavorArtworkGenerator {
         return FlavorArtworkGenerationResult(status: .generated, artwork: artwork, identity: identity)
     }
 
-    private func credentials() throws -> ArkImageCredentials {
+    private func credentials() throws -> CoffeeAPIConfiguration {
         ArkKeychain.seedFromDebugEnvironment()
-        guard let apiKey = ArkKeychain.read("ARK_API_KEY"), !apiKey.isEmpty else {
+        do {
+            return try CoffeeAPIConfiguration.load(.artwork)
+        } catch CoffeeAPIConfigurationError.missingKey {
             throw FlavorArtworkError.missingAPIKey
         }
-        let model = ArkKeychain.read("ARK_IMAGE_MODEL").flatMap { $0.isEmpty ? nil : $0 } ?? defaultModel
-        let baseURLString = ArkKeychain.read("ARK_BASE_URL").flatMap { $0.isEmpty ? nil : $0 }
-        let baseURL = baseURLString.flatMap(URL.init(string:)) ?? defaultBaseURL
-        return ArkImageCredentials(apiKey: apiKey, model: model, baseURL: baseURL)
     }
 
-    private func requestImage(
-        payload: ArkImageGenerationPayload,
-        credentials: ArkImageCredentials
-    ) async throws -> ArkGeneratedImage {
+    static func imageRequest(prompt: String, credentials: CoffeeAPIConfiguration) throws -> URLRequest {
         var request = URLRequest(url: credentials.baseURL.appending(path: "images/generations"))
         request.httpMethod = "POST"
         request.setValue("Bearer \(credentials.apiKey)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(payload)
+        let payload: [String: Any]
+        switch credentials.provider {
+        case .ark:
+            payload = [
+                "model": credentials.model, "prompt": prompt, "size": "2K",
+                "sequential_image_generation": "disabled", "response_format": "url",
+                "stream": false, "watermark": false,
+            ]
+        case .openai:
+            payload = [
+                "model": credentials.model, "prompt": prompt, "size": "2048x2048",
+                "quality": "medium", "output_format": "png",
+            ]
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
         request.timeoutInterval = 180
+        return request
+    }
 
+    private func requestImage(prompt: String, credentials: CoffeeAPIConfiguration) async throws -> Data {
+        let request = try Self.imageRequest(prompt: prompt, credentials: credentials)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse else {
             throw FlavorArtworkError.invalidResponse
         }
         guard (200..<300).contains(httpResponse.statusCode) else {
-            let body = String(data: data, encoding: .utf8) ?? "No response body"
-            throw FlavorArtworkError.requestFailed("Ark image request failed with HTTP \(httpResponse.statusCode): \(body)")
+            let code = httpResponse.statusCode
+            let provider = credentials.provider == .openai ? "OpenAI" : "Ark"
+            let message = "\(provider) image request failed with HTTP \(code)."
+            if code == 429 || (500..<600).contains(code) {
+                throw FlavorArtworkError.requestFailed(message)
+            }
+            let envelope = try? JSONDecoder().decode(ArtworkAPIErrorEnvelope.self, from: data)
+            if envelope?.error.code == "unsupported_country_region_territory" {
+                throw FlavorArtworkError.requestRejected("OpenAI rejected the artwork request because this region is unsupported.")
+            }
+            throw FlavorArtworkError.requestRejected(message)
         }
 
-        let envelope = try JSONDecoder().decode(ArkImageGenerationResponse.self, from: data)
-        guard let first = envelope.data.first, let url = first.url.flatMap(URL.init(string:)) else {
+        let envelope = try JSONDecoder().decode(ArtworkImageResponse.self, from: data)
+        guard let first = envelope.data.first else {
             throw FlavorArtworkError.invalidResponse
         }
-        return ArkGeneratedImage(imageURL: url)
+        if credentials.provider == .openai {
+            guard let encoded = first.base64, let image = Data(base64Encoded: encoded), !image.isEmpty else {
+                throw FlavorArtworkError.invalidResponse
+            }
+            return image
+        }
+        guard let url = first.url.flatMap(URL.init(string:)), url.scheme?.lowercased() == "https" else {
+            throw FlavorArtworkError.invalidResponse
+        }
+        return try await downloadImage(from: url)
     }
 
     private func downloadImage(from url: URL) async throws -> Data {
@@ -286,6 +308,7 @@ struct FlavorArtworkGenerator {
         if !secondary.isEmpty {
             prompt += " Subtly include these supporting notes only if composition allows: \(secondary)."
         }
+        prompt += " Use the tasting cup as the only vessel. Represent tea with loose leaves and iced notes with bare ice on the surface."
         prompt += """
          No readable text, no labels, no logos, no packaging, no UI, no watermark-like marks. The flavor notes must be the main subject. Do not include coffee beans. Avoid unrelated props, table clutter, cafe scenes, hands, notebooks, grinders, kettles, plants, pastries, saucers, or decorative objects. If any coffee vessel appears, it must be exactly one small modern handleless ceramic pour-over tasting cup with no handle, no saucer, and no spoon. The beverage must be visibly dairy-free filter coffee: clear and translucent deep amber at thin edges, transitioning to dark brown-black in the deeper center, with a clean glossy surface. It must never be opaque beige, tan, caramel-milky, or creamy. Absolutely no milk, cream, dairy, plant milk, foam, froth, latte, cappuccino, flat white, latte art, crema, demitasse cup, espresso shot, portafilter, or espresso-machine cue. Otherwise use only the visible fruit, floral, spice, tea, or sensory elements from the flavor notes. Use a clean centered composition with strong silhouette, high visual clarity, a fresh neutral background without a muddy warm-brown cast, and enough contrast for a mobile app card. Must look useful as a small card thumbnail and as a larger bean detail hero image.
         """
@@ -607,16 +630,6 @@ struct FlavorArtworkImage: View {
     }
 }
 
-private struct ArkImageCredentials {
-    var apiKey: String
-    var model: String
-    var baseURL: URL
-}
-
-private struct ArkGeneratedImage {
-    var imageURL: URL
-}
-
 private struct FlavorArtworkIndex: Codable {
     var entries: [String: FlavorArtworkIndexEntry] = [:]
 }
@@ -627,32 +640,22 @@ private struct FlavorArtworkIndexEntry: Codable {
     var thumbnailFilename: String
 }
 
-private struct ArkImageGenerationPayload: Encodable {
-    var model: String
-    var prompt: String
-    var sequentialImageGeneration: String
-    var responseFormat: String
-    var size: String
-    var stream: Bool
-    var watermark: Bool
-
-    enum CodingKeys: String, CodingKey {
-        case model
-        case prompt
-        case sequentialImageGeneration = "sequential_image_generation"
-        case responseFormat = "response_format"
-        case size
-        case stream
-        case watermark
-    }
-}
-
-private struct ArkImageGenerationResponse: Decodable {
+private struct ArtworkImageResponse: Decodable {
     var data: [ImageItem]
 
     struct ImageItem: Decodable {
         var url: String?
+        var base64: String?
+        enum CodingKeys: String, CodingKey {
+            case url
+            case base64 = "b64_json"
+        }
     }
+}
+
+private struct ArtworkAPIErrorEnvelope: Decodable {
+    struct APIError: Decodable { var code: String? }
+    var error: APIError
 }
 #else
 struct FlavorArtworkImage: View {

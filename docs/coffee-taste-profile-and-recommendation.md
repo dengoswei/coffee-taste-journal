@@ -96,6 +96,29 @@ profile axes, known/likely/unknown split, evidence IDs, and exact data counts.
 
 ### 3. Recommend Two Different Roles
 
+Discover permits a blank origin when the processing method and recognized
+seller flavor notes have usable provenance. An explicitly labeled blend with
+no single origin uses the neutral origin Fit prior and receives zero origin
+Novelty. Other coffees with a blank origin contribute zero to both scores and
+display an incomplete-information warning. The remaining weights stay fixed.
+A provided origin absent from the profile retains the unfamiliar-origin
+scoring behavior.
+
+Discover resolves seller notes to English using built-in translations and
+requests model normalization for remaining untranslated or unmatched terms
+after an extraction batch settles. A model result is adopted automatically
+when it points to an exact English term in one bundled flavor family. When
+the original already matches a family, its English display term must agree
+with that family. The original wording survives in the extraction, and the
+adopted mapping is recorded in the local normalization audit. Cached mappings
+support offline ranking. Portable inputs can carry those mappings through the
+existing `confirmed_flavor_aliases` field.
+
+Country names use canonical English spellings, with each known component of a
+slash-separated origin normalized separately. Verified roaster aliases use
+the brand's published English name. Unknown roasters retain their source
+spelling. Roaster identity matching is case-insensitive.
+
 The recommendation contract produces:
 
 - `safe_match`: highest evidence-backed expected fit;

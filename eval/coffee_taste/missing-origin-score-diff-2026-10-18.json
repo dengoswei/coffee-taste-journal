@@ -1,0 +1,1125 @@
+{
+  "schema_version": 1,
+  "old_profile_id": "c194d7af2a8aa206f1932f9e2552db9cda65bfaf0503c219529d266400bd82a8",
+  "new_profile_id": "485f2bd7e193a802a5c57c036ed07aa84fc8167006b9966844057e50aa0b4947",
+  "old_scorer_version": "c5bcb9e687608142f621f49c8965fc0f40a5fe32129443fa3341a17984af7d05",
+  "new_scorer_version": "066aabb4d9b1f79a5bd206bdfa83f03c7d24dd990d9c3127c85149d0682639c1",
+  "intent": "User-approved: missing origin contributes exactly zero to Fit and Novelty; retain original weights and information warning. Known-origin and vocabulary behavior unchanged.",
+  "profile_statistics_and_vocabulary_unchanged": true,
+  "candidate_sets": [
+    {
+      "candidate_set": "eval/coffee_taste/discover-candidates-2026-09-05.json",
+      "count": 16,
+      "changed_count": 0,
+      "old_recommendations": {
+        "best_supported_match": "savage_finca_deborah_illumination_gesha",
+        "top_fit_candidates": [
+          "savage_finca_deborah_illumination_gesha"
+        ],
+        "frontier_pick": "savage_natural_caturra",
+        "similar_fit_bands": [
+          [
+            "savage_finca_deborah_illumination_gesha",
+            "savage_finca_deborah_echo_gesha"
+          ],
+          [
+            "savage_finca_deborah_interstellar_gesha",
+            "savage_finca_deborah_terroir_gesha",
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ],
+          [
+            "savage_finca_deborah_afterglow_gesha",
+            "savage_natural_caturra",
+            "sey_mate_matiwos_keramo_honey",
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ],
+          [
+            "prodigal_muburi_ab_washed",
+            "sey_susan_meneses_pink_bourbon_washed",
+            "sey_alejandrina_maytan_sl9_washed",
+            "prodigal_habtamu_danche_washed"
+          ]
+        ]
+      },
+      "new_recommendations": {
+        "best_supported_match": "savage_finca_deborah_illumination_gesha",
+        "top_fit_candidates": [
+          "savage_finca_deborah_illumination_gesha"
+        ],
+        "frontier_pick": "savage_natural_caturra",
+        "similar_fit_bands": [
+          [
+            "savage_finca_deborah_illumination_gesha",
+            "savage_finca_deborah_echo_gesha"
+          ],
+          [
+            "savage_finca_deborah_interstellar_gesha",
+            "savage_finca_deborah_terroir_gesha",
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ],
+          [
+            "savage_finca_deborah_afterglow_gesha",
+            "savage_natural_caturra",
+            "sey_mate_matiwos_keramo_honey",
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ],
+          [
+            "prodigal_muburi_ab_washed",
+            "sey_susan_meneses_pink_bourbon_washed",
+            "sey_alejandrina_maytan_sl9_washed",
+            "prodigal_habtamu_danche_washed"
+          ]
+        ]
+      },
+      "old_exact_ties": [
+        {
+          "fit": 72.0,
+          "novelty": 18.3,
+          "candidate_ids": [
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ]
+        },
+        {
+          "fit": 69.9,
+          "novelty": 10.0,
+          "candidate_ids": [
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ]
+        }
+      ],
+      "new_exact_ties": [
+        {
+          "fit": 72.0,
+          "novelty": 18.3,
+          "candidate_ids": [
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ]
+        },
+        {
+          "fit": 69.9,
+          "novelty": 10.0,
+          "candidate_ids": [
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "candidate_id": "monogram_takesi_java_washed",
+          "old": {
+            "eligible": true,
+            "rank": 10,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 10,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_boulder_blend",
+          "old": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Add at least one seller flavor note recognized by the profile."
+          },
+          "new": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Add at least one seller flavor note recognized by the profile."
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_jorge_rojas_16_hour_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 11,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 11,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_habtamu_danche_washed",
+          "old": {
+            "eligible": true,
+            "rank": 15,
+            "fit": 67.8,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 15,
+            "fit": 67.8,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_muburi_ab_washed",
+          "old": {
+            "eligible": true,
+            "rank": 12,
+            "fit": 69.0,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 12,
+            "fit": 69.0,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_don_eduardo_washed_catuai",
+          "old": {
+            "eligible": true,
+            "rank": 5,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "new": {
+            "eligible": true,
+            "rank": 5,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_natural_caturra",
+          "old": {
+            "eligible": true,
+            "rank": 8,
+            "fit": 70.7,
+            "novelty": 22.5
+          },
+          "new": {
+            "eligible": true,
+            "rank": 8,
+            "fit": 70.7,
+            "novelty": 22.5
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_washed_caturra",
+          "old": {
+            "eligible": true,
+            "rank": 6,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "new": {
+            "eligible": true,
+            "rank": 6,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_interstellar_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 3,
+            "fit": 72.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 3,
+            "fit": 72.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_afterglow_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 7,
+            "fit": 71.3,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 7,
+            "fit": 71.3,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_terroir_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 4,
+            "fit": 72.6,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 4,
+            "fit": 72.6,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_echo_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 2,
+            "fit": 73.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 2,
+            "fit": 73.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_illumination_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 1,
+            "fit": 74.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 1,
+            "fit": 74.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_alejandrina_maytan_sl9_washed",
+          "old": {
+            "eligible": true,
+            "rank": 14,
+            "fit": 68.6,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 14,
+            "fit": 68.6,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_mate_matiwos_keramo_honey",
+          "old": {
+            "eligible": true,
+            "rank": 9,
+            "fit": 70.7,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 9,
+            "fit": 70.7,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_susan_meneses_pink_bourbon_washed",
+          "old": {
+            "eligible": true,
+            "rank": 13,
+            "fit": 68.8,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 13,
+            "fit": 68.8,
+            "novelty": 10.0
+          },
+          "changed": false
+        }
+      ]
+    },
+    {
+      "candidate_set": "eval/coffee_taste/discover-candidates-2026-09-06-sey-expanded-confirmed.json",
+      "count": 22,
+      "changed_count": 0,
+      "old_recommendations": {
+        "best_supported_match": "savage_finca_deborah_illumination_gesha",
+        "top_fit_candidates": [
+          "savage_finca_deborah_illumination_gesha"
+        ],
+        "frontier_pick": "savage_natural_caturra",
+        "similar_fit_bands": [
+          [
+            "savage_finca_deborah_illumination_gesha",
+            "savage_finca_deborah_echo_gesha"
+          ],
+          [
+            "savage_finca_deborah_interstellar_gesha",
+            "savage_finca_deborah_terroir_gesha",
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ],
+          [
+            "savage_finca_deborah_afterglow_gesha",
+            "savage_natural_caturra",
+            "sey_mate_matiwos_keramo_honey",
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ],
+          [
+            "sey_carmen_montoya_chiroso_washed",
+            "prodigal_muburi_ab_washed",
+            "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+            "sey_susan_meneses_pink_bourbon_washed",
+            "sey_alejandrina_maytan_sl9_washed",
+            "prodigal_habtamu_danche_washed"
+          ],
+          [
+            "sey_raro_boda_uraga_landrace_washed",
+            "sey_demeka_becha_landrace_washed",
+            "sey_william_ortiz_chiroso_end_of_season_washed"
+          ],
+          [
+            "sey_sike_bokasso_landrace_washed"
+          ]
+        ]
+      },
+      "new_recommendations": {
+        "best_supported_match": "savage_finca_deborah_illumination_gesha",
+        "top_fit_candidates": [
+          "savage_finca_deborah_illumination_gesha"
+        ],
+        "frontier_pick": "savage_natural_caturra",
+        "similar_fit_bands": [
+          [
+            "savage_finca_deborah_illumination_gesha",
+            "savage_finca_deborah_echo_gesha"
+          ],
+          [
+            "savage_finca_deborah_interstellar_gesha",
+            "savage_finca_deborah_terroir_gesha",
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ],
+          [
+            "savage_finca_deborah_afterglow_gesha",
+            "savage_natural_caturra",
+            "sey_mate_matiwos_keramo_honey",
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ],
+          [
+            "sey_carmen_montoya_chiroso_washed",
+            "prodigal_muburi_ab_washed",
+            "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+            "sey_susan_meneses_pink_bourbon_washed",
+            "sey_alejandrina_maytan_sl9_washed",
+            "prodigal_habtamu_danche_washed"
+          ],
+          [
+            "sey_raro_boda_uraga_landrace_washed",
+            "sey_demeka_becha_landrace_washed",
+            "sey_william_ortiz_chiroso_end_of_season_washed"
+          ],
+          [
+            "sey_sike_bokasso_landrace_washed"
+          ]
+        ]
+      },
+      "old_exact_ties": [
+        {
+          "fit": 72.0,
+          "novelty": 18.3,
+          "candidate_ids": [
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ]
+        },
+        {
+          "fit": 69.9,
+          "novelty": 10.0,
+          "candidate_ids": [
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ]
+        },
+        {
+          "fit": 68.8,
+          "novelty": 10.0,
+          "candidate_ids": [
+            "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+            "sey_susan_meneses_pink_bourbon_washed"
+          ]
+        }
+      ],
+      "new_exact_ties": [
+        {
+          "fit": 72.0,
+          "novelty": 18.3,
+          "candidate_ids": [
+            "savage_don_eduardo_washed_catuai",
+            "savage_washed_caturra"
+          ]
+        },
+        {
+          "fit": 69.9,
+          "novelty": 10.0,
+          "candidate_ids": [
+            "monogram_takesi_java_washed",
+            "prodigal_jorge_rojas_16_hour_gesha"
+          ]
+        },
+        {
+          "fit": 68.8,
+          "novelty": 10.0,
+          "candidate_ids": [
+            "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+            "sey_susan_meneses_pink_bourbon_washed"
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "candidate_id": "monogram_takesi_java_washed",
+          "old": {
+            "eligible": true,
+            "rank": 10,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 10,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_boulder_blend",
+          "old": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Add at least one seller flavor note recognized by the profile."
+          },
+          "new": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Add at least one seller flavor note recognized by the profile."
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_jorge_rojas_16_hour_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 11,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 11,
+            "fit": 69.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_habtamu_danche_washed",
+          "old": {
+            "eligible": true,
+            "rank": 17,
+            "fit": 67.8,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 17,
+            "fit": 67.8,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "prodigal_muburi_ab_washed",
+          "old": {
+            "eligible": true,
+            "rank": 13,
+            "fit": 69.0,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 13,
+            "fit": 69.0,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_don_eduardo_washed_catuai",
+          "old": {
+            "eligible": true,
+            "rank": 5,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "new": {
+            "eligible": true,
+            "rank": 5,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_natural_caturra",
+          "old": {
+            "eligible": true,
+            "rank": 8,
+            "fit": 70.7,
+            "novelty": 22.5
+          },
+          "new": {
+            "eligible": true,
+            "rank": 8,
+            "fit": 70.7,
+            "novelty": 22.5
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_washed_caturra",
+          "old": {
+            "eligible": true,
+            "rank": 6,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "new": {
+            "eligible": true,
+            "rank": 6,
+            "fit": 72.0,
+            "novelty": 18.3
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_interstellar_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 3,
+            "fit": 72.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 3,
+            "fit": 72.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_afterglow_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 7,
+            "fit": 71.3,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 7,
+            "fit": 71.3,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_terroir_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 4,
+            "fit": 72.6,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 4,
+            "fit": 72.6,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_echo_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 2,
+            "fit": 73.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 2,
+            "fit": 73.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "savage_finca_deborah_illumination_gesha",
+          "old": {
+            "eligible": true,
+            "rank": 1,
+            "fit": 74.9,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 1,
+            "fit": 74.9,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_alejandrina_maytan_sl9_washed",
+          "old": {
+            "eligible": true,
+            "rank": 16,
+            "fit": 68.6,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 16,
+            "fit": 68.6,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_mate_matiwos_keramo_honey",
+          "old": {
+            "eligible": true,
+            "rank": 9,
+            "fit": 70.7,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 9,
+            "fit": 70.7,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_susan_meneses_pink_bourbon_washed",
+          "old": {
+            "eligible": true,
+            "rank": 15,
+            "fit": 68.8,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 15,
+            "fit": 68.8,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_guiliar_perez_cuellar_pink_bourbon_washed",
+          "old": {
+            "eligible": true,
+            "rank": 14,
+            "fit": 68.8,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 14,
+            "fit": 68.8,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_carmen_montoya_chiroso_washed",
+          "old": {
+            "eligible": true,
+            "rank": 12,
+            "fit": 69.2,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 12,
+            "fit": 69.2,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_sike_bokasso_landrace_washed",
+          "old": {
+            "eligible": true,
+            "rank": 21,
+            "fit": 63.5,
+            "novelty": 15.6
+          },
+          "new": {
+            "eligible": true,
+            "rank": 21,
+            "fit": 63.5,
+            "novelty": 15.6
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_demeka_becha_landrace_washed",
+          "old": {
+            "eligible": true,
+            "rank": 19,
+            "fit": 66.7,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 19,
+            "fit": 66.7,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_william_ortiz_chiroso_end_of_season_washed",
+          "old": {
+            "eligible": true,
+            "rank": 20,
+            "fit": 66.5,
+            "novelty": 15.6
+          },
+          "new": {
+            "eligible": true,
+            "rank": 20,
+            "fit": 66.5,
+            "novelty": 15.6
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "sey_raro_boda_uraga_landrace_washed",
+          "old": {
+            "eligible": true,
+            "rank": 18,
+            "fit": 67.0,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 18,
+            "fit": 67.0,
+            "novelty": 10.0
+          },
+          "changed": false
+        }
+      ]
+    },
+    {
+      "candidate_set": "eval/coffee_taste/discover-missing-origin-2026-10-18.json",
+      "count": 4,
+      "changed_count": 4,
+      "old_recommendations": {
+        "best_supported_match": null,
+        "top_fit_candidates": [],
+        "frontier_pick": null,
+        "similar_fit_bands": []
+      },
+      "new_recommendations": {
+        "best_supported_match": "gesha_set_2",
+        "top_fit_candidates": [
+          "gesha_set_2"
+        ],
+        "frontier_pick": null,
+        "similar_fit_bands": [
+          [
+            "gesha_set_2",
+            "gesha_set_1"
+          ],
+          [
+            "gesha_set_3",
+            "gesha_set_4"
+          ]
+        ]
+      },
+      "old_exact_ties": [],
+      "new_exact_ties": [],
+      "changes": [
+        {
+          "candidate_id": "gesha_set_1",
+          "old": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Resolve uncertain score inputs before comparison."
+          },
+          "new": {
+            "eligible": true,
+            "rank": 2,
+            "fit": 59.0,
+            "novelty": 5.0
+          },
+          "changed": true
+        },
+        {
+          "candidate_id": "gesha_set_2",
+          "old": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Resolve uncertain score inputs before comparison."
+          },
+          "new": {
+            "eligible": true,
+            "rank": 1,
+            "fit": 60.5,
+            "novelty": 5.0
+          },
+          "changed": true
+        },
+        {
+          "candidate_id": "gesha_set_3",
+          "old": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Resolve uncertain score inputs before comparison."
+          },
+          "new": {
+            "eligible": true,
+            "rank": 3,
+            "fit": 58.0,
+            "novelty": 5.0
+          },
+          "changed": true
+        },
+        {
+          "candidate_id": "gesha_set_4",
+          "old": {
+            "eligible": false,
+            "rank": null,
+            "fit": null,
+            "novelty": null,
+            "exclusion_reason": "Resolve uncertain score inputs before comparison."
+          },
+          "new": {
+            "eligible": true,
+            "rank": 4,
+            "fit": 56.5,
+            "novelty": 5.0
+          },
+          "changed": true
+        }
+      ]
+    },
+    {
+      "candidate_set": "archived profile-parity-fixtures.json score_cases",
+      "count": 6,
+      "changed_count": 2,
+      "old_recommendations": {
+        "best_supported_match": "fixture-colombia-washed",
+        "top_fit_candidates": [
+          "fixture-colombia-washed"
+        ],
+        "frontier_pick": "fixture-unknown-experimental",
+        "similar_fit_bands": [
+          [
+            "fixture-colombia-washed"
+          ],
+          [
+            "fixture-unknown-experimental",
+            "fixture-ethiopia-natural",
+            "multi-origin-no-origin-reason"
+          ],
+          [
+            "cocoa-label"
+          ],
+          [
+            "pome-label"
+          ]
+        ]
+      },
+      "new_recommendations": {
+        "best_supported_match": "fixture-colombia-washed",
+        "top_fit_candidates": [
+          "fixture-colombia-washed"
+        ],
+        "frontier_pick": "fixture-unknown-experimental",
+        "similar_fit_bands": [
+          [
+            "fixture-colombia-washed"
+          ],
+          [
+            "fixture-unknown-experimental",
+            "fixture-ethiopia-natural"
+          ],
+          [
+            "cocoa-label"
+          ],
+          [
+            "multi-origin-no-origin-reason",
+            "pome-label"
+          ]
+        ]
+      },
+      "old_exact_ties": [],
+      "new_exact_ties": [],
+      "changes": [
+        {
+          "candidate_id": "fixture-colombia-washed",
+          "old": {
+            "eligible": true,
+            "rank": 1,
+            "fit": 69.7,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 1,
+            "fit": 69.7,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "fixture-ethiopia-natural",
+          "old": {
+            "eligible": true,
+            "rank": 3,
+            "fit": 67.7,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 3,
+            "fit": 67.7,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "fixture-unknown-experimental",
+          "old": {
+            "eligible": true,
+            "rank": 2,
+            "fit": 68.1,
+            "novelty": 25.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 2,
+            "fit": 68.1,
+            "novelty": 25.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "cocoa-label",
+          "old": {
+            "eligible": true,
+            "rank": 5,
+            "fit": 65.8,
+            "novelty": 35.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 4,
+            "fit": 65.8,
+            "novelty": 35.0
+          },
+          "changed": true
+        },
+        {
+          "candidate_id": "pome-label",
+          "old": {
+            "eligible": true,
+            "rank": 6,
+            "fit": 59.5,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 6,
+            "fit": 59.5,
+            "novelty": 10.0
+          },
+          "changed": false
+        },
+        {
+          "candidate_id": "multi-origin-no-origin-reason",
+          "old": {
+            "eligible": true,
+            "rank": 4,
+            "fit": 67.4,
+            "novelty": 10.0
+          },
+          "new": {
+            "eligible": true,
+            "rank": 5,
+            "fit": 59.9,
+            "novelty": 5.0
+          },
+          "changed": true
+        }
+      ]
+    }
+  ],
+  "explanation": "Existing known-origin candidates retain their scores. Newly eligible missing-origin singles receive no origin contribution. Previously eligible origin-less blends lose the former 7.5 neutral Fit and 5 origin Novelty points. Rank changes and ties among contract fixtures follow those intentional score changes."
+}

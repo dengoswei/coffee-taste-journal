@@ -15,12 +15,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import unicodedata
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from coffee_flavor_lexicon import merge_category_terms
+from portable_coffee_rank import (
+    PROCESS_RULES,
+    canonical_origin,
+    canonical_process as portable_canonical_process,
+    canonical_roaster_name,
+    canonical_varieties,
+    canonical_variety as portable_canonical_variety,
+)
 
 
 PLACEHOLDER_NOTES = {
@@ -144,30 +155,6 @@ NAME_TRANSLATIONS = {
     "赏花庄园": "Shanghua Estate",
 }
 
-VARIETY_CANONICAL = {
-    "geisha": "Gesha",
-    "gesha": "Gesha",
-    "gesha 瑰夏": "Gesha",
-    "瑰夏": "Gesha",
-    "原生种": "Heirloom",
-    "原生种 heirloom": "Heirloom",
-    "heirloom": "Heirloom",
-    "sl9*": "SL9",
-}
-
-# Checked in order; first hit wins, so put the specific patterns first.
-PROCESS_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("carbonic", "maceration", "cm果皮", "cm co-ferment"), "Carbonic Maceration"),
-    (("anaerobic washed", "厌氧水洗"), "Anaerobic Washed"),
-    (("anaerobic", "厌氧", "anoxic"), "Anaerobic Natural"),
-    (("semi-washed", "semi washed", "半水洗"), "Semi-washed"),
-    (("honey", "蜜处理"), "Honey"),
-    (("washed", "水洗"), "Washed"),
-    (("natural", "日晒"), "Natural"),
-    (("blend", "拼配"), "Blend"),
-)
-
-
 def translate_descriptor(term: str) -> str:
     """Map a known Chinese flavor term to its English equivalent."""
     stripped = str(term).strip()
@@ -175,10 +162,7 @@ def translate_descriptor(term: str) -> str:
 
 
 def canonical_variety(value: str) -> str:
-    stripped = str(value or "").strip()
-    if not stripped:
-        return ""
-    return VARIETY_CANONICAL.get(normalized_text(stripped), stripped)
+    return portable_canonical_variety(value)
 
 
 def canonical_process(value: str) -> str:
@@ -187,26 +171,7 @@ def canonical_process(value: str) -> str:
     Deliberately coarse: the point is to make process_stats countable, not to
     preserve every detail. The full original stays in coffee.process_source.
     """
-    stripped = str(value or "").strip()
-    if not stripped:
-        return ""
-    haystack = normalized_text(stripped)
-    for needles, canonical in PROCESS_RULES:
-        if any(needle in haystack for needle in needles):
-            return canonical
-    return stripped
-
-
-def canonical_origin(value: str) -> str:
-    stripped = str(value or "").strip()
-    if not stripped:
-        return ""
-    # Multi-origin blends keep their separator but normalize each side.
-    if "/" in stripped:
-        return " / ".join(
-            part.strip().title() for part in stripped.split("/") if part.strip()
-        )
-    return stripped.title()
+    return portable_canonical_process(value)
 
 
 def strip_redundant_chinese(value: str) -> str:
@@ -229,7 +194,7 @@ def strip_redundant_chinese(value: str) -> str:
     return stripped
 
 
-CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
+LEGACY_CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
     "fruit.berry": (
         "berry", "berries", "blackberry", "blueberry", "cranberry", "raspberry",
         "strawberry", "redcurrant", "blackcurrant", "elderberry", "mulberry",
@@ -249,8 +214,9 @@ CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
     ),
     "fruit.tropical": (
         "mango", "pineapple", "passionfruit", "passion fruit", "guava", "lychee",
-        "papaya", "granadilla", "tropical", "芒果", "菠萝", "百香果", "番石榴",
-        "荔枝", "木瓜", "热带水果",
+        "papaya", "granadilla", "kiwi", "kiwi fruit", "kiwifruit", "tropical",
+        "芒果", "菠萝", "百香果", "番石榴", "荔枝", "木瓜", "猕猴桃", "獼猴桃",
+        "奇异果", "奇異果", "热带水果",
     ),
     "fruit.dried": (
         "raisin", "dried", "date", "prune", "fruit leather", "fig", "figs",
@@ -299,6 +265,11 @@ CATEGORY_TERMS: dict[str, tuple[str, ...]] = {
         "朗姆", "酒精感", "酒",
     ),
 }
+
+# The legacy vocabulary remains readable here. New aliases are reviewed with
+# source provenance in coffee_flavor_lexicon.py before they enter this merged
+# scorer vocabulary.
+CATEGORY_TERMS = merge_category_terms(LEGACY_CATEGORY_TERMS)
 
 QUALITY_TERMS: dict[str, tuple[str, ...]] = {
     "clarity_positive": ("clear", "clarity", "defined", "obvious", "明显", "清晰"),
@@ -349,6 +320,10 @@ def term_match_spans(haystack: str, term: str) -> list[tuple[int, int]]:
         return [match.span() for match in re.finditer(
             rf"(?<![a-z0-9]){re.escape(normalized)}(?![a-z0-9])", haystack
         )]
+    # A one-character CJK flavor such as 桃 remains valid when the seller uses
+    # it as the whole note, but must not classify a longer word such as 猕猴桃.
+    if len(normalized) == 1:
+        return [(0, len(haystack))] if haystack == normalized else []
     return [match.span() for match in re.finditer(re.escape(normalized), haystack)]
 
 
@@ -365,8 +340,10 @@ def longest_nonoverlapping_matches(
     from adding pome fruit, while still allowing non-overlapping rose + tea.
     """
     matched: set[str] = set()
+    from coffee_flavor_lexicon import translate_flavor_note
+
     for raw_part in parts:
-        part = normalized_text(raw_part)
+        part = normalized_text(translate_flavor_note(str(raw_part or "")))
         hits: list[tuple[int, int, str]] = []
         for key, terms in vocabulary.items():
             for term in terms:
@@ -421,7 +398,7 @@ def app_entity_id(coffee: dict[str, Any]) -> str:
     if coffee_id in APP_ENTITY_OVERRIDES:
         return APP_ENTITY_OVERRIDES[coffee_id]
     key = "_".join(
-        slug(str(coffee.get(field, "")))
+        slug(canonical_roaster_name(coffee.get(field)) if field == "roaster" else str(coffee.get(field, "")))
         for field in ("roaster", "name", "origin", "variety", "process")
     )
     return f"app_{key}"
@@ -430,12 +407,11 @@ def app_entity_id(coffee: dict[str, Any]) -> str:
 def coffee_payload(coffee: dict[str, Any]) -> dict[str, Any]:
     """Normalize coffee metadata to the canonical vocabulary.
 
-    Roaster is left verbatim on purpose (user decision 2026-07-20): a roaster's
-    name is its identity, and translating 有容乃大 would make it unfindable.
-    Everything else is canonicalized so the stats count the same thing once.
+    Verified roaster aliases use the brand's published spelling.
+    Unmapped roaster names retain their source language.
     """
     payload = {
-        "roaster": (coffee.get("roaster") or "").strip(),
+        "roaster": canonical_roaster_name(coffee.get("roaster")),
         "name": strip_redundant_chinese(coffee.get("name") or ""),
         "origin": canonical_origin(coffee.get("origin") or ""),
         "farm": strip_redundant_chinese(coffee.get("farm") or ""),
@@ -447,9 +423,17 @@ def coffee_payload(coffee: dict[str, Any]) -> dict[str, Any]:
         # Archival only. Preserve the App payload verbatim so future profile
         # versions can reprocess it without rescanning the package.
         payload["seller_sensory_archive"] = seller_sensory_archive
+    roast_level = str(
+        (seller_sensory_archive or {}).get("roastLevel")
+        or coffee.get("roastLevel")
+        or ""
+    ).strip()
+    if roast_level:
+        payload["roast_level"] = roast_level
     # Keep the originals whenever canonicalization actually changed something,
     # so a surprising bucket can always be traced back to the source string.
     for field, original in (
+        ("roaster", coffee.get("roaster")),
         ("name", coffee.get("name")),
         ("origin", coffee.get("origin")),
         ("farm", coffee.get("farm")),
@@ -462,8 +446,73 @@ def coffee_payload(coffee: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
+def solve_bradley_terry(
+    comparisons: list[tuple[str, str]],
+    *,
+    alpha: float = 0.5,
+    max_iter: int = 100,
+    tol: float = 1e-8,
+) -> dict[str, float]:
+    """Regularized Hunter-MM Bradley-Terry log-strengths anchored at 0."""
+    filtered = [(str(w), str(l)) for w, l in comparisons if w and l and w != l]
+    if not filtered:
+        return {}
+    items = sorted({w for w, _ in filtered} | {l for _, l in filtered})
+    wins: dict[str, float] = {item: 0.0 for item in items}
+    neighbors: dict[str, dict[str, float]] = {item: {} for item in items}
+    for winner, loser in filtered:
+        wins[winner] += 1.0
+        neighbors[winner][loser] = neighbors[winner].get(loser, 0.0) + 1.0
+        neighbors[loser][winner] = neighbors[loser].get(winner, 0.0) + 1.0
+
+    strengths = {item: 1.0 for item in items}
+    for _ in range(max_iter):
+        max_delta = 0.0
+        for item in items:
+            current = strengths[item]
+            denom = (2.0 * alpha) / (current + 1.0)
+            for opp, count in neighbors[item].items():
+                denom += count / (current + strengths[opp])
+            updated = (wins[item] + alpha) / denom
+            delta = abs(math.log(updated) - math.log(current))
+            if delta > max_delta:
+                max_delta = delta
+            strengths[item] = updated
+        if max_delta < tol:
+            break
+    return {item: math.log(value) for item, value in strengths.items()}
+
+
+def within_tier_adjustment(theta: float, *, max_delta: float = 0.25) -> float:
+    return round(max_delta * math.tanh(theta / 2.0), 4)
+
+
+def compute_pairwise_adjustments(store: dict[str, Any]) -> dict[str, float]:
+    coffees_by_id = {
+        str(coffee["id"]).casefold(): coffee
+        for coffee in store.get("coffees", [])
+        if coffee.get("id")
+    }
+    entity_pairs: list[tuple[str, str]] = []
+    for row in store.get("pairwiseComparisons", []):
+        winner = coffees_by_id.get(str(row.get("winnerCoffeeID") or "").casefold())
+        loser = coffees_by_id.get(str(row.get("loserCoffeeID") or "").casefold())
+        if not winner or not loser:
+            continue
+        winner_entity = app_entity_id(winner)
+        loser_entity = app_entity_id(loser)
+        if winner_entity != loser_entity:
+            entity_pairs.append((winner_entity, loser_entity))
+    thetas = solve_bradley_terry(entity_pairs)
+    return {
+        entity_id: within_tier_adjustment(theta)
+        for entity_id, theta in thetas.items()
+    }
+
+
 def parse_app(store: dict[str, Any], source_path: Path) -> list[dict[str, Any]]:
     coffee_by_id = {coffee["id"]: coffee for coffee in store.get("coffees", [])}
+    pairwise_adjustments = compute_pairwise_adjustments(store)
     logs_by_coffee: dict[str, list[dict[str, Any]]] = defaultdict(list)
     observations: list[dict[str, Any]] = []
 
@@ -487,9 +536,21 @@ def parse_app(store: dict[str, Any], source_path: Path) -> list[dict[str, Any]]:
             [] if rating_score is not None
             else [f"Unmapped verdict label: {rating_label}."]
         )
+        entity_id = app_entity_id(coffee)
+        evidence_payload: dict[str, Any] = {
+            "rating_weight": 1.0 if substantive else 0.72,
+            "descriptor_weight": 0.9 if substantive else 0.45,
+            "substantive_first_person_note": substantive,
+            "limitations": rating_limitations + ([] if substantive else [
+                "Rating is explicit, but the tasting note is a placeholder.",
+                "Flavor descriptors come from coffee metadata, not confirmed perception.",
+            ]),
+        }
+        if entity_id in pairwise_adjustments:
+            evidence_payload["pairwise_adjustment"] = pairwise_adjustments[entity_id]
         observation = {
             "id": f"app_brew_{log['id'].lower()}",
-            "entity_id": app_entity_id(coffee),
+            "entity_id": entity_id,
             "source": "app_brew_log",
             "source_ref": f"{source_path}#brewLogs/{log['id']}",
             "date": log.get("date"),
@@ -517,15 +578,7 @@ def parse_app(store: dict[str, Any], source_path: Path) -> list[dict[str, Any]]:
                 "grind_setting": details.get("grindSetting"),
                 "bag_id": log.get("bagID"),
             },
-            "evidence": {
-                "rating_weight": 1.0 if substantive else 0.72,
-                "descriptor_weight": 0.9 if substantive else 0.45,
-                "substantive_first_person_note": substantive,
-                "limitations": rating_limitations + ([] if substantive else [
-                    "Rating is explicit, but the tasting note is a placeholder.",
-                    "Flavor descriptors come from coffee metadata, not confirmed perception.",
-                ]),
-            },
+            "evidence": evidence_payload,
             "provenance_refs": [f"app:{log['id']}"],
         }
         dedupe_key = APP_DEDUPE_OVERRIDES.get(log["id"]) or APP_DEDUPE_OVERRIDES.get(coffee["id"])
@@ -547,9 +600,26 @@ def parse_app(store: dict[str, Any], source_path: Path) -> list[dict[str, Any]]:
         bean_verdict = canonical_rating_label(coffee.get("verdict"))
         bean_score = RATING_SCORES.get(bean_verdict) if bean_verdict else None
         has_bean_rating = bean_score is not None
+        entity_id = app_entity_id(coffee)
+        exposure_evidence: dict[str, Any] = {
+            "rating_weight": 0.6 if has_bean_rating else 0.0,
+            "descriptor_weight": 0.35 if has_bean_rating else 0.2,
+            "substantive_first_person_note": False,
+            "limitations": (
+                [
+                    "Bean-level verdict with no brew log; no specific cup "
+                    "or brew parameters behind this rating.",
+                    "Flavor descriptors come from coffee metadata, not "
+                    "confirmed perception.",
+                ] if has_bean_rating
+                else ["Exposure only; no brew-level rating."]
+            ),
+        }
+        if entity_id in pairwise_adjustments:
+            exposure_evidence["pairwise_adjustment"] = pairwise_adjustments[entity_id]
         observations.append({
             "id": f"app_exposure_{coffee['id'].lower()}",
-            "entity_id": app_entity_id(coffee),
+            "entity_id": entity_id,
             "source": (
                 "app_coffee_verdict" if has_bean_rating else "app_coffee_exposure"
             ),
@@ -570,20 +640,7 @@ def parse_app(store: dict[str, Any], source_path: Path) -> list[dict[str, Any]]:
             },
             "user_note": coffee.get("notes") or "",
             "context": {},
-            "evidence": {
-                "rating_weight": 0.6 if has_bean_rating else 0.0,
-                "descriptor_weight": 0.35 if has_bean_rating else 0.2,
-                "substantive_first_person_note": False,
-                "limitations": (
-                    [
-                        "Bean-level verdict with no brew log; no specific cup "
-                        "or brew parameters behind this rating.",
-                        "Flavor descriptors come from coffee metadata, not "
-                        "confirmed perception.",
-                    ] if has_bean_rating
-                    else ["Exposure only; no brew-level rating."]
-                ),
-            },
+            "evidence": exposure_evidence,
             "provenance_refs": [f"app:{coffee['id']}"],
         })
 
@@ -672,12 +729,21 @@ def build_entity_summaries(observations: list[dict[str, Any]]) -> list[dict[str,
             for item in rated
         )
         total_weight = sum(item["evidence"]["rating_weight"] for item in rated)
+        pairwise_adj = next(
+            (
+                float(item["evidence"]["pairwise_adjustment"])
+                for item in items
+                if item["evidence"].get("pairwise_adjustment") is not None
+            ),
+            0.0,
+        )
         summaries.append({
             "entity_id": entity_id,
             "coffee": coffee_fields,
             "observation_ids": [item["id"] for item in items],
             "rating_count": len(rated),
             "weighted_rating": round(weighted_score / total_weight, 4) if total_weight else None,
+            "pairwise_adjustment": pairwise_adj,
             "rating_labels": [item["rating"]["label"] for item in rated],
             "descriptors": sorted({
                 descriptor

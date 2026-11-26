@@ -6,6 +6,75 @@ import CoffeeJournalCore
 
 @MainActor
 final class BagPhotoScannerTests: XCTestCase {
+    func testArtworkConfigurationDoesNotChangeOtherScenes() throws {
+        let values = [
+            "ARK_API_KEY": "fixture-ark",
+            "ARK_MODEL": "fixture-seed",
+            "COFFEE_NORMALIZATION_ARK_MODEL": "fixture-normalizer",
+            "COFFEE_ARTWORK_PROVIDER": "OpenAI",
+            "COFFEE_ARTWORK_OPENAI_API_KEY": "fixture-openai",
+            "COFFEE_ARTWORK_ARK_MODEL": "previous-seedream",
+            "COFFEE_ARTWORK_ARK_BASE_URL": "https://ark-artwork.example/v1",
+        ]
+        let artwork = try CoffeeAPIConfiguration.load(.artwork) { values[$0] }
+        XCTAssertEqual(artwork.provider, .openai)
+        XCTAssertEqual(artwork.model, "gpt-image-2.6-sunburst")
+        XCTAssertEqual(artwork.baseURL.host, "api.openai.com")
+        for scene in [CoffeeAPIScenario.addBean, .discoverExtraction] {
+            let config = try CoffeeAPIConfiguration.load(scene) { values[$0] }
+            XCTAssertEqual(config.provider, .ark)
+            XCTAssertEqual(config.model, "fixture-seed")
+            XCTAssertEqual(config.apiKey, "fixture-ark")
+        }
+        XCTAssertEqual(try CoffeeAPIConfiguration.load(.normalization) { values[$0] }.model, "fixture-normalizer")
+    }
+
+    func testArtworkEndpointUsesProviderSpecificRequest() throws {
+        let openAI = try CoffeeAPIConfiguration.load(.artwork) {
+            ["COFFEE_ARTWORK_PROVIDER": "openai", "OPENAI_API_KEY": "fixture-openai"][$0]
+        }
+        let ark = try CoffeeAPIConfiguration.load(.artwork) { ["ARK_API_KEY": "fixture-ark"][$0] }
+        for config in [openAI, ark] {
+            let request = try FlavorArtworkGenerator.imageRequest(prompt: "fixture prompt", credentials: config)
+            let body = try XCTUnwrap(request.httpBody)
+            let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            XCTAssertEqual(payload["model"] as? String, config.model)
+            XCTAssertEqual(payload["prompt"] as? String, "fixture prompt")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(config.apiKey)")
+            if config.provider == .openai {
+                XCTAssertEqual(request.url?.path, "/v1/images/generations")
+                XCTAssertEqual(payload["size"] as? String, "2048x2048")
+                XCTAssertEqual(payload["output_format"] as? String, "png")
+                XCTAssertNil(payload["response_format"])
+            } else {
+                XCTAssertEqual(request.url?.path, "/api/v3/images/generations")
+                XCTAssertEqual(payload["response_format"] as? String, "url")
+            }
+        }
+    }
+
+    func testCustomArtworkHostDoesNotInheritOpenAIKey() {
+        XCTAssertThrowsError(try CoffeeAPIConfiguration.load(.artwork) {
+            [
+                "COFFEE_ARTWORK_PROVIDER": "openai",
+                "COFFEE_ARTWORK_OPENAI_BASE_URL": "https://artwork.example/v1",
+                "OPENAI_API_KEY": "fixture-openai",
+            ][$0]
+        })
+    }
+
+    func testRetiredArkEndpointMigratesToSeed21LiteWithoutOverridingOtherModels() {
+        XCTAssertEqual(ArkCredentials.resolvedModel(storedModel: nil), ArkCredentials.defaultModel)
+        XCTAssertEqual(
+            ArkCredentials.resolvedModel(storedModel: "ep-20260516191128-js45j"),
+            "doubao-seed-2-1-lite-260915"
+        )
+        XCTAssertEqual(
+            ArkCredentials.resolvedModel(storedModel: "custom-model"),
+            "custom-model"
+        )
+    }
+
     func testExplorerPromptMatchesIndependentlyApprovedContractHash() {
         XCTAssertEqual(
             BeanExplorerPhotoScanner.promptContractHash,
@@ -29,6 +98,9 @@ final class BagPhotoScannerTests: XCTestCase {
             XCTAssertEqual(input.count, 2)
             XCTAssertEqual(input[0]["role"] as? String, "system")
             XCTAssertEqual(input[1]["role"] as? String, "user")
+            let userText = try requestUserText(request)
+            XCTAssertTrue(userText.contains("\"YYYY-MM-DD\"|\"MM-DD\"|null"))
+            XCTAssertTrue(userText.contains("region"))
 
             let extraction: [String: Any] = [
                 "coffee": [
@@ -71,6 +143,29 @@ final class BagPhotoScannerTests: XCTestCase {
         XCTAssertEqual(result.draft.coffee.sellerSensoryArchive?.body.first?.normalizedValue, "silky")
         XCTAssertEqual(result.draft.coffee.sellerSensoryArchive?.additionalRawText, ["Delicate texture"])
         XCTAssertEqual(result.draft.totalGrams, 250)
+    }
+
+    func testMonthDayRoastDateUsesMostRecentNonfutureYear() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let reference = try XCTUnwrap(calendar.date(from: DateComponents(
+            year: 2026,
+            month: 9,
+            day: 10
+        )))
+
+        XCTAssertEqual(
+            parseRoastDate("08-31", relativeTo: reference, calendar: calendar),
+            calendar.date(from: DateComponents(year: 2026, month: 8, day: 31))
+        )
+        XCTAssertEqual(
+            parseRoastDate("12-31", relativeTo: reference, calendar: calendar),
+            calendar.date(from: DateComponents(year: 2025, month: 12, day: 31))
+        )
+        XCTAssertEqual(
+            parseRoastDate("2024-08-31", relativeTo: reference, calendar: calendar),
+            calendar.date(from: DateComponents(year: 2024, month: 8, day: 31))
+        )
     }
 
     func testAddBeanScannerDoesNotExposeArkResponseBodyInHTTPError() async throws {
@@ -151,12 +246,55 @@ final class BagPhotoScannerTests: XCTestCase {
 
         let body = try XCTUnwrap(capturedBody.get())
         let root = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
-        XCTAssertNil(root["thinking"])
+        let thinking = try XCTUnwrap(root["thinking"] as? [String: Any])
+        XCTAssertEqual(thinking["type"] as? String, "disabled")
         let input = try XCTUnwrap(root["input"] as? [[String: Any]])
         let user = try XCTUnwrap(input.last)
         let content = try XCTUnwrap(user["content"] as? [[String: Any]])
         let imagePart = try XCTUnwrap(content.first { $0["type"] as? String == "input_image" })
         XCTAssertEqual(imagePart["detail"] as? String, "auto")
+        let userText = try XCTUnwrap(content.first { $0["type"] as? String == "input_text" }?["text"] as? String)
+        XCTAssertTrue(userText.contains("Return at most 8 packages, and at most 8 rejected regions."))
+    }
+
+    func testExplorerScannerTreatsLengthIncompleteAsSafeNonRetryableFailure() async throws {
+        let attempts = LockedCounter()
+        MockURLProtocol.handler = { request in
+            _ = attempts.increment()
+            let responseData = try JSONSerialization.data(withJSONObject: [
+                "status": "incomplete",
+                "incomplete_details": ["reason": "length"],
+                "output_text": #"{"schema_version":"truncated""#,
+            ])
+            return (
+                HTTPURLResponse(
+                    url: try XCTUnwrap(request.url),
+                    statusCode: 200,
+                    httpVersion: nil,
+                    headerFields: nil
+                )!,
+                responseData
+            )
+        }
+
+        do {
+            _ = try await makeExplorerScanner().scan(
+                imageData: makeJPEG(),
+                remainingCapacity: 8,
+                sourceID: UUID()
+            )
+            XCTFail("Expected output-limit failure")
+        } catch let error as ArkResponseError {
+            XCTAssertEqual(error, .outputLimitExceeded)
+            XCTAssertFalse(error.isRetryableExtractionFailure)
+            XCTAssertEqual(
+                error.errorDescription,
+                "Ark reached its output limit before returning coffee data. Try fewer coffee cards in one photo."
+            )
+        }
+
+        XCTAssertEqual(attempts.get(), 1)
+        XCTAssertEqual(DiscoverScanLog.allowlistedReason("output_limit"), "output_limit")
     }
 
     func testDiscoverLogSanitizesDynamicReasons() {
@@ -184,243 +322,105 @@ final class BagPhotoScannerTests: XCTestCase {
         )
     }
 
-    func testNormalizerClassifiesTransportFailureAsNormalizationError() async throws {
-        MockURLProtocol.handler = { _ in
-            throw URLError(.timedOut)
-        }
-        let profile = try BeanExplorerProfileResource.load()
-        let normalizer = CoffeeDescriptorNormalizer(
-            client: makeClient(),
-            profile: profile,
-            maxRetries: 1
-        )
-
-        do {
-            _ = try await normalizer.normalize(
-                descriptors: ["Berries"],
-                origin: "Ethiopia",
-                process: "Washed"
-            )
-            XCTFail("Expected normalization to fail")
-        } catch {
-            XCTAssertTrue(
-                error is CoffeeDescriptorNormalizerError,
-                "Transport errors must stay attributed to normalization, got \(type(of: error))"
-            )
-        }
-    }
-
-    func testNormalizerRetriesTransientTransportFailure() async throws {
+    func testClassifierMapsTransportFailureAndRetriesTransientErrors() async throws {
         let attempts = LockedCounter()
         MockURLProtocol.handler = { request in
             if attempts.increment() == 1 {
                 throw URLError(.networkConnectionLost)
             }
-            let normalized = """
-            {
-              "flavor_families": ["fruit.berry"],
-              "origin": "Ethiopia",
-              "process": "Washed",
-              "descriptor_terms_kept_for_display": ["Berries"]
-            }
-            """
-            let responseData = try JSONSerialization.data(
-                withJSONObject: ["output_text": normalized]
-            )
-            return (
-                HTTPURLResponse(
-                    url: try XCTUnwrap(request.url),
-                    statusCode: 200,
-                    httpVersion: nil,
-                    headerFields: nil
-                )!,
-                responseData
-            )
-        }
-        let profile = try BeanExplorerProfileResource.load()
-        let result = try await CoffeeDescriptorNormalizer(
-            client: makeOwnedClient(),
-            profile: profile,
-            maxRetries: 2
-        ).normalize(
-            descriptors: ["Berries"],
-            origin: "Ethiopia",
-            process: "Washed"
-        )
-
-        XCTAssertEqual(attempts.get(), 2)
-        XCTAssertEqual(result.flavorFamilies, ["fruit.berry"])
-    }
-
-    func testNormalizerBatchesElevenCandidatesIntoOneRequest() async throws {
-        let attempts = LockedCounter()
-        let prompts = LockedStrings()
-        let capturedBody = LockedData()
-        let items: [[String: Any]] = (0..<11).map { index in
-            [
-                "candidate_index": index,
-                "flavor_families": ["fruit.berry"],
-                "origin": "Ethiopia",
-                "process": "Washed",
-                "descriptor_terms_kept_for_display": ["Berries"],
-            ]
-        }
-        let batchJSON = try JSONSerialization.data(withJSONObject: ["items": items])
-        let batchText = try XCTUnwrap(String(data: batchJSON, encoding: .utf8))
-        let responseData = try JSONSerialization.data(
-            withJSONObject: ["output_text": batchText]
-        )
-        MockURLProtocol.handler = { request in
-            _ = attempts.increment()
-            capturedBody.set(try requestBody(request))
-            prompts.append(try requestUserText(request))
-            guard let url = request.url else { throw URLError(.badURL) }
-            return (
-                HTTPURLResponse(
-                    url: url,
-                    statusCode: 200,
-                    httpVersion: nil,
-                    headerFields: nil
-                )!,
-                responseData
-            )
-        }
-        let profile = try BeanExplorerProfileResource.load()
-        let inputs = (0..<11).map {
-            CoffeeDescriptorNormalizationInput(
-                candidateIndex: $0,
-                descriptors: ["Berries"],
-                origin: "Ethiopia",
-                process: "Washed"
-            )
-        }
-
-        let result = try await CoffeeDescriptorNormalizer(
-            client: makeOwnedClient(),
-            profile: profile,
-            maxRetries: 2
-        ).normalizeBatch(inputs)
-
-        XCTAssertEqual(attempts.get(), 1)
-        XCTAssertEqual(result.requestCount, 1)
-        XCTAssertEqual(result.valuesByCandidateIndex.count, 11)
-        XCTAssertTrue(result.failedCandidateIndexes.isEmpty)
-        let capturedPrompts = prompts.get()
-        XCTAssertEqual(capturedPrompts.count, 1)
-        let userText = try XCTUnwrap(capturedPrompts.first)
-        for index in 0..<11 {
-            XCTAssertTrue(userText.contains(#""candidate_index":\#(index)"#))
-        }
-        let body = try XCTUnwrap(capturedBody.get())
-        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
-        let thinking = try XCTUnwrap(root["thinking"] as? [String: Any])
-        XCTAssertEqual(thinking["type"] as? String, "disabled")
-    }
-
-    func testNormalizerRetriesOnlyInvalidBatchItems() async throws {
-        let attempts = LockedCounter()
-        let prompts = LockedStrings()
-        MockURLProtocol.handler = { request in
-            let attempt = attempts.increment()
-            let userText = try requestUserText(request)
-            prompts.append(userText)
-            if attempt == 1 {
-                let items: [[String: Any]] = [
-                    [
-                        "candidate_index": 0,
-                        "flavor_families": ["fruit.berry"],
-                        "origin": "Ethiopia",
-                        "process": "Washed",
-                        "descriptor_terms_kept_for_display": ["Berries"],
-                    ],
-                    [
-                        "candidate_index": 1,
-                        "flavor_families": ["invented.family"],
-                        "origin": "Peru",
-                        "process": "Washed",
-                        "descriptor_terms_kept_for_display": ["Tropical fruit"],
-                    ],
+            let payload: [String: Any] = [
+                "items": [
+                    ["index": 0, "families": ["fruit.berry", "floral"], "kind": "flavor"],
+                    ["index": 1, "families": [], "kind": "intensity"],
+                    ["index": 2, "families": ["bogus.family"], "kind": "flavor"],
                 ]
-                return try arkTextResponse(request: request, object: ["items": items])
-            }
-            let corrected: [[String: Any]] = [[
-                "candidate_index": 1,
-                "flavor_families": ["fruit.tropical"],
-                "origin": "Peru",
-                "process": "Washed",
-                "descriptor_terms_kept_for_display": ["Tropical fruit"],
-            ]]
-            return try arkTextResponse(request: request, object: ["items": corrected])
+            ]
+            return try arkTextResponse(request: request, object: payload)
         }
         let profile = try BeanExplorerProfileResource.load()
-        let inputs = [
-            CoffeeDescriptorNormalizationInput(
-                candidateIndex: 0,
-                descriptors: ["Berries"],
-                origin: "Ethiopia",
-                process: "Washed"
-            ),
-            CoffeeDescriptorNormalizationInput(
-                candidateIndex: 1,
-                descriptors: ["Tropical fruit"],
-                origin: "Peru",
-                process: "Washed"
-            ),
-        ]
-
         let result = try await CoffeeDescriptorNormalizer(
             client: makeOwnedClient(),
             profile: profile,
             maxRetries: 2
-        ).normalizeBatch(inputs)
+        ).classifyUnmatchedNotes(["elderberry blossom", "silky body", "unknown"])
 
         XCTAssertEqual(attempts.get(), 2)
-        XCTAssertEqual(result.requestCount, 2)
-        XCTAssertEqual(result.valuesByCandidateIndex.count, 2)
-        XCTAssertTrue(result.failedCandidateIndexes.isEmpty)
-        let capturedPrompts = prompts.get()
-        XCTAssertEqual(capturedPrompts.count, 2)
-        XCTAssertFalse(capturedPrompts[1].contains(#""candidate_index":0"#))
-        XCTAssertTrue(capturedPrompts[1].contains(#""candidate_index":1"#))
+        XCTAssertEqual(result["elderberry blossom"]?.families, ["fruit.berry", "floral"])
+        XCTAssertEqual(result["elderberry blossom"]?.kind, "flavor")
+        XCTAssertEqual(result["silky body"]?.kind, "intensity")
+        XCTAssertNil(result["unknown"])
+
+        MockURLProtocol.handler = { _ in throw URLError(.timedOut) }
+        do {
+            _ = try await CoffeeDescriptorNormalizer(
+                client: makeClient(),
+                profile: profile,
+                maxRetries: 1
+            ).classifyUnmatchedNotes(["test"])
+            XCTFail("Expected classification to fail on timeout")
+        } catch {
+            XCTAssertTrue(error is CoffeeDescriptorNormalizerError)
+        }
     }
 
-    func testNormalizerRejectsDuplicateAndMissingBatchIndexes() async throws {
-        MockURLProtocol.handler = { request in
-            let duplicate: [String: Any] = [
-                "candidate_index": 0,
-                "flavor_families": ["fruit.berry"],
-                "origin": "Ethiopia",
-                "process": "Washed",
-                "descriptor_terms_kept_for_display": ["Berries"],
-            ]
-            return try arkTextResponse(
-                request: request,
-                object: ["items": [duplicate, duplicate]]
-            )
-        }
-        let profile = try BeanExplorerProfileResource.load()
-        let result = try await CoffeeDescriptorNormalizer(
-            client: makeClient(),
-            profile: profile,
-            maxRetries: 1
-        ).normalizeBatch([
-            .init(
-                candidateIndex: 0,
-                descriptors: ["Berries"],
-                origin: "Ethiopia",
-                process: "Washed"
-            ),
-            .init(
-                candidateIndex: 1,
-                descriptors: ["Citrus"],
-                origin: "Colombia",
-                process: "Washed"
-            ),
-        ])
+    func testLearnedFlavorCachePersistsAndRejectsInvalidOrLowerPrecedenceWrites() throws {
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("learned-flavor-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
 
-        XCTAssertTrue(result.valuesByCandidateIndex.isEmpty)
-        XCTAssertEqual(result.failedCandidateIndexes, [0, 1])
-        XCTAssertEqual(result.requestCount, 1)
+        let cache = LearnedFlavorCache(fileURL: tempURL)
+        let allowed: Set<String> = ["fruit.berry", "floral", "tea"]
+        cache.save([
+            "Elderflower": LearnedFlavorMapping(families: ["floral"], kind: "flavor", source: "user"),
+            "Creamy": LearnedFlavorMapping(families: [], kind: "intensity", source: "llm"),
+            "Invalid": LearnedFlavorMapping(families: ["not.a.family"], kind: "flavor", source: "llm"),
+            "TooMany": LearnedFlavorMapping(families: ["floral", "tea", "fruit.berry"], kind: "flavor", source: "llm"),
+        ], allowedFamilies: allowed)
+
+        cache.save([
+            "elderflower": LearnedFlavorMapping(families: ["tea"], kind: "flavor", source: "llm"),
+        ], allowedFamilies: allowed)
+
+        let loaded = cache.load(allowedFamilies: allowed)
+        XCTAssertEqual(loaded["elderflower"]?.families, ["floral"])
+        XCTAssertEqual(loaded["elderflower"]?.source, "user")
+        XCTAssertEqual(loaded["creamy"]?.kind, "intensity")
+        XCTAssertNil(loaded["invalid"])
+        XCTAssertNil(loaded["toomany"])
+    }
+
+    func testPrecedenceKeepsBundledLexiconAboveConfirmedAliasSuppressedAndClassifier() throws {
+        let profile = try BeanExplorerProfileResource.load()
+        let scorer = try BeanExplorerScorer(profile: profile)
+        let candidate = BeanExplorerScoreCandidate(
+            id: "precedence-check",
+            roaster: "Heart Roasters",
+            name: "Precedence Lot",
+            origin: "Ethiopia",
+            process: "Washed",
+            descriptors: ["蓝莓", "silky texture", "elderberry note", "truly unknown"],
+            confirmedFlavorAliases: ["蓝莓": "floral"],
+            classifiedFlavorFamilies: [
+                "蓝莓": ["tea"],
+                "elderberry note": ["fruit.berry"],
+                "bogus": ["nonexistent.family"],
+            ],
+            suppressedIntensityNotes: ["silky texture"],
+            isConfirmed: true,
+            confirmedFields: ["roaster", "name", "origin", "process", "flavor_notes"],
+            fieldProvenance: [
+                "roaster": .userEntered,
+                "name": .userEntered,
+                "origin": .userEntered,
+                "process": .userEntered,
+                "flavor_notes": .userEntered,
+            ]
+        )
+
+        let result = try scorer.compare([candidate])
+        let row = try XCTUnwrap(result.ranking.first)
+        XCTAssertEqual(row.matchedFamilies, ["Berries"])
+        XCTAssertEqual(row.unmatchedDescriptors, ["truly unknown"])
     }
 
     private func makeScanner() -> BagPhotoScanner {

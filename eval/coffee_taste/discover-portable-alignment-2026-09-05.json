@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "profile_id": "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5",
-  "scorer_version": "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4",
+  "profile_id": "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6",
+  "scorer_version": "331f2424c1dd2b4b43590db272a0df506df4ec9f5a1bcd0e0cd8c930427bde44",
   "candidates": [
     {
       "id": "monogram_takesi_java_washed",
@@ -801,25 +801,25 @@
     "ranking": [
       "savage_finca_deborah_illumination_gesha",
       "savage_finca_deborah_echo_gesha",
-      "savage_finca_deborah_interstellar_gesha",
       "savage_finca_deborah_terroir_gesha",
+      "savage_finca_deborah_interstellar_gesha",
+      "savage_finca_deborah_afterglow_gesha",
+      "savage_natural_caturra",
       "savage_don_eduardo_washed_catuai",
       "savage_washed_caturra",
-      "savage_natural_caturra",
-      "savage_finca_deborah_afterglow_gesha",
-      "prodigal_jorge_rojas_16_hour_gesha",
       "sey_mate_matiwos_keramo_honey",
+      "monogram_takesi_java_washed",
       "sey_alejandrina_maytan_sl9_washed",
-      "sey_susan_meneses_pink_bourbon_washed",
       "prodigal_muburi_ab_washed",
       "prodigal_habtamu_danche_washed",
-      "monogram_takesi_java_washed"
+      "sey_susan_meneses_pink_bourbon_washed",
+      "prodigal_jorge_rojas_16_hour_gesha"
     ],
     "best": "savage_finca_deborah_illumination_gesha",
     "top_fit_candidates": [
       "savage_finca_deborah_illumination_gesha"
     ],
-    "frontier": "monogram_takesi_java_washed",
+    "frontier": "sey_mate_matiwos_keramo_honey",
     "excluded": [
       {
         "candidate_id": "prodigal_boulder_blend",
@@ -828,8 +828,8 @@
     ],
     "scores": {
       "savage_finca_deborah_illumination_gesha": {
-        "fit": 73.9,
-        "novelty": 10.0,
+        "fit": 74.4,
+        "novelty": 15.0,
         "families": [
           "fruit.berry",
           "fruit.citrus",
@@ -838,8 +838,8 @@
         "novelty_dimensions": []
       },
       "savage_finca_deborah_echo_gesha": {
-        "fit": 72.8,
-        "novelty": 10.0,
+        "fit": 73.3,
+        "novelty": 15.0,
         "families": [
           "floral",
           "fruit.berry",
@@ -847,19 +847,9 @@
         ],
         "novelty_dimensions": []
       },
-      "savage_finca_deborah_interstellar_gesha": {
-        "fit": 72.1,
-        "novelty": 10.0,
-        "families": [
-          "floral",
-          "fruit.stone",
-          "tea"
-        ],
-        "novelty_dimensions": []
-      },
       "savage_finca_deborah_terroir_gesha": {
-        "fit": 71.7,
-        "novelty": 10.0,
+        "fit": 72.4,
+        "novelty": 0.0,
         "families": [
           "floral",
           "fruit.citrus",
@@ -868,91 +858,97 @@
         ],
         "novelty_dimensions": []
       },
-      "savage_don_eduardo_washed_catuai": {
-        "fit": 71.5,
-        "novelty": 18.3,
+      "savage_finca_deborah_interstellar_gesha": {
+        "fit": 70.9,
+        "novelty": 0.0,
         "families": [
-          "cocoa_nut",
-          "fruit.citrus",
-          "sweet.browning"
+          "floral",
+          "fruit.stone",
+          "tea"
         ],
-        "novelty_dimensions": [
-          "flavor families with sparse snapshot coverage"
-        ]
-      },
-      "savage_washed_caturra": {
-        "fit": 71.5,
-        "novelty": 18.3,
-        "families": [
-          "cocoa_nut",
-          "fruit.citrus",
-          "sweet.browning"
-        ],
-        "novelty_dimensions": [
-          "flavor families with sparse snapshot coverage"
-        ]
-      },
-      "savage_natural_caturra": {
-        "fit": 70.4,
-        "novelty": 22.5,
-        "families": [
-          "cocoa_nut",
-          "fruit.tropical"
-        ],
-        "novelty_dimensions": [
-          "flavor families with sparse snapshot coverage"
-        ]
+        "novelty_dimensions": []
       },
       "savage_finca_deborah_afterglow_gesha": {
-        "fit": 70.3,
-        "novelty": 10.0,
+        "fit": 70.5,
+        "novelty": 0.0,
         "families": [
           "fruit.berry",
           "fruit.grape"
         ],
         "novelty_dimensions": []
       },
-      "prodigal_jorge_rojas_16_hour_gesha": {
+      "savage_natural_caturra": {
         "fit": 69.3,
-        "novelty": 10.0,
+        "novelty": 30.0,
         "families": [
-          "fruit.berry",
-          "fruit.dried"
+          "cocoa_nut",
+          "fruit.tropical"
         ],
-        "novelty_dimensions": []
+        "novelty_dimensions": [
+          "a variety absent from this profile snapshot",
+          "flavor families with sparse snapshot coverage"
+        ]
+      },
+      "savage_don_eduardo_washed_catuai": {
+        "fit": 69.0,
+        "novelty": 26.7,
+        "families": [
+          "cocoa_nut",
+          "fruit.citrus",
+          "sweet.browning"
+        ],
+        "novelty_dimensions": [
+          "a variety absent from this profile snapshot",
+          "flavor families with sparse snapshot coverage"
+        ]
+      },
+      "savage_washed_caturra": {
+        "fit": 69.0,
+        "novelty": 26.7,
+        "families": [
+          "cocoa_nut",
+          "fruit.citrus",
+          "sweet.browning"
+        ],
+        "novelty_dimensions": [
+          "a variety absent from this profile snapshot",
+          "flavor families with sparse snapshot coverage"
+        ]
       },
       "sey_mate_matiwos_keramo_honey": {
-        "fit": 68.6,
-        "novelty": 10.0,
+        "fit": 68.2,
+        "novelty": 35.0,
         "families": [
           "fruit.berry",
           "fruit.citrus",
           "fruit.tropical"
         ],
+        "novelty_dimensions": [
+          "a variety absent from this profile snapshot"
+        ]
+      },
+      "monogram_takesi_java_washed": {
+        "fit": 68.2,
+        "novelty": 29.5,
+        "families": [
+          "floral",
+          "fruit.citrus",
+          "sweet.browning"
+        ],
         "novelty_dimensions": []
       },
       "sey_alejandrina_maytan_sl9_washed": {
         "fit": 68.0,
-        "novelty": 10.0,
+        "novelty": 13.0,
         "families": [
           "fruit.berry",
           "fruit.tropical"
         ],
         "novelty_dimensions": []
       },
-      "sey_susan_meneses_pink_bourbon_washed": {
-        "fit": 68.0,
-        "novelty": 10.0,
-        "families": [
-          "floral",
-          "fruit.berry",
-          "fruit.citrus"
-        ],
-        "novelty_dimensions": []
-      },
       "prodigal_muburi_ab_washed": {
-        "fit": 67.9,
-        "novelty": 10.0,
+        "fit": 67.8,
+        "novelty": 28.5,
         "families": [
           "fruit.berry",
           "fruit.stone"
@@ -960,8 +956,8 @@
         "novelty_dimensions": []
       },
       "prodigal_habtamu_danche_washed": {
-        "fit": 67.7,
-        "novelty": 10.0,
+        "fit": 67.1,
+        "novelty": 16.0,
         "families": [
           "floral",
           "fruit.stone",
@@ -969,22 +965,29 @@
         ],
         "novelty_dimensions": []
       },
-      "monogram_takesi_java_washed": {
-        "fit": 67.0,
-        "novelty": 27.5,
+      "sey_susan_meneses_pink_bourbon_washed": {
+        "fit": 67.1,
+        "novelty": 8.0,
         "families": [
           "floral",
-          "fruit.citrus",
-          "sweet.browning"
+          "fruit.berry",
+          "fruit.citrus"
         ],
-        "novelty_dimensions": [
-          "an origin absent from this profile snapshot"
-        ]
+        "novelty_dimensions": []
+      },
+      "prodigal_jorge_rojas_16_hour_gesha": {
+        "fit": 66.4,
+        "novelty": 0.0,
+        "families": [
+          "fruit.berry",
+          "fruit.dried"
+        ],
+        "novelty_dimensions": []
       }
     },
     "recommendation_reasons": {
       "best_supported_match": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
-      "frontier_pick": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees, while adding an origin absent from this profile snapshot for exploration. Seller notes are claims, not guaranteed cup results.",
+      "frontier_pick": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees, while adding a variety absent from this profile snapshot for exploration. Seller notes are claims, not guaranteed cup results.",
       "top_fit_candidates": {
         "savage_finca_deborah_illumination_gesha": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results."
       }
@@ -992,19 +995,19 @@
     "all_candidate_reasons": {
       "savage_finca_deborah_illumination_gesha": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
       "savage_finca_deborah_echo_gesha": "Why this pick: its seller notes connect to Berries, Citrus, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
-      "savage_finca_deborah_interstellar_gesha": "Why this pick: its seller notes connect to Stone fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
       "savage_finca_deborah_terroir_gesha": "Why this pick: its seller notes connect to Citrus, Stone fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "savage_finca_deborah_interstellar_gesha": "Why this pick: its seller notes connect to Stone fruit, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "savage_finca_deborah_afterglow_gesha": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
+      "savage_natural_caturra": "Why this pick: its seller notes connect to Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
       "savage_don_eduardo_washed_catuai": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
       "savage_washed_caturra": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
-      "savage_natural_caturra": "Why this pick: its seller notes connect to Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
-      "savage_finca_deborah_afterglow_gesha": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Its verified estate/variety combination matches the curated signature Finca Deborah × Panama Gesha (+3.0 Fit). Seller notes are claims, not guaranteed cup results.",
-      "prodigal_jorge_rojas_16_hour_gesha": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
       "sey_mate_matiwos_keramo_honey": "Why this pick: its seller notes connect to Berries, Citrus, Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "monogram_takesi_java_washed": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
       "sey_alejandrina_maytan_sl9_washed": "Why this pick: its seller notes connect to Berries, Tropical fruit, which recur in your higher-rated coffees. Unrecognized original seller terms did not affect Fit: 柔和酸质, soft but lifting acidity. Seller notes are claims, not guaranteed cup results.",
-      "sey_susan_meneses_pink_bourbon_washed": "Why this pick: its seller notes connect to Berries, Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
       "prodigal_muburi_ab_washed": "Why this pick: its seller notes connect to Berries, Stone fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
       "prodigal_habtamu_danche_washed": "Why this pick: its seller notes connect to Stone fruit, Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
-      "monogram_takesi_java_washed": "Why this pick: its seller notes connect to Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results."
+      "sey_susan_meneses_pink_bourbon_washed": "Why this pick: its seller notes connect to Berries, Citrus, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+      "prodigal_jorge_rojas_16_hour_gesha": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results."
     }
   },
   "language_parity": {

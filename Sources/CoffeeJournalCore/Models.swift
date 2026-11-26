@@ -225,6 +225,106 @@ public struct SensoryEvidence: Codable, Equatable, Sendable {
     }
 }
 
+/// Whole-note translations onto an existing English lexicon term.
+/// The stored extraction keeps the seller's spelling. Scoring and Discover display
+/// use the canonical term. A longer phrase is not rewritten.
+public enum FlavorNoteTranslation {
+    private static let canonicalByNote: [String: String] = [
+        "flor de azahar": "orange blossom",
+        "fresa": "strawberry",
+        "fresas": "strawberry",
+        "fresa confitada": "strawberry",
+        "菠萝": "pineapple", "菠蘿": "pineapple", "凤梨": "pineapple", "鳳梨": "pineapple",
+        "橙肉": "orange", "橙子": "orange", "甜橙": "orange", "血橙": "blood orange",
+        "橙花": "orange blossom", "柚子": "pomelo", "西柚": "grapefruit", "葡萄柚": "grapefruit",
+        "柠檬": "lemon", "檸檬": "lemon", "柠檬草": "lemongrass", "檸檬草": "lemongrass",
+        "白桃": "white peach", "黄桃": "yellow peach", "油桃": "nectarine", "杏": "apricot", "枇杷": "loquat",
+        "梨": "pear", "蔓越莓": "cranberry", "草莓": "strawberry", "黑莓": "blackberry",
+        "蓝莓": "blueberry", "藍莓": "blueberry", "树莓": "raspberry", "樹莓": "raspberry",
+        "云莓": "cloudberry",
+        "百香果": "passionfruit", "芒果": "mango", "番石榴": "guava", "荔枝": "lychee",
+        "茉莉": "jasmine", "玫瑰": "rose", "桂花": "osmanthus",
+        "红茶": "black tea", "紅茶": "black tea", "白茶": "white tea",
+        "乌龙茶": "oolong", "烏龍茶": "oolong", "煎茶": "sencha",
+        "太妃糖": "toffee",
+    ]
+
+    public static func canonical(_ note: String) -> String {
+        let key = BeanExplorerScorer.contractNormalize(note)
+        return canonicalByNote[key] ?? note
+    }
+
+    /// Existing matcher translations are versioned separately from display
+    /// translations, which can change spelling without changing a family.
+    static func matchingTerm(_ note: String) -> String {
+        let key = BeanExplorerScorer.contractNormalize(note)
+        return ["flor de azahar", "fresa", "fresas", "fresa confitada"].contains(key) ? canonical(note) : note
+    }
+}
+
+/// One company printed under several names, from an explicit curated table.
+/// Exact spellings only. Prefer the published English name when available.
+public enum RoasterIdentity {
+    private static let aliasGroups: [[String]] = [
+        ["Terraform Coffee Roasters", "Terraform", "启程拓殖", "啟程拓殖"],
+        ["Savage Coffees", "Savage Coffee", "Savage"],
+        ["Budha's Coffee Roastery", "Budha’s Coffee Roastery", "Budhas Kafferosteri", "Budha's", "Budha’s", "Budhas", "Budha"],
+        ["Small Arms Big Heart", "有容乃大", "有容乃大 Small Arms Big Heart", "Small Arms Big Heart 有容乃大"],
+        ["Prodigal Coffee", "Prodigal", "PRODIGAL COFFEE"],
+    ]
+
+    /// The shared key of a curated alias, or nil for every other roaster.
+    public static func canonicalKey(_ roaster: String) -> String? {
+        aliasGroup(of: roaster).map { BeanExplorerScorer.contractNormalize($0[0]) }
+    }
+
+    public static func displayName(_ roaster: String) -> String {
+        aliasGroup(of: roaster)?.first ?? roaster.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// Every curated spelling of this roaster's company, so a search for one finds the others.
+    public static func spellings(of roaster: String) -> [String] {
+        aliasGroup(of: roaster) ?? []
+    }
+
+    private static func aliasGroup(of roaster: String) -> [String]? {
+        let key = BeanExplorerScorer.contractNormalize(roaster)
+        return aliasGroups.first { group in
+            group.contains { BeanExplorerScorer.contractNormalize($0) == key }
+        }
+    }
+}
+
+/// Seller intensity claims that extraction may return as flavor notes. They name no flavor
+/// family, so they are archived seller sensory, never scored or reported as vocabulary gaps.
+/// Exact whole descriptors only; mirrors `SELLER_INTENSITY_WORDING` in the Python scorer.
+public enum SellerIntensityWording {
+    private static let acidity = ["中低酸度", "中等酸度", "中低酸度咖啡"]
+    private static let sweetness = ["非常甜"]
+
+    public static func contains(_ descriptor: String) -> Bool {
+        let key = BeanExplorerScorer.contractNormalize(descriptor)
+        return (acidity + sweetness).contains { BeanExplorerScorer.contractNormalize($0) == key }
+    }
+
+    /// The archive plus any intensity wording found in these notes, keeping the original words.
+    public static func archive(
+        _ existing: SellerSensoryArchive?,
+        addingWordingFrom notes: [String]
+    ) -> SellerSensoryArchive? {
+        func matching(_ terms: [String]) -> [String] {
+            notes.filter { note in
+                terms.contains { BeanExplorerScorer.contractNormalize($0) == BeanExplorerScorer.contractNormalize(note) }
+            }
+        }
+        guard let found = SellerSensoryArchive.bestEffort(
+            acidity: matching(acidity),
+            additionalRawText: matching(sweetness)
+        ) else { return existing }
+        return existing?.merging(found) ?? found
+    }
+}
+
 public struct SellerSensoryArchive: Codable, Equatable, Sendable {
     public var roastLevel: [SensoryEvidence]
     public var body: [SensoryEvidence]
@@ -356,6 +456,7 @@ private enum SensoryValueNormalizer {
             if contains(value, any: ["sweet", "回甘", "甜感"]) { return "sweet" }
             if contains(value, any: ["short", "短促", "短暂", "短暫"]) { return "short" }
         case .acidity, .bitterness:
+            if contains(value, any: ["中低"]) { return "medium-low" }
             if contains(value, any: ["high", "强", "強", "高"]) { return "high" }
             if contains(value, any: ["medium", "moderate", "中等", "适中", "適中"]) { return "medium" }
             if contains(value, any: ["low", "soft", "gentle", "低", "柔和"]) { return "low" }
@@ -805,5 +906,27 @@ public struct BagScanDraft: Equatable, Sendable {
         self.restDays = restDays
         self.brewAdvice = brewAdvice
         self.photoAssetIdentifier = photoAssetIdentifier
+    }
+}
+
+public struct PairwiseComparison: Identifiable, Codable, Equatable, Sendable {
+    public let id: UUID
+    public var winnerCoffeeID: UUID
+    public var loserCoffeeID: UUID
+    public var tier: Verdict
+    public var createdAt: Date
+
+    public init(
+        id: UUID = UUID(),
+        winnerCoffeeID: UUID,
+        loserCoffeeID: UUID,
+        tier: Verdict,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.winnerCoffeeID = winnerCoffeeID
+        self.loserCoffeeID = loserCoffeeID
+        self.tier = tier
+        self.createdAt = createdAt
     }
 }

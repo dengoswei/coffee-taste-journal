@@ -54,9 +54,9 @@ scripts/install-iphone.sh <device-id>
 
 For a release that changes taste-profile or recommendation behavior, also follow the repository release gate in [`AGENTS.md`](../AGENTS.md): compare the frozen candidate set, run parity and regression coverage, install in place, and verify that the existing iPhone store remains intact.
 
-## Ark configuration
+## API configuration
 
-The app stores Ark credentials in the iOS Keychain. Never commit credentials, include them in screenshots, or pass them as command-line arguments.
+The app stores provider credentials and scene settings in the iOS Keychain. Keep credentials in local files or the development environment.
 
 The current local seeding helper reads an ignored `config.json` and launches the installed app once so the app can copy the values into Keychain:
 
@@ -66,6 +66,23 @@ python3 scripts/seed_ark_keychain.py
 ```
 
 Keep `config.json` local and ignored. Prefer entering its secret interactively on the development machine rather than copying it into shell history or project documentation.
+
+The `add_bean`, `discover`, `normalization`, and `artwork` scenes can each
+choose an `ark` or `openai` provider, model, HTTPS base URL, and API key.
+Provide only the scenes and settings to configure. For example, a local
+scenario file for artwork has this structure:
+
+```json
+{"artwork":{"provider":"openai","model":"gpt-image-2.6-sunburst","api_key":"<local key>"}}
+```
+
+```bash
+python3 scripts/seed_ark_keychain.py --scenario-config /path/to/local-scenarios.json --refresh-current-artwork
+```
+
+The optional refresh flag queues artwork for in-drinking coffees that need the
+configured model and resumes by skipping already-generated images. The launch
+helper transfers the configuration through the debug environment to Keychain.
 
 ## Taste-profile evaluation
 

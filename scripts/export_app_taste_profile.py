@@ -8,9 +8,13 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from check_flavor_coverage import checked_flavor_cases
 
 from portable_coffee_rank import (
     FAMILY_NAMES,
+    ORIGIN_ALIAS_GROUPS,
+    ROASTER_ALIAS_GROUPS,
+    SELLER_INTENSITY_WORDING,
     build_portable_profile,
     bridge_qualifies,
     compare_explorer_candidates,
@@ -28,6 +32,7 @@ from portable_coffee_rank import (
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_DATASET = ROOT / "private" / "coffee_taste" / "dataset.json"
 REFERENCE_SCORER = ROOT / "scripts" / "portable_coffee_rank.py"
+FLAVOR_LEXICON_SOURCE = ROOT / "scripts" / "coffee_flavor_lexicon.py"
 SWIFT_SCORER = ROOT / "Sources" / "CoffeeJournalCore" / "BeanExplorerScoring.swift"
 DEFAULT_OUT = ROOT / "Sources" / "CoffeeJournalApp" / "Resources" / "TasteProfile"
 GENERATED_SWIFT = ROOT / "Sources" / "CoffeeJournalApp" / "BeanExplorerGeneratedContract.swift"
@@ -132,6 +137,9 @@ def export(
     profile["scoring"]["near_tie_fit_delta"] = 1.5
     profile["lexicon_version"] = sha256(canonical_bytes(profile["lexicon"]))
     profile["profile_id"] = profile_digest(profile)
+    # Independent expected families gate both export and the bundled Swift
+    # implementation. Never manufacture expected coverage from matcher output.
+    flavor_cases = checked_flavor_cases(profile["lexicon"]["category_terms"])
 
     state = {
         "is_confirmed": True,
@@ -170,6 +178,35 @@ def export(
             },
         },
     ]
+    missing_origin = {
+        **stateful_candidates[0],
+        "id": "single-origin-missing-origin",
+        "origin": "",
+        "unresolved_fields": ["origin"],
+        "confirmed_fields": ["process", "flavor_notes"],
+        "field_provenance": {"process": "extracted", "flavor_notes": "extracted"},
+    }
+    adversarial_candidates.extend([
+        missing_origin,
+        {**missing_origin, "id": "whitespace-origin", "origin": "  \n"},
+        {
+            **stateful_candidates[0],
+            "id": "user-confirmed-flavor-alias",
+            "descriptors": ["pineapple", "紫罗兰"],
+            "confirmed_flavor_aliases": {"紫罗兰": "floral"},
+        },
+        {
+            **stateful_candidates[0],
+            "id": "batian-classified-roast",
+            "roaster": "Heart Roasters",
+            "name": "Jacob Kibiri AB",
+            "origin": "Kenya",
+            "variety": "Batian",
+            "process": "Washed",
+            "descriptors": ["cloudberry", "xylo_flavor_token"],
+            "classified_flavor_families": {"xylo_flavor_token": ["floral"]},
+        },
+    ])
     all_score_candidates = stateful_candidates + adversarial_candidates
     all_scores = compare_explorer_candidates(all_score_candidates, profile)
     all_scores_by_id = {row["candidate_id"]: row for row in all_scores["ranking"]}
@@ -184,6 +221,28 @@ def export(
         {**stateful_candidates[0], "id": "unresolved", "unresolved_fields": ["origin"]},
         {**stateful_candidates[0], "id": "missing-provenance", "field_provenance": {}},
         {**stateful_candidates[0], "id": "unknown-note", "descriptors": ["silky"]},
+        {
+            **stateful_candidates[0],
+            "id": "missing-optional-name",
+            "name": "",
+            "confirmed_fields": ["origin", "process", "flavor_notes"],
+            "field_provenance": {
+                "origin": "userEntered", "process": "userEntered",
+                "flavor_notes": "userEntered",
+            },
+            "unresolved_fields": ["name"],
+        },
+        {
+            **stateful_candidates[0],
+            "id": "missing-optional-roaster",
+            "roaster": "",
+            "confirmed_fields": ["origin", "process", "flavor_notes"],
+            "field_provenance": {
+                "origin": "userEntered", "process": "userEntered",
+                "flavor_notes": "userEntered",
+            },
+            "unresolved_fields": ["roaster"],
+        },
         {
             **stateful_candidates[0], "id": "invalid-remote-family",
             "descriptors": ["unmapped remote descriptor"],
@@ -208,6 +267,14 @@ def export(
         "schema_version": 1,
         "profile_id": profile["profile_id"],
         "scorer_version": scorer_version,
+        "flavor_cases": flavor_cases,
+        "seller_intensity_cases": [
+            {"descriptor": term, "dimension": dimension}
+            for dimension, terms in sorted(SELLER_INTENSITY_WORDING.items())
+            for term in terms
+        ],
+        "roaster_alias_groups": [list(group) for group in ROASTER_ALIAS_GROUPS],
+        "origin_alias_groups": [list(group) for group in ORIGIN_ALIAS_GROUPS],
         "score_cases": [
             {
                 "candidate": candidate,
@@ -321,6 +388,13 @@ def export(
                 {"candidate_id": "no-bridge", "profile_fit_score": 80.0, "profile_novelty_score": 100.0, "familiar_bridges": []},
             ],
         ),
+        (
+            "frontier_is_null_when_novelty_spread_is_flat",
+            [
+                {"candidate_id": "best", "profile_fit_score": 82.0, "profile_novelty_score": 15.0, "familiar_bridges": [{}]},
+                {"candidate_id": "flat-second", "profile_fit_score": 78.0, "profile_novelty_score": 15.04, "familiar_bridges": [{}]},
+            ],
+        ),
     ]
     fixtures["role_cases"] = [
         role_fixture(name, rows, profile)
@@ -344,6 +418,7 @@ def export(
         "lexicon_version": profile["lexicon_version"],
         "swift_scorer_source_sha256": sha256(SWIFT_SCORER.read_bytes()),
         "python_scorer_source_sha256": sha256(REFERENCE_SCORER.read_bytes()),
+        "flavor_lexicon_source_sha256": sha256(FLAVOR_LEXICON_SOURCE.read_bytes()),
         "release_source_identity": sha256(canonical_bytes({
             path.relative_to(ROOT).as_posix(): sha256(path.read_bytes())
             for path in APP_IDENTITY_SOURCES
@@ -370,6 +445,7 @@ enum BeanExplorerGeneratedContract {{
     static let fixtureSHA256 = "{manifest["files"]["profile-parity-fixtures.json"]}"
     static let swiftScorerSourceSHA256 = "{manifest["swift_scorer_source_sha256"]}"
     static let pythonScorerSourceSHA256 = "{manifest["python_scorer_source_sha256"]}"
+    static let flavorLexiconSourceSHA256 = "{manifest["flavor_lexicon_source_sha256"]}"
     static let releaseSourceIdentity = "{manifest["release_source_identity"]}"
 }}
 '''

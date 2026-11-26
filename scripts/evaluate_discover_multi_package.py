@@ -24,7 +24,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 SCANNER_SOURCE = ROOT / "Sources/CoffeeJournalApp/BagPhotoScanner.swift"
 CONTRACT_SOURCE = ROOT / "Sources/CoffeeJournalCore/BeanExplorerExtractionContract.swift"
-DEFAULT_MODEL = "ep-20260516191128-js45j"
+DEFAULT_MODEL = "doubao-seed-2-1-lite-260915"
 SCALAR_FIELDS = ("roaster", "name", "origin", "farm", "variety", "process")
 
 

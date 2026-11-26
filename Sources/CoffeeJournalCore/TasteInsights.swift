@@ -45,14 +45,36 @@ public enum TasteAnalyzer {
         let mostLoved = mostLovedCoffeeIDs(from: logs)
 
         var insights: [TasteInsight] = []
-        if likedTokens.contains(where: { $0.localizedCaseInsensitiveContains("washed") }) {
+        let washedPositive = lovedLogs.filter {
+            guard let coffee = coffeeByID[$0.coffeeID] else { return false }
+            return BeanExplorerScorer.canonicalProcess(coffee.process) == "Washed"
+        }.count
+        if washedPositive >= 2, likedTokens.contains(where: { $0.localizedCaseInsensitiveContains("washed") }) {
             insights.append(
                 TasteInsight(
                     title: "Washed coffees keep scoring well",
-                    detail: "Your higher-rated notes often come from washed coffees. Keep testing floral and tea-like lots.",
+                    detail: "\(washedPositive) of your positive cups came from washed coffees. Keep testing clean, structured lots.",
                     tokens: likedTokens
                 )
             )
+        } else {
+            let topProcess = Dictionary(
+                grouping: lovedLogs.compactMap { log -> String? in
+                    guard let coffee = coffeeByID[log.coffeeID] else { return nil }
+                    let proc = BeanExplorerScorer.canonicalProcess(coffee.process)
+                    return proc.isEmpty ? nil : proc
+                },
+                by: { $0 }
+            ).max { $0.value.count < $1.value.count }
+            if let topProcess, topProcess.value.count >= 2 {
+                insights.append(
+                    TasteInsight(
+                        title: "\(topProcess.key) coffees keep scoring well",
+                        detail: "\(topProcess.value.count) of your positive cups came from \(topProcess.key) lots.",
+                        tokens: likedTokens
+                    )
+                )
+            }
         }
 
         if likedTokens.count >= 3 {

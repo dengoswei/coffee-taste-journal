@@ -26,6 +26,7 @@ from build_coffee_taste_dataset import (
     normalized_text,
     quality_matches,
 )
+from portable_coffee_rank import canonical_roaster_name, roaster_identity
 
 
 DEFAULT_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
@@ -254,6 +255,126 @@ def compact_observation(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def entity_aggregated_observations(
+    observations: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Collapse rated observations to one equal-weight observation per entity_id."""
+    from portable_coffee_rank import (
+        canonical_origin,
+        canonical_process,
+        canonical_roast_style,
+        canonical_varieties,
+    )
+
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in observations:
+        score = item["rating"].get("score")
+        weight = float(item["evidence"].get("rating_weight") or 0)
+        if score is None or weight <= 0:
+            continue
+        entity_key = str(item.get("entity_id") or item["id"])
+        grouped[entity_key].append(item)
+
+    aggregated: list[dict[str, Any]] = []
+    for entity_key, items in sorted(grouped.items()):
+        total_weight = sum(float(item["evidence"].get("rating_weight") or 0) for item in items)
+        if total_weight <= 0:
+            continue
+        mean_score = sum(
+            float(item["rating"]["score"]) * float(item["evidence"].get("rating_weight") or 0)
+            for item in items
+        ) / total_weight
+        pairwise_adj = 0.0
+        for item in items:
+            raw_adj = item["evidence"].get("pairwise_adjustment")
+            if raw_adj is not None:
+                pairwise_adj = float(raw_adj)
+                break
+        effective_score = max(0.0, min(float(RATING_SCORE_MAX), mean_score + pairwise_adj))
+        representative = max(
+            items,
+            key=lambda item: (
+                float(item["evidence"].get("rating_weight") or 0),
+                float(item["rating"].get("score") or 0),
+                str(item.get("date") or ""),
+                str(item["id"]),
+            ),
+        )
+        coffee_origin = next(
+            (
+                canonical_origin(item["coffee"].get("origin"))
+                for item in items if canonical_origin(item["coffee"].get("origin"))
+            ),
+            "",
+        )
+        coffee_process = next(
+            (
+                canonical_process(item["coffee"].get("process"))
+                for item in items if canonical_process(item["coffee"].get("process"))
+            ),
+            "",
+        )
+        coffee_roaster = next(
+            (
+                str(item["coffee"].get("roaster") or "").strip()
+                for item in items if str(item["coffee"].get("roaster") or "").strip()
+            ),
+            "",
+        )
+        varieties: list[str] = []
+        seen_var: set[str] = set()
+        for item in items:
+            for v in canonical_varieties(item["coffee"].get("variety")):
+                vk = v.casefold()
+                if vk not in seen_var:
+                    seen_var.add(vk)
+                    varieties.append(v)
+        roast_texts = [
+            str(item["coffee"].get("roast_level") or "")
+            for item in items if item["coffee"].get("roast_level")
+        ]
+        roast_style = canonical_roast_style(coffee_roaster, coffee_process, roast_texts)
+        categories = sorted({
+            cat for item in items
+            for cat in item["sensory"].get("descriptor_categories", [])
+        })
+        quality_signals = sorted({
+            sig for item in items
+            for sig in item["sensory"].get("quality_signals", [])
+        })
+        aggregated.append({
+            "id": representative["id"],
+            "entity_id": entity_key,
+            "date": representative.get("date"),
+            "coffee": {
+                "roaster": coffee_roaster,
+                "origin": coffee_origin,
+                "process": coffee_process,
+                "variety": " / ".join(varieties),
+                "varieties": varieties,
+                "roast_style": roast_style,
+            },
+            "rating": {
+                "score": round(effective_score, 4),
+                "base_score": round(mean_score, 4),
+                "label": representative["rating"].get("label"),
+                "explicit": True,
+            },
+            "sensory": {
+                "descriptor_categories": categories,
+                "quality_signals": quality_signals,
+            },
+            "evidence": {
+                "rating_weight": 1.0,
+                "pairwise_adjustment": pairwise_adj,
+                "substantive_first_person_note": any(
+                    item["evidence"].get("substantive_first_person_note") for item in items
+                ),
+            },
+        })
+    return aggregated
+
+
 def weighted_feature_stats(
     observations: list[dict[str, Any]],
     extractor: Any,
@@ -304,9 +425,10 @@ TOP_TIER_MIN_OBSERVATIONS = 2
 
 
 def top_tier_family_stats(observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    threshold = 2.5 if TOP_TIER_SCORE == RATING_SCORE_MAX else TOP_TIER_SCORE
     top_tier = [
         item for item in observations
-        if (item["rating"].get("score") or 0) >= TOP_TIER_SCORE
+        if (item["rating"].get("score") or 0) >= threshold
         and item["sensory"].get("descriptor_categories")
     ]
     rows: list[dict[str, Any]] = []
@@ -330,6 +452,14 @@ def top_tier_family_stats(observations: list[dict[str, Any]]) -> list[dict[str, 
 
 def build_evidence_packet(observations: list[dict[str, Any]]) -> dict[str, Any]:
     rated = [item for item in observations if item["rating"].get("score") is not None]
+    entities = entity_aggregated_observations(observations)
+    global_prior_rating = (
+        round(
+            sum(item["rating"]["score"] for item in entities) / len(entities),
+            3,
+        )
+        if entities else 2.0
+    )
     substantive = [
         item for item in observations
         if item["evidence"].get("substantive_first_person_note")
@@ -361,34 +491,43 @@ def build_evidence_packet(observations: list[dict[str, Any]]) -> dict[str, Any]:
         "data_quality": {
             "observations": len(observations),
             "rated_observations": len(rated),
+            "rated_entities": len(entities),
             "substantive_first_person_notes": len(substantive),
             "placeholder_or_metadata_only_ratings": len(rated) - len(substantive),
             "sources": sorted({item["source"] for item in observations}),
         },
+        "global_prior_rating": global_prior_rating,
         "category_stats": weighted_feature_stats(
-            observations,
+            entities,
             lambda item: item["sensory"].get("descriptor_categories", []),
         ),
-        "top_tier_family_stats": top_tier_family_stats(observations),
+        "top_tier_family_stats": top_tier_family_stats(entities),
         "quality_signal_stats": weighted_feature_stats(
-            observations,
+            entities,
             lambda item: item["sensory"].get("quality_signals", []),
         ),
         "origin_stats": weighted_feature_stats(
-            observations,
+            entities,
             lambda item: [item["coffee"].get("origin")] if item["coffee"].get("origin") else [],
         ),
         "process_stats": weighted_feature_stats(
-            observations,
+            entities,
             lambda item: [item["coffee"].get("process")] if item["coffee"].get("process") else [],
         ),
         "variety_stats": weighted_feature_stats(
-            observations,
-            lambda item: [item["coffee"].get("variety")] if item["coffee"].get("variety") else [],
+            entities,
+            lambda item: item["coffee"].get("varieties") or [],
+        ),
+        "roast_style_stats": weighted_feature_stats(
+            entities,
+            lambda item: [item["coffee"].get("roast_style")] if item["coffee"].get("roast_style") else [],
         ),
         "roaster_stats": weighted_feature_stats(
-            observations,
-            lambda item: [item["coffee"].get("roaster")] if item["coffee"].get("roaster") else [],
+            entities,
+            lambda item: (
+                [canonical_roaster_name(item["coffee"].get("roaster"))]
+                if item["coffee"].get("roaster") else []
+            ),
         ),
         "high_evidence_examples": [compact_observation(item) for item in ranked[:10]],
         "lower_rated_contrasts": [compact_observation(item) for item in lower[:8]],
@@ -1057,7 +1196,7 @@ def direct_history_match(
     candidate_name_tokens = identity_tokens(str(candidate.get("name") or ""))
     candidate_farm_tokens = identity_tokens(str(candidate.get("farm") or ""))
     candidate_variety_tokens = identity_tokens(str(candidate.get("variety") or ""))
-    candidate_roaster = normalized_key(candidate.get("roaster"))
+    candidate_roaster = roaster_identity(candidate.get("roaster"))
     candidate_variety = normalized_key(candidate.get("variety"))
     exact_matches: list[tuple[dict[str, Any], set[str]]] = []
     farm_matches: list[tuple[dict[str, Any], set[str]]] = []
@@ -1091,7 +1230,7 @@ def direct_history_match(
             == normalized_key(item["coffee"].get("name"))
         )
         farm_overlap = candidate_farm_tokens.intersection(historical_farm_tokens)
-        historical_roaster = normalized_key(item["coffee"].get("roaster"))
+        historical_roaster = roaster_identity(item["coffee"].get("roaster"))
         historical_variety = normalized_key(item["coffee"].get("variety"))
         same_roaster = bool(candidate_roaster) and candidate_roaster == historical_roaster
         same_variety = (
@@ -1285,8 +1424,11 @@ def candidate_prior(
     # Roasters are treated equally unless rated history exists for them, in
     # which case a small capped adjustment applies (user decision 2026-07-19:
     # no hard roaster constraints, evidence-weighted only). Uncalibrated.
-    roaster_stats = prior_stat_map(evidence_packet.get("roaster_stats", []))
-    roaster_row = roaster_stats.get(normalized_key(candidate.get("roaster")))
+    roaster_stats = {
+        roaster_identity(row["feature"]): row
+        for row in evidence_packet.get("roaster_stats", [])
+    }
+    roaster_row = roaster_stats.get(roaster_identity(candidate.get("roaster")))
     roaster_bonus = 0.0
     if roaster_row and roaster_row["weighted_rating"] is not None:
         roaster_scaled = normalized_rating(roaster_row["weighted_rating"])

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "purpose": "Screenshot-derived alias regression fixture for the Unrecognized flavor notes card. Descriptors are only the terms printed on that card, so scores demonstrate the alias and seller-wording behavior; they are not the Fit of the real bags, whose recognized notes and process were not on the card. Process is recorded only where the printed name states it.",
+  "source": "Discover ranking screenshot, 2026-10-31",
+  "candidates": [
+    {"id": "card_cgle_las_margaritas", "roaster": "", "name": "CGLE LAS MARGARITAS", "origin": "Colombia", "process": "Not stated on card", "descriptors": ["Lilac", "Ginger"]},
+    {"id": "card_los_lajones_707", "roaster": "", "name": "巴拿马 Los Lajones庄园 #707瑰夏 26产季", "origin": "Panama", "process": "Not stated on card", "descriptors": ["中低酸度咖啡", "甜黄姜", "非常甜"]},
+    {"id": "card_janson_natural_26_242", "roaster": "", "name": "巴拿马 詹森日晒瑰夏 26-242", "origin": "Panama", "process": "Natural", "descriptors": ["中等酸度"]},
+    {"id": "card_chevas_orion_007", "roaster": "", "name": "巴拿马 Chevas庄园 Orion瑰夏 #007 26产季", "origin": "Panama", "process": "Not stated on card", "descriptors": ["中低酸度咖啡", "杏儿"]}
+  ]
+}

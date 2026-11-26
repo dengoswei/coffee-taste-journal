@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-11-26",
+  "purpose": "Frozen 4-card Heart Roasters candidate set extracted from the 2026-11-26 seller image.",
+  "candidates": [
+    {
+      "id": "heart_habtamu_fikadu_danche",
+      "roaster": "Heart Roasters",
+      "name": "埃塞俄比亚 Habtamu Fikadu Danche",
+      "origin": "埃塞俄比亚",
+      "region": "Danche, Gedeb",
+      "farm": "Danche, Gedeb",
+      "variety": "Kurume&Dega",
+      "process": "水洗",
+      "descriptors": [
+        "白桃",
+        "佛手柑",
+        "茉莉"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "extracted",
+        "name": "extracted",
+        "origin": "extracted",
+        "process": "extracted",
+        "flavor_notes": "extracted",
+        "farm": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "heart_ethiopia_halo",
+      "roaster": "Heart Roasters",
+      "name": "埃塞俄比亚 Halo",
+      "origin": "埃塞俄比亚",
+      "region": "Gedeb",
+      "farm": "Halo",
+      "variety": "原生种",
+      "process": "水洗",
+      "descriptors": [
+        "油桃",
+        "金银花",
+        "草莓糖"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "extracted",
+        "name": "extracted",
+        "origin": "extracted",
+        "process": "extracted",
+        "flavor_notes": "extracted",
+        "farm": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "heart_kenya_jacob_kibiri_ab",
+      "roaster": "Heart Roasters",
+      "name": "肯尼亚 Jacob Kibiri AB 十七周年纪念款",
+      "origin": "肯尼亚",
+      "region": "Nakuru",
+      "farm": "Jacob Kibiri",
+      "variety": "Batian",
+      "process": "水洗",
+      "descriptors": [
+        "云莓",
+        "糖渍苹果",
+        "接骨木花"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "extracted",
+        "name": "extracted",
+        "origin": "extracted",
+        "process": "extracted",
+        "flavor_notes": "extracted",
+        "farm": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": []
+    },
+    {
+      "id": "heart_kenya_spikes_ab",
+      "roaster": "Heart Roasters",
+      "name": "肯尼亚 Spikes AB",
+      "origin": "肯尼亚",
+      "region": "Kiambu",
+      "farm": "Spikes",
+      "variety": "SL28",
+      "process": "水洗",
+      "descriptors": [
+        "红醋栗",
+        "百香果",
+        "太妃糖"
+      ],
+      "is_confirmed": true,
+      "is_provisional": false,
+      "is_multi_origin_blend": false,
+      "confirmed_fields": [
+        "roaster",
+        "name",
+        "origin",
+        "process",
+        "flavor_notes",
+        "farm",
+        "variety"
+      ],
+      "field_provenance": {
+        "roaster": "extracted",
+        "name": "extracted",
+        "origin": "extracted",
+        "process": "extracted",
+        "flavor_notes": "extracted",
+        "farm": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": []
+    }
+  ]
+}

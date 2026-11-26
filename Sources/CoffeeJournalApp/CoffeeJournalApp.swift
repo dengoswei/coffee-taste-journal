@@ -11,6 +11,9 @@ struct CoffeeJournalApp: App {
     @State private var store: CoffeeJournalStore
 
     init() {
+        #if canImport(UIKit)
+        ArkKeychain.seedFromDebugEnvironment()
+        #endif
         ReleaseIdentityReceipt.refresh()
         let loadedStore = CoffeeJournalPersistence.loadStore()
         loadedStore.onChange = { snapshot in
@@ -34,6 +37,7 @@ struct CoffeeJournalRootView: View {
     let store: CoffeeJournalStore
     @Environment(\.scenePhase) private var scenePhase
     @State private var isRequestingFlavorArtwork = false
+    @State private var didRequestActiveArtworkRefresh = false
 
     var body: some View {
         TabView {
@@ -61,16 +65,69 @@ struct CoffeeJournalRootView: View {
         .tint(CoffeeTheme.accent)
         .task {
             ReleaseIdentityReceipt.refresh()
+            #if DEBUG && canImport(UIKit)
+            if ProcessInfo.processInfo.arguments.contains("--refresh-current-artwork") {
+                await refreshCurrentArtwork()
+                return
+            }
+            #endif
             await requestMissingFlavorArtwork()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             ReleaseIdentityReceipt.refresh()
+            #if DEBUG && canImport(UIKit)
+            if ProcessInfo.processInfo.arguments.contains("--refresh-current-artwork") { return }
+            #endif
             Task {
                 await requestMissingFlavorArtwork()
             }
         }
     }
+
+    #if DEBUG && canImport(UIKit)
+    @MainActor
+    private func refreshCurrentArtwork() async {
+        guard !didRequestActiveArtworkRefresh else { return }
+        didRequestActiveArtworkRefresh = true
+        guard let config = try? CoffeeAPIConfiguration.load(.artwork) else { return }
+        var seen = Set<UUID>()
+        let coffees = store.activeBags.compactMap { bag -> Coffee? in
+            guard seen.insert(bag.coffeeID).inserted,
+                  let coffee = store.coffee(for: bag.coffeeID),
+                  coffee.artworkInputSignature != nil,
+                  coffee.flavorArtwork?.model != config.model || coffee.flavorArtwork.map({
+                      !FlavorArtworkGenerator.filesExist(for: $0)
+                  }) == true else { return nil }
+            return coffee
+        }
+        guard let first = coffees.first else { return }
+        // Verify that the phone can reach the selected provider before fanning out.
+        await refreshArtwork(for: first)
+        guard store.coffee(for: first.id)?.flavorArtwork?.model == config.model else { return }
+        let remaining = Array(coffees.dropFirst())
+        for start in stride(from: 0, to: remaining.count, by: 3) {
+            guard !Task.isCancelled else { return }
+            let batch = remaining[start..<min(start + 3, remaining.count)]
+            let workers = batch.map { coffee in
+                Task { @MainActor in await refreshArtwork(for: coffee) }
+            }
+            for worker in workers {
+                await worker.value
+            }
+        }
+    }
+
+    @MainActor
+    private func refreshArtwork(for coffee: Coffee) async {
+        guard let requestID = store.queueArtworkGeneration(
+            coffeeID: coffee.id, replacingCurrentRequest: true, resetDeferredFailures: true, forceGeneration: true
+        ) else { return }
+        await generateFlavorArtwork(
+            for: coffee.id, requestID: requestID, in: store, source: "refresh-current-artwork", force: true
+        )
+    }
+    #endif
 
     @MainActor
     private func requestMissingFlavorArtwork() async {

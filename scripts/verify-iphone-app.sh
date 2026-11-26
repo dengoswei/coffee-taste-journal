@@ -13,7 +13,7 @@ source_fingerprint() {
     "$repo_root/Sources" \
     "$repo_root/Configuration" \
     "$repo_root/CoffeeTasteJournal.xcodeproj" \
-    -type f -print0 \
+    -type d -name xcuserdata -prune -o -type f -print0 \
     | LC_ALL=C sort -z \
     | xargs -0 shasum -a 256 > "$inputs_file"
   fingerprint="$(shasum -a 256 "$inputs_file" | awk '{print $1}')"

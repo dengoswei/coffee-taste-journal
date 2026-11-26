@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "status": "passed",
+  "root_cause": "All four extracted candidates had blank, uncertain origin; strict origin eligibility excluded every candidate, and the UI concealed review and recovery when no ranking existed.",
+  "approved_rule": "Missing origin is eligible and contributes exactly 0 to Fit and Novelty, without redistributing weights. Show an incomplete-information warning.",
+  "profile_id": "485f2bd7e193a802a5c57c036ed07aa84fc8167006b9966844057e50aa0b4947",
+  "scorer_version": "066aabb4d9b1f79a5bd206bdfa83f03c7d24dd990d9c3127c85149d0682639c1",
+  "tests": {
+    "python": {
+      "passed": 121
+    },
+    "swift_core": {
+      "passed": 88
+    },
+    "simulator_app": {
+      "passed": 41
+    },
+    "physical_iphone_app": {
+      "passed": 40,
+      "skipped": 1,
+      "skip_reason": "Source hash binding requires host workspace access; this check passed on the simulator."
+    }
+  },
+  "physical_e2e": {
+    "actual_swiftui_restore_match_rank_persist": "passed",
+    "ranked_candidates": 4,
+    "origins_remain_blank": true,
+    "candidate_and_extraction_state_unchanged": true,
+    "photo_cache_identities_unchanged": true,
+    "extraction_contract_unchanged": true,
+    "profile_and_rank_cache_reranked": true,
+    "store_sha256_before_and_after": "4c77ec699156a173d9ca818778739787e7c86816cd6144f45264b8e70bcd79e2",
+    "preserved_counts": {
+      "coffees": 43,
+      "bags": 44,
+      "brewLogs": 37
+    }
+  },
+  "privacy": "All aggregate profile privacy assertions remain false for raw observations, coffee identities, notes, dates, and brew details. Python privacy and recovery regressions passed.",
+  "score_comparison": "eval/coffee_taste/missing-origin-score-diff-2026-10-18.json",
+  "simulator_xcresult": "/private/tmp/CoffeeRankDebug/Logs/Test/Test-CoffeeJournalApp-2026.10.18_01-07-58-+0800.xcresult",
+  "physical_xcresult": "/Users/bytedance/PersonalWorkspace/playaround/coffee-taste-journal/.build/xcode-derived/Logs/Test/Test-CoffeeJournalApp-2026.10.18_01-09-01-+0800.xcresult"
+}

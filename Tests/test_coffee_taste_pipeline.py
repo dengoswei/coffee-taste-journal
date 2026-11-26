@@ -942,9 +942,26 @@ class CoffeeTastePipelineTests(unittest.TestCase):
             packet,
             observations,
         )["deterministic_prior"]
-        self.assertEqual(single["top_tier_affinity_bonus"], 2.5)
-        self.assertEqual(double["top_tier_affinity_bonus"], 5.0)
+        self.assertEqual(single["top_tier_affinity_bonus"], 1.0)
+        self.assertEqual(double["top_tier_affinity_bonus"], 2.0)
         self.assertEqual(none["top_tier_affinity_bonus"], 0.0)
+
+        firm_observations = observations + [
+            observation("loved_d", name="Loved D", score=3, categories=["fruit.dried", "fruit.berry"]),
+        ]
+        firm_packet = evaluator.build_evidence_packet(firm_observations)
+        firm_single = evaluator.candidate_prior(
+            {"id": "single", "descriptors": ["raisin"], "origin": "", "process": ""},
+            firm_packet,
+            firm_observations,
+        )["deterministic_prior"]
+        firm_double = evaluator.candidate_prior(
+            {"id": "double", "descriptors": ["raisin", "blueberry"], "origin": "", "process": ""},
+            firm_packet,
+            firm_observations,
+        )["deterministic_prior"]
+        self.assertEqual(firm_single["top_tier_affinity_bonus"], 2.5)
+        self.assertEqual(firm_double["top_tier_affinity_bonus"], 5.0)
 
     def test_candidate_prior_roaster_bonus_only_with_history(self) -> None:
         observations = self._tiered_observations()
@@ -1111,7 +1128,7 @@ class VocabularyCanonicalizationTests(unittest.TestCase):
         # Unknown terms pass through untouched rather than being dropped.
         self.assertEqual(builder.translate_descriptor("某种新风味"), "某种新风味")
 
-    def test_roaster_names_are_never_translated(self) -> None:
+    def test_verified_roaster_alias_retains_its_source_name(self) -> None:
         import build_coffee_taste_dataset as builder
         payload = builder.coffee_payload({
             "roaster": "有容乃大",
@@ -1119,7 +1136,8 @@ class VocabularyCanonicalizationTests(unittest.TestCase):
             "origin": "ETHIOPIA",
             "process": "84小时厌氧日晒",
         })
-        self.assertEqual(payload["roaster"], "有容乃大")
+        self.assertEqual(payload["roaster"], "Small Arms Big Heart")
+        self.assertEqual(payload["roaster_source"], "有容乃大")
         self.assertEqual(payload["name"], "Bura Keramo 74158")
         self.assertEqual(payload["origin"], "Ethiopia")
         self.assertEqual(payload["process"], "Anaerobic Natural")

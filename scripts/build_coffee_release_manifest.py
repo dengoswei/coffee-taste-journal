@@ -14,7 +14,7 @@ from install_reviewed_coffee_release import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCOPE = "adopt and install the 2026-09-06 bare-Chinese Finca Deborah alias compatibility fix while preserving strict Panama + estate + Gesha signature matching"
+SCOPE = "release corrected bean extraction and strict identity merging, guarded bag deletion, optional Discover identity fields, the reviewed bilingual flavor lexicon, and the 2026-09-18 reviewed seller-card aliases while preserving deterministic offline scoring"
 REPO_FILES = [
     "AGENTS.md",
     ".claude/skills/coffee-taste/SKILL.md",
@@ -47,19 +47,31 @@ REPO_FILES = [
     "Tests/CoffeeJournalCoreTests/BeanExplorerScoringTests.swift",
     "Tests/CoffeeJournalCoreTests/BeanExplorerSessionTests.swift",
     "Tests/test_coffee_taste_pipeline.py",
+    "Tests/test_flavor_lexicon.py",
+    "eval/coffee_taste/common-flavor-coverage-v1.json",
+    "scripts/check_flavor_coverage.py",
     "Tests/test_history_identity_contract.py",
     "Tests/test_portable_coffee_rank.py",
     "Tests/test_release_manifest.py",
     "eval/coffee_taste/discover-portable-alignment-2026-09-05.json",
     "eval/coffee_taste/discover-candidates-2026-09-05.json",
+    "eval/coffee_taste/agrovoc-fruit-candidates-2026-09-11.json",
     "eval/coffee_taste/profile-archives/0baa7bac874e6da3365bdf9778dd760e154f34bf42b2089b5b2ac291c8f9c54d.json",
     "eval/coffee_taste/profile-archives/ae53989847959cd6f6f7155f9e7901bde16b2de479e120ff0c55143b4bb4ab2d.json",
     "eval/coffee_taste/profile-archives/c72766fea2e3b3cc32ef9d2f9b29b41aab789344ab376fb3ef7d37d332f276b0.json",
+    "eval/coffee_taste/profile-archives/d760af324aaf9a661442b947f08ed0006192f00c2fea2ed84815e63de7db06e9.json",
+    "eval/coffee_taste/profile-archives/3b37be56c7daaf5589230d40ac6de1a2a05166eb7b953e6e01f4595bd29d53fe.json",
+    "eval/coffee_taste/profile-archives/c7cea6a0fe270c53c4a4ba00b42a794c2f4117db0515d5a3260cedd4d18cb667.json",
     "eval/coffee_taste/profile-score-diff-ae539898-to-c72766fe.md",
     "eval/coffee_taste/profile-score-diff-c72766fe-to-138452b4.md",
+    "eval/coffee_taste/profile-score-diff-d760af32-to-3b37be56.json",
+    "eval/coffee_taste/profile-score-diff-3b37be56-to-c7cea6a0.json",
+    "eval/coffee_taste/profile-score-diff-c7cea6a0-to-c194d7af.json",
     "scripts/audit_coffee_release_privacy.py",
     "scripts/build_coffee_release_manifest.py",
     "scripts/build_coffee_taste_dataset.py",
+    "scripts/coffee_flavor_lexicon.py",
+    "scripts/crawl_flavor_lexicon_candidates.py",
     "scripts/evaluate_coffee_taste_prompts.py",
     "scripts/evaluate_discover_portable_alignment.py",
     "scripts/export_app_taste_profile.py",

@@ -21,6 +21,7 @@ from portable_coffee_rank import (
     canonical_origin,
     canonical_process,
     compare_explorer_candidates,
+    explorer_exclusion_reason,
     matched_terms,
     score_candidate,
     recommendation_reason,
@@ -78,6 +79,96 @@ def observation(
 
 
 class PortableCoffeeRankTests(unittest.TestCase):
+    def test_only_confirmed_aliases_to_bundled_terms_affect_scoring(self) -> None:
+        profile = json.loads((ROOT / "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json").read_text())
+        candidate = {
+            "id": "confirmed-alias", "descriptors": ["pineapple", "紫罗兰", "非常甜"],
+            "process": "Washed", "suggested_flavor_aliases": {"紫罗兰": "floral"},
+        }
+        baseline = score_candidate(candidate, profile)
+        self.assertEqual(baseline["descriptor_categories"], ["fruit.tropical"])
+        self.assertEqual(baseline["unmatched_descriptors"], ["紫罗兰"])
+        for target in ("distant orange", "not-a-real-term"):
+            invalid = {**candidate, "confirmed_flavor_aliases": {"紫罗兰": target, "非常甜": "orange"}}
+            self.assertEqual(score_candidate(invalid, profile), baseline)
+        accepted = score_candidate({**candidate, "confirmed_flavor_aliases": {"紫罗兰": "floral"}}, profile)
+        self.assertEqual(accepted["descriptor_categories"], ["floral", "fruit.tropical"])
+        self.assertEqual(accepted["unmatched_descriptors"], [])
+        self.assertNotEqual(accepted["fit_score"], baseline["fit_score"])
+
+    def test_explicit_pour_over_blend_without_a_single_origin_uses_neutral_fit(self) -> None:
+        from portable_coffee_rank import round_tenth
+
+        profile = json.loads((ROOT / "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json").read_text())
+        blend = {
+            "id": "alpenglow", "roaster": "Prodigal Coffee", "name": "秋季限定拼配 Alpenglow",
+            "origin": "", "process": "水洗", "descriptors": ["菠萝", "橙肉", "蔓越莓"],
+            "is_provisional": True, "confirmed_fields": ["process", "flavor_notes"],
+            "field_provenance": {"process": "extracted", "flavor_notes": "extracted"},
+            "unresolved_fields": ["origin"],
+        }
+        row = score_candidate(blend, profile)
+        self.assertIsNone(explorer_exclusion_reason(blend, profile))
+        self.assertEqual((row["fit_score"], row["novelty_score"]), (68.3, 0.0))
+        expected_prior = round_tenth(
+            profile["statistics"]["global_prior_rating"] / 3.0 * 100.0
+        )
+        self.assertEqual(row["components"]["origin_fit"], expected_prior)
+        self.assertEqual(row["missing_inputs"], [])
+        self.assertEqual(row["unmatched_descriptors"], [])
+        self.assertNotIn("Origin is missing", recommendation_reason(row, frontier=False))
+
+    def test_screenshot_missing_origin_candidates_match_shared_frozen_scores(self) -> None:
+        document = json.loads((ROOT / "eval/coffee_taste/discover-missing-origin-2026-10-18.json").read_text())
+        profile = json.loads((ROOT / "Sources/CoffeeJournalApp/Resources/TasteProfile/profile-prior.json").read_text())
+        result = compare_explorer_candidates(document["candidates"], profile)
+        self.assertEqual([r["candidate_id"] for r in result["ranking"]], document["expected"]["ranking"])
+        self.assertEqual(result["excluded"], [])
+        for row in result["ranking"]:
+            self.assertEqual({"fit": row["fit_score"], "novelty": row["novelty_score"]},
+                             document["expected"]["scores"][row["candidate_id"]])
+            self.assertEqual(row["missing_inputs"], ["origin"])
+
+    def test_missing_origin_contributes_zero_without_redistributing_weights(self) -> None:
+        profile = json.loads(json.dumps(self.profile))
+        profile["statistics"]["global_prior_rating"] = 1.5
+        profile["statistics"]["category_stats"] = [{"feature": "fruit.citrus", "n": 6, "weighted_rating": 3}]
+        profile["statistics"]["origin_stats"] = [{"feature": "Ethiopia", "n": 6, "weighted_rating": 3}]
+        profile["statistics"]["process_stats"] = [{"feature": "Washed", "n": 6, "weighted_rating": 3}]
+        profile["statistics"]["variety_stats"] = []
+        profile["statistics"]["roast_style_stats"] = []
+        profile["statistics"]["top_tier_families"] = []
+        profile["statistics"]["roaster_stats"] = []
+        base = {
+            "id": "missing-origin", "name": "Gesha", "process": "Washed", "descriptors": ["orange"],
+            "is_provisional": True, "confirmed_fields": ["process", "flavor_notes"],
+            "field_provenance": {"process": "extracted", "flavor_notes": "extracted"},
+            "unresolved_fields": ["origin"],
+        }
+        for origin in (None, "", "  \n"):
+            missing = {**base, "origin": origin}
+            self.assertIsNone(explorer_exclusion_reason(missing, profile))
+            row = score_candidate(missing, profile)
+            # Empirical Bayes (n=6, wr=3, m=5, mu0=1.5) -> smoothed 77.2727.
+            # Fit = 77.2727*0.75 + 0*0.15 + 77.2727*0.10 = 65.7; Novelty = (1 - 6/8)*20 = 5.0.
+            self.assertEqual(row["fit_score"], 65.7)
+            self.assertEqual(row["novelty_score"], 5.0)
+            self.assertEqual(row["components"]["origin_fit"], 0.0)
+            self.assertEqual(row["missing_inputs"], ["origin"])
+            self.assertNotIn("an origin absent from this profile snapshot", row["novelty_dimensions"])
+            self.assertIn("Origin is missing", recommendation_reason(row, frontier=False))
+
+        known = {**base, "origin": "Ethiopia", "unresolved_fields": [],
+                 "confirmed_fields": ["origin", "process", "flavor_notes"],
+                 "field_provenance": {**base["field_provenance"], "origin": "extracted"}}
+        self.assertEqual(score_candidate(known, profile)["fit_score"], 77.3)
+        self.assertEqual(score_candidate(known, profile)["novelty_score"], 10.0)
+        unfamiliar = score_candidate({**known, "origin": "Ecuador"}, profile)
+        self.assertEqual(unfamiliar["fit_score"], 73.2)
+        self.assertEqual(unfamiliar["novelty_score"], 25.0)
+        self.assertEqual(explorer_exclusion_reason({**known, "unresolved_fields": ["origin"]}, profile),
+                         "Resolve uncertain score inputs before comparison.")
+
     def test_app_export_synchronizes_swift_compiled_scorer_version(self) -> None:
         export_path = ROOT / "scripts" / "export_app_taste_profile.py"
         spec = importlib.util.spec_from_file_location("app_profile_export", export_path)
@@ -243,6 +334,60 @@ class PortableCoffeeRankTests(unittest.TestCase):
         self.assertEqual(aliased["unmatched_descriptors"], ["松糖"])
         self.assertEqual(aliased["fit_score"], baseline["fit_score"])
         self.assertEqual(aliased["novelty_score"], baseline["novelty_score"])
+
+    def test_kiwifruit_aliases_share_the_tropical_family(self) -> None:
+        self.assertEqual(
+            matched_terms(
+                ["kiwifruit", "kiwi fruit", "猕猴桃", "獼猴桃", "奇异果", "奇異果"],
+                self.profile["lexicon"]["category_terms"],
+            ),
+            ["fruit.tropical"],
+        )
+
+    def test_reviewed_discover_seller_notes_map_to_expected_families(self) -> None:
+        terms = self.profile["lexicon"]["category_terms"]
+        expected = {
+            "蜜饯橙皮": ["fruit.citrus"],
+            "成熟核果": ["fruit.stone"],
+            "帚石楠": ["floral"],
+            "马里恩莓": ["fruit.berry"],
+            "红莓": ["fruit.berry"],
+            "煎茶": ["tea"],
+            "水蜜桃莉": ["fruit.stone"],
+        }
+        for note, families in expected.items():
+            self.assertEqual(matched_terms([note], terms), families, note)
+
+    def test_single_character_cjk_alias_matches_only_a_complete_note(self) -> None:
+        terms = self.profile["lexicon"]["category_terms"]
+        self.assertEqual(matched_terms(["桃"], terms), ["fruit.stone"])
+        self.assertEqual(matched_terms(["桃花"], terms), [])
+        self.assertEqual(matched_terms(["猕猴桃"], terms), ["fruit.tropical"])
+        self.assertEqual(matched_terms(["甜瓜"], terms), ["fruit.melon"])
+        self.assertEqual(matched_terms(["柠檬草"], terms), ["spice_herbal"])
+        self.assertEqual(matched_terms(["lemongrass"], terms), ["spice_herbal"])
+
+    def test_explorer_allows_missing_non_scoring_identity_fields(self) -> None:
+        state = {
+            "is_confirmed": True,
+            "confirmed_fields": ["origin", "process", "flavor_notes"],
+            "field_provenance": {
+                "origin": "extracted",
+                "process": "extracted",
+                "flavor_notes": "extracted",
+            },
+            "unresolved_fields": ["name", "roaster"],
+        }
+        candidate = {
+            **state,
+            "id": "missing-identity",
+            "roaster": "",
+            "name": "",
+            "origin": "Colombia",
+            "process": "Washed",
+            "descriptors": ["orange"],
+        }
+        self.assertIsNone(explorer_exclusion_reason(candidate, self.profile))
 
     def test_estate_signature_bonus_requires_strict_origin_estate_variety_match(self) -> None:
         base = {
@@ -520,8 +665,10 @@ class PortableCoffeeRankTests(unittest.TestCase):
                 "export-manifest.json",
                 "profile-snapshot.md",
                 "profile-prior.json",
+                "references/data-schemas.md",
                 "references/scoring-method.md",
                 "references/prestige-regions-estates.md",
+                "scripts/coffee_flavor_lexicon.py",
                 "scripts/rank_candidates.py",
                 "scripts/refresh_from_iphone.py",
             }
@@ -691,6 +838,94 @@ class PortableCoffeeRankTests(unittest.TestCase):
         tampered["scoring"]["fit_weights"]["sensory"] = 0.5
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             validate_profile(tampered)
+
+    def test_scorer_v15_empirical_bayes_entity_dedupe_antidilution_novelty_rarity_and_bt(self) -> None:
+        from build_coffee_taste_dataset import solve_bradley_terry, within_tier_adjustment
+        from portable_coffee_rank import build_portable_profile, resolve_scored_rows, scorer_contract_version
+
+        # 1. Empirical Bayes shrinks small-n extreme ratings toward global prior mu0.
+        profile = json.loads(json.dumps(self.profile))
+        profile["statistics"]["global_prior_rating"] = 1.9
+        profile["statistics"]["category_stats"] = [
+            {"feature": "fruit.citrus", "n": 20, "weighted_rating": 2.4},
+            {"feature": "fruit.stone", "n": 18, "weighted_rating": 2.3},
+            {"feature": "tea", "n": 4, "weighted_rating": 1.2},
+            {"feature": "fruit.berry", "n": 15, "weighted_rating": 2.0},
+        ]
+        profile["statistics"]["origin_stats"] = [
+            {"feature": "Yemen", "n": 1, "weighted_rating": 3.0},
+            {"feature": "Ethiopia", "n": 20, "weighted_rating": 2.4},
+        ]
+        profile["statistics"]["process_stats"] = [
+            {"feature": "Washed", "n": 20, "weighted_rating": 2.3},
+        ]
+        profile["statistics"]["variety_stats"] = [
+            {"feature": "Gesha", "n": 5, "weighted_rating": 2.2},
+        ]
+        profile["statistics"]["roast_style_stats"] = [
+            {"feature": "light_filter", "n": 12, "weighted_rating": 2.3},
+        ]
+        profile["statistics"]["top_tier_families"] = [
+            {"category": "fruit.citrus", "top_tier_count": 4},
+            {"category": "fruit.stone", "top_tier_count": 2},
+        ]
+        base = {
+            "roaster": "Heart Roasters", "name": "Test Lot", "process": "Washed",
+            "is_confirmed": True,
+            "confirmed_fields": ["roaster", "name", "origin", "process", "flavor_notes"],
+            "field_provenance": {k: "userEntered" for k in ("roaster", "name", "origin", "process", "flavor_notes")},
+        }
+        yemen = score_candidate({**base, "id": "y", "origin": "Yemen", "descriptors": ["orange"]}, profile)
+        eth = score_candidate({**base, "id": "e", "origin": "Ethiopia", "descriptors": ["orange"]}, profile)
+        # Yemen n=1 (3.0) shrinks toward 1.9 and must score BELOW Ethiopia n=20 (2.4).
+        self.assertLess(yemen["components"]["origin_fit"], eth["components"]["origin_fit"])
+        # Graduated top-tier bonus: citrus n=4 -> 2.5; stone n=2 -> 1.0 -> combined 3.5.
+        both = score_candidate({**base, "id": "b", "origin": "Ethiopia", "descriptors": ["orange", "peach"]}, profile)
+        self.assertEqual(yemen["components"]["top_tier_affinity_bonus"], 2.5)
+        self.assertEqual(both["components"]["top_tier_affinity_bonus"], 3.5)
+        # Anti-dilution: adding lower third descriptor ('tea') keeps weighted > uniform mean.
+        three = score_candidate({**base, "id": "t", "origin": "Ethiopia", "descriptors": ["orange", "peach", "black tea"]}, profile)
+        self.assertGreater(three["components"]["sensory_fit"], (both["components"]["sensory_fit"] * 2 + 40.0) / 3)
+
+        # 2. Variety novelty (missing -> 0 novelty contribution; Batian unseen -> +20; Gesha n=5 -> 0).
+        no_var = score_candidate({**base, "id": "nv", "origin": "Ethiopia", "variety": "", "descriptors": ["orange"]}, profile)
+        batian = score_candidate({**base, "id": "bv", "origin": "Ethiopia", "farm": "Nakuru", "variety": "Batian", "descriptors": ["orange"]}, profile)
+        gesha = score_candidate({**base, "id": "gv", "origin": "Ethiopia", "variety": "Gesha", "descriptors": ["orange"]}, profile)
+        self.assertEqual(no_var["novelty_score"], gesha["novelty_score"])
+        self.assertEqual(batian["novelty_score"] - gesha["novelty_score"], 20.0)
+        self.assertIn("Rare cultivar: Batian", batian["rarity_highlights"])
+        self.assertEqual(yemen["roast_style"], "light_filter")
+
+        # 3. Entity-level aggregation avoids multi-cup double counting.
+        dup_obs = [
+            {
+                "id": f"dup_{i}", "entity_id": "same_entity",
+                "source": "app_brew_log",
+                "rating": {"score": 3, "label": "Loved", "explicit": True},
+                "coffee": {"roaster": "R", "name": "Same Bean", "origin": "Ethiopia", "process": "Washed", "variety": "Gesha"},
+                "sensory": {"descriptor_categories": ["fruit.citrus"], "quality_signals": []},
+                "evidence": {"rating_weight": 1.0},
+            }
+            for i in range(4)
+        ]
+        built = build_portable_profile(dup_obs, dataset_generated_at="2026-11-26T00:00:00Z", scorer_version=scorer_contract_version())
+        self.assertEqual(built["evidence_base"]["rated_observations"], 4)
+        self.assertEqual(built["evidence_base"]["rated_entities"], 1)
+        self.assertEqual(built["statistics"]["origin_stats"][0]["n"], 1)
+
+        # 4. Frontier spread guard drops frontier when max-min <= 0.05.
+        flat_res = resolve_scored_rows([
+            {"candidate_id": "a", "profile_fit_score": 82.0, "profile_novelty_score": 10.0, "familiar_bridges": [{"category": "fruit.citrus"}]},
+            {"candidate_id": "b", "profile_fit_score": 80.0, "profile_novelty_score": 10.04, "familiar_bridges": [{"category": "fruit.citrus"}]},
+        ], profile)
+        self.assertIsNone(flat_res["frontier_pick"])
+
+        # 5. Bradley-Terry solver is symmetric and bounded within [-0.25, +0.25].
+        thetas = solve_bradley_terry([("a", "b"), ("a", "c"), ("b", "c")])
+        self.assertGreater(thetas["a"], thetas["b"])
+        self.assertGreater(thetas["b"], thetas["c"])
+        self.assertAlmostEqual(thetas["a"] + thetas["c"], 0.0, places=5)
+        self.assertLessEqual(abs(within_tier_adjustment(10.0)), 0.25)
 
 
 if __name__ == "__main__":

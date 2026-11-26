@@ -19,16 +19,22 @@ from install_reviewed_coffee_release import (  # noqa: E402
 )
 
 
+from portable_coffee_rank import VARIETY_ALIAS_GROUPS
+
 ALLOWED_ORIGINS = {
     "Bolivia", "Brazil", "Colombia", "Costa Rica", "Ecuador", "El Salvador",
     "Ethiopia", "Guatemala", "Honduras", "Indonesia", "Kenya", "Mexico",
     "Nicaragua", "Panama", "Peru", "Rwanda", "Tanzania", "Uganda", "Yemen",
-    "Burundi", "Columbia", "Colombia / Ethiopia",
+    "Burundi", "Colombia / Ethiopia",
 }
 ALLOWED_PROCESSES = {
     "Anaerobic", "Carbonic Maceration", "Honey", "Natural", "Washed",
-    "Wet Hulled", "Anaerobic Natural", "Anaerobic Washed", "Blend",
-    "Naturelle", "Semi-washed",
+    "Wet Hulled", "Anaerobic Natural", "Anaerobic Honey", "Anaerobic Washed",
+    "Blend", "Semi-washed",
+}
+ALLOWED_VARIETIES = {group[0] for group in VARIETY_ALIAS_GROUPS}
+ALLOWED_ROAST_STYLES = {
+    "ultra_light", "light_filter", "omni_light_medium", "expressive_ferment",
 }
 
 
@@ -47,8 +53,8 @@ PRIVACY_KEYS = {
     "roaster_affinity_available",
 }
 STATISTICS_KEYS = {
-    "category_stats", "origin_stats", "process_stats", "roaster_stats",
-    "top_tier_families",
+    "global_prior_rating", "category_stats", "origin_stats", "process_stats",
+    "variety_stats", "roast_style_stats", "roaster_stats", "top_tier_families",
 }
 LEXICON_KEYS = {"category_terms", "quality_terms", "matching"}
 
@@ -321,9 +327,12 @@ def main() -> int:
     require_exact_keys(profile["privacy"], PRIVACY_KEYS, "portable privacy")
     require_exact_keys(profile["statistics"], STATISTICS_KEYS, "portable statistics")
     require_exact_keys(profile["lexicon"], LEXICON_KEYS, "portable lexicon")
-    for label in ("category_stats", "origin_stats", "process_stats"):
+    for label in ("category_stats", "origin_stats", "process_stats", "variety_stats", "roast_style_stats"):
         for row in profile["statistics"][label]:
             require_exact_keys(row, {"feature", "n", "weighted_rating"}, label)
+    global_prior = profile["statistics"]["global_prior_rating"]
+    if not isinstance(global_prior, (int, float)) or not (0.0 <= float(global_prior) <= 3.0):
+        raise SystemExit("portable global_prior_rating out of range")
     for row in profile["statistics"]["top_tier_families"]:
         require_exact_keys(row, {"category", "top_tier_count"}, "top_tier_families")
     privacy = profile["privacy"]
@@ -339,12 +348,18 @@ def main() -> int:
 
     origins = {row["feature"] for row in profile["statistics"]["origin_stats"]}
     processes = {row["feature"] for row in profile["statistics"]["process_stats"]}
+    varieties = {row["feature"] for row in profile["statistics"]["variety_stats"]}
+    roast_styles = {row["feature"] for row in profile["statistics"]["roast_style_stats"]}
     families = set(profile["lexicon"]["category_terms"])
     category_features = {row["feature"] for row in profile["statistics"]["category_stats"]}
     if not origins.issubset(ALLOWED_ORIGINS):
         raise SystemExit(f"non-allowlisted aggregate origin: {sorted(origins - ALLOWED_ORIGINS)}")
     if not processes.issubset(ALLOWED_PROCESSES):
         raise SystemExit(f"non-allowlisted aggregate process: {sorted(processes - ALLOWED_PROCESSES)}")
+    if not varieties.issubset(ALLOWED_VARIETIES):
+        raise SystemExit(f"non-allowlisted aggregate variety: {sorted(varieties - ALLOWED_VARIETIES)}")
+    if not roast_styles.issubset(ALLOWED_ROAST_STYLES):
+        raise SystemExit(f"non-allowlisted aggregate roast style: {sorted(roast_styles - ALLOWED_ROAST_STYLES)}")
     if not category_features.issubset(families):
         raise SystemExit("category statistics contain a non-lexicon family")
     profile_scalar_evidence: dict[str, list[str]] = {}

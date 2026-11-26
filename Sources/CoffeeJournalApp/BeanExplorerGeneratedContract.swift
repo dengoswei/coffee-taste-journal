@@ -2,14 +2,15 @@
 import Foundation
 
 enum BeanExplorerGeneratedContract {
-    static let profileID = "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5"
-    static let scorerVersion = "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4"
-    static let lexiconVersion = "27d4e223026285f83a98ff6341ead7d773c03f7fc352501b0dc79cb582b8aaad"
-    static let manifestSHA256 = "33b47d61c6d99b67638e2a0cdf46265a11ab9403687545874ef641b5db305c4d"
-    static let profileSHA256 = "71c8437480f9c08aeb03481e74e8d4e221087189dc9c90b4e84c5ca51c8f1314"
-    static let canonicalProfileSHA256 = "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5"
-    static let fixtureSHA256 = "dfa7a2f23c55e4c3bd36cee39a1e65b4e4f47968109fd7051d177c38e3bb24af"
-    static let swiftScorerSourceSHA256 = "74fbac4352f6b79693a5ce1be92a7452a9c6d9c5f2e58adcf89bb4da397822cf"
-    static let pythonScorerSourceSHA256 = "94eff124653f4bb81e6da2a7e7c3962831fe11e210d49f85396d0dd6e40f1840"
-    static let releaseSourceIdentity = "14ff88fea26f1efbc2e833e91bc62eab0bd66cdb4f95ba4430699f93e7c2b071"
+    static let profileID = "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6"
+    static let scorerVersion = "331f2424c1dd2b4b43590db272a0df506df4ec9f5a1bcd0e0cd8c930427bde44"
+    static let lexiconVersion = "cfd59c1507d99275b72a302e7274a73199e30264954d2172ca8f235bfb13a631"
+    static let manifestSHA256 = "ae2105d8867c8d9773a48a28b27fac9cb992a92a599cafe0916db9b8720d1d0d"
+    static let profileSHA256 = "43aae4a9e0e9373735d84fcb1fda064df5530b4f7184f56f59dbcc3cd4e0e931"
+    static let canonicalProfileSHA256 = "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6"
+    static let fixtureSHA256 = "a7bd04029c9c1858636ec1eac442a353e416f366138509ce7292700bb9b44f22"
+    static let swiftScorerSourceSHA256 = "46800849b811115913352c42b0cba62154bdee8e4a0e483fe20610446868ce9b"
+    static let pythonScorerSourceSHA256 = "9a2f4a79e1d420078aa5d5044f9610b6376fccc3a50e4d01658d8471aadf65f5"
+    static let flavorLexiconSourceSHA256 = "0e27f69d0c748ad970f2d5798a69dcc20410d8064c4c23f73ebc379626f5deb4"
+    static let releaseSourceIdentity = "eccd02200f1d033c29e5d1d301df3e929aadbee26f2d5cfa90b2727e8107ad04"
 }

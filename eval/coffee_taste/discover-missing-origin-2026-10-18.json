@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "purpose": "Frozen screenshot-derived seller candidates; no personal cup observations. Missing origin remains blank.",
+  "candidates": [
+    {
+      "id": "gesha_set_1",
+      "roaster": "",
+      "name": "羊皮纸庄园套组",
+      "origin": "",
+      "process": "暗房干燥水洗",
+      "descriptors": [
+        "白色花",
+        "白桃",
+        "淡雪草莓",
+        "文旦柚"
+      ],
+      "is_provisional": true,
+      "confirmed_fields": [
+        "flavor_notes",
+        "name",
+        "process",
+        "variety"
+      ],
+      "field_provenance": {
+        "flavor_notes": "extracted",
+        "name": "extracted",
+        "process": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": [
+        "origin"
+      ],
+      "is_confirmed": false
+    },
+    {
+      "id": "gesha_set_2",
+      "roaster": "",
+      "name": "羊皮纸庄园套组",
+      "origin": "",
+      "process": "暗房冷发酵日晒",
+      "descriptors": [
+        "樱桃",
+        "白葡萄酒",
+        "蔓越莓",
+        "西梅"
+      ],
+      "is_provisional": true,
+      "confirmed_fields": [
+        "flavor_notes",
+        "name",
+        "process",
+        "variety"
+      ],
+      "field_provenance": {
+        "flavor_notes": "extracted",
+        "name": "extracted",
+        "process": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": [
+        "origin"
+      ],
+      "is_confirmed": false
+    },
+    {
+      "id": "gesha_set_3",
+      "roaster": "",
+      "name": "羊皮纸庄园套组",
+      "origin": "",
+      "process": "暗房冷发酵水洗",
+      "descriptors": [
+        "黄皮果",
+        "杏桃",
+        "黄柠檬",
+        "龙井茶"
+      ],
+      "is_provisional": true,
+      "confirmed_fields": [
+        "flavor_notes",
+        "name",
+        "process",
+        "variety"
+      ],
+      "field_provenance": {
+        "flavor_notes": "extracted",
+        "name": "extracted",
+        "process": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": [
+        "origin"
+      ],
+      "is_confirmed": false
+    },
+    {
+      "id": "gesha_set_4",
+      "roaster": "",
+      "name": "羊皮纸庄园套组",
+      "origin": "",
+      "process": "传统日晒",
+      "descriptors": [
+        "洛神花",
+        "车厘子",
+        "凤梨",
+        "罗望子"
+      ],
+      "is_provisional": true,
+      "confirmed_fields": [
+        "flavor_notes",
+        "name",
+        "process",
+        "variety"
+      ],
+      "field_provenance": {
+        "flavor_notes": "extracted",
+        "name": "extracted",
+        "process": "extracted",
+        "variety": "extracted"
+      },
+      "unresolved_fields": [
+        "origin"
+      ],
+      "is_confirmed": false
+    }
+  ],
+  "expected": {
+    "ranking": [
+      "gesha_set_4",
+      "gesha_set_2",
+      "gesha_set_3",
+      "gesha_set_1"
+    ],
+    "scores": {
+      "gesha_set_4": {
+        "fit": 60.2,
+        "novelty": 0.0
+      },
+      "gesha_set_2": {
+        "fit": 60.1,
+        "novelty": 0.0
+      },
+      "gesha_set_3": {
+        "fit": 59.4,
+        "novelty": 0.0
+      },
+      "gesha_set_1": {
+        "fit": 58.9,
+        "novelty": 0.0
+      }
+    }
+  }
+}

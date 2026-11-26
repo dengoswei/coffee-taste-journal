@@ -193,44 +193,47 @@ private struct Package: Decodable {
         guard Set(evidence.keys).isSubset(of: allowedFields.subtracting(["flavor_notes"])) else {
             throw BeanExplorerExtractionError.invalidPackage(reason: "evidence_keys_unsupported")
         }
+        let roaster = clean(coffee.roaster)
+        let origin = clean(coffee.origin)
         let extractedFarm = clean(coffee.farm)
-        let farm = explicitlyLabeledFarm(
+        let farm = retainedFarm(
             value: extractedFarm,
-            evidence: normalizedEvidence["farm"]
+            origin: origin,
+            roaster: roaster
         )
         if extractedFarm != nil, farm == nil {
             normalizedEvidence.removeValue(forKey: "farm")
         }
-        let scalarValues: [(field: String, value: String?)] = [
-            ("roaster", clean(coffee.roaster)),
+        let rawScalarValues: [(field: String, value: String?)] = [
+            ("roaster", roaster),
             ("name", clean(coffee.name)),
-            ("origin", clean(coffee.origin)),
+            ("origin", origin),
             ("farm", farm),
             ("variety", clean(coffee.variety)),
             ("process", clean(coffee.process)),
         ]
-        for (field, value) in scalarValues {
-            if uncertainty.contains(field), value != nil {
-                throw BeanExplorerExtractionError.invalidPackage(reason: "uncertain_field_has_value:\(field)")
+        var scalarValues: [(field: String, value: String?)] = []
+        for (field, rawValue) in rawScalarValues {
+            let value: String?
+            if uncertainty.contains(field), rawValue != nil {
+                // Soft-clear conflicting uncertain fields so the rest of the card stays reviewable.
+                normalizedEvidence.removeValue(forKey: field)
+                value = nil
+            } else {
+                value = rawValue
             }
             // Align with Add Bean: readable scalar values do not require separate evidence spans.
             if let value, normalizedEvidence[field] == nil {
                 normalizedEvidence[field] = value
             }
+            scalarValues.append((field, value))
         }
         let valueByField = Dictionary(uniqueKeysWithValues: scalarValues.compactMap { item in
             item.value.map { (item.field, $0) }
         })
-        guard !uncertainty.contains("flavor_notes") || coffee.flavorNotes.isEmpty else {
-            throw BeanExplorerExtractionError.invalidPackage(reason: "uncertain_flavor_notes_nonempty")
-        }
-        let notes = coffee.flavorNotes.compactMap(clean)
-        guard notes.count == coffee.flavorNotes.count else {
-            throw BeanExplorerExtractionError.invalidPackage(reason: "flavor_notes_unreadable")
-        }
-        guard notes.count <= 12 else {
-            throw BeanExplorerExtractionError.invalidPackage(reason: "flavor_notes_too_many")
-        }
+        let notes: [String] = uncertainty.contains("flavor_notes")
+            ? []
+            : Array(coffee.flavorNotes.compactMap(clean).prefix(12))
         var noteEvidence = normalizedEvidence
         for (offset, note) in notes.enumerated() {
             noteEvidence["flavor_note_\(offset + 1)"] = note
@@ -256,33 +259,17 @@ private struct Package: Decodable {
         return draft
     }
 
-    private func explicitlyLabeledFarm(value: String?, evidence: String?) -> String? {
+    private func retainedFarm(value: String?, origin: String?, roaster: String?) -> String? {
         guard let value else { return nil }
-        if containsFarmRoleMarker(value) {
-            return value
-        }
-        guard let evidence, containsFarmRoleMarker(evidence) else {
+        let normalizedValue = normalizedRoleText(value)
+        guard !normalizedValue.isEmpty else { return nil }
+        if let origin, normalizedRoleText(origin) == normalizedValue {
             return nil
         }
-        let normalizedValue = normalizedRoleText(value)
-        let normalizedEvidence = normalizedRoleText(evidence)
-        guard !normalizedValue.isEmpty, normalizedEvidence.contains(normalizedValue) else {
+        if let roaster, normalizedRoleText(roaster) == normalizedValue {
             return nil
         }
         return value
-    }
-
-    private func containsFarmRoleMarker(_ text: String) -> Bool {
-        let chineseMarkers = ["庄园", "莊園", "农场", "農場"]
-        if chineseMarkers.contains(where: text.contains) {
-            return true
-        }
-        let folded = text.folding(
-            options: [.caseInsensitive, .diacriticInsensitive],
-            locale: Locale(identifier: "en_US_POSIX")
-        )
-        let englishRolePattern = #"(?i)(^|[^a-z])(farm|finca|estate|hacienda|fazenda|sitio|granja)([^a-z]|$)"#
-        return folded.range(of: englishRolePattern, options: .regularExpression) != nil
     }
 
     private func normalizedRoleText(_ text: String) -> String {

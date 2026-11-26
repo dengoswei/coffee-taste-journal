@@ -1,0 +1,45 @@
+{
+  "revision": "2026-10-21",
+  "rules": [
+    {
+      "roasterAliases": ["La Cabra", "La Cabra Coffee"],
+      "minimumRestDays": 10,
+      "sourceURL": "https://lacabra.com/pages/resting-coffee",
+      "sourceTitle": "La Cabra · Resting coffee",
+      "checkedOn": "2026-10-21",
+      "scope": "Whole-bean filter coffee; sealed rest at room temperature.",
+      "evidence": "Minimum rest is ten days. Their cafe commonly brews at three to six weeks, and excellent results can occur beyond six weeks. That cafe range is not treated as a final day."
+    },
+    {
+      "roasterAliases": ["Elm", "Elm Coffee", "Elm Coffee Roasters"],
+      "minimumRestDays": 7,
+      "bestAfterDays": 14,
+      "bestBeforeDays": 28,
+      "sourceURL": "https://elmcoffeeroasters.com/pages/brew",
+      "sourceTitle": "Elm · Brewing guidance",
+      "checkedOn": "2026-10-21",
+      "scope": "Whole-bean filter coffee at room temperature.",
+      "evidence": "Elm rests coffee at least seven days. It describes a peak around two to four weeks; coffee can remain enjoyable for up to three months, potentially with less high-end acidity."
+    },
+    {
+      "roasterAliases": ["Sample", "Sample Coffee", "Sample Coffee Roasters"],
+      "roastLevels": ["omni"],
+      "bestAfterDays": 15,
+      "bestBeforeDays": 49,
+      "sourceURL": "https://samplecoffee.com.au/brewguides/brewing-window-recommendations",
+      "sourceTitle": "Sample · Recommended brewing window",
+      "checkedOn": "2026-10-21",
+      "scope": "Confirmed omni-roast whole beans only. Assumes finishing approximately seven days after opening.",
+      "evidence": "Their omni single origins have a suggested D15–D49 window. Brewing outside it can still be enjoyable. Unknown roast styles do not inherit this rule."
+    },
+    {
+      "roasterAliases": ["April", "April Coffee", "April Coffee Roasters"],
+      "minimumRestDays": 14,
+      "sourceURL": "https://www.aprilcoffeeroasters.com/pages/coffee-inf-recipes",
+      "sourceTitle": "April · Coffee information and recipes",
+      "checkedOn": "2026-10-18",
+      "scope": "Whole-bean filter coffee at room temperature.",
+      "evidence": "April recommends resting its coffees for at least fourteen days. This source supplies no final optimum day."
+    }
+  ]
+}

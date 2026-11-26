@@ -15,6 +15,124 @@ final class BeanExplorerSessionTests: XCTestCase {
         XCTAssertEqual(digest, BeanExplorerExtractionContract.approvedParserSourceSHA256)
     }
 
+    func testInterruptedPhotoResumesOnceAndAnEmptyAnswerDoesNotLoop() throws {
+        var session = BeanExplorerSession()
+        let source = try session.addImageSource()
+        let request = try session.beginExtraction(
+            sourceID: source.id,
+            promptContractHash: BeanExplorerExtractionContract.approvedPromptSHA256
+        )
+        try session.cancelRequest(sourceID: source.id)
+        XCTAssertEqual(session.sourcesToResumeAutomatically(liveSourceIDs: []), [source.id])
+        XCTAssertEqual(session.sourcesToResumeAutomatically(liveSourceIDs: [source.id]), [])
+
+        try session.markAutomaticResumeAttempted(sourceID: source.id)
+        XCTAssertEqual(session.sourcesToResumeAutomatically(liveSourceIDs: []), [])
+
+        // A second interruption, or the model finding no coffee, still waits for a tap.
+        try session.cancelRequest(sourceID: source.id)
+        XCTAssertEqual(session.sourcesToResumeAutomatically(liveSourceIDs: []), [])
+        let resumed = try session.beginExtraction(
+            sourceID: source.id,
+            promptContractHash: BeanExplorerExtractionContract.approvedPromptSHA256
+        )
+        XCTAssertNotEqual(resumed.requestRevision, request.requestRevision)
+        try session.commitExtraction(request: resumed, drafts: [], rejectedCount: 0)
+        XCTAssertEqual(session.activeSource(id: source.id)?.requestState, .succeeded(validCount: 0))
+        XCTAssertEqual(session.sourcesToResumeAutomatically(liveSourceIDs: []), [])
+    }
+
+    func testOnlyUnansweredPhotoStatesResumeAutomatically() throws {
+        func makeSession(endingIn state: BeanExplorerSource.RequestState) throws -> (BeanExplorerSession, UUID) {
+            var session = BeanExplorerSession()
+            let source = try session.addImageSource()
+            let begin = {
+                try session.beginExtraction(
+                    sourceID: source.id,
+                    promptContractHash: BeanExplorerExtractionContract.approvedPromptSHA256
+                )
+            }
+            switch state {
+            case .idle:
+                break
+            case .uploading:
+                try session.markUploading(sourceID: source.id)
+            case .cancelled:
+                try session.cancelRequest(sourceID: source.id)
+            case .failed:
+                let request = try begin()
+                _ = session.failExtraction(request: request)
+            case .succeeded(let validCount):
+                let request = try begin()
+                let drafts = Array(repeating: BeanExplorerCandidateDraft(name: "Lot"), count: validCount)
+                try session.commitExtraction(request: request, drafts: drafts, rejectedCount: 0)
+            case .partialSuccess(let validCount, let rejectedCount):
+                let request = try begin()
+                let drafts = Array(repeating: BeanExplorerCandidateDraft(name: "Lot"), count: validCount)
+                try session.commitExtraction(request: request, drafts: drafts, rejectedCount: rejectedCount)
+            }
+            return (session, source.id)
+        }
+        let cases: [(BeanExplorerSource.RequestState, Bool)] = [
+            (.idle, true),
+            (.uploading, true),
+            (.cancelled, true),
+            (.failed, false),
+            (.succeeded(validCount: 0), false),
+            (.succeeded(validCount: 1), false),
+            (.partialSuccess(validCount: 0, rejectedCount: 1), false),
+            (.partialSuccess(validCount: 1, rejectedCount: 1), false),
+        ]
+        for (state, expected) in cases {
+            let (session, sourceID) = try makeSession(endingIn: state)
+            XCTAssertEqual(session.activeSource(id: sourceID)?.requestState, state)
+            XCTAssertEqual(
+                session.sourcesToResumeAutomatically(liveSourceIDs: []),
+                expected ? [sourceID] : [],
+                "\(state)"
+            )
+        }
+    }
+
+    func testResumeMarkSurvivesSavingAndOlderSnapshotsStillDecode() throws {
+        var session = BeanExplorerSession()
+        let source = try session.addImageSource()
+        try session.cancelRequest(sourceID: source.id)
+        let legacy = try JSONDecoder().decode(
+            BeanExplorerSession.self,
+            from: JSONEncoder().encode(session)
+        )
+        XCTAssertEqual(legacy.sourcesToResumeAutomatically(liveSourceIDs: []), [source.id])
+
+        try session.markAutomaticResumeAttempted(sourceID: source.id)
+        let saved = try JSONDecoder().decode(
+            BeanExplorerSession.self,
+            from: JSONEncoder().encode(session)
+        )
+        XCTAssertEqual(saved.sourcesToResumeAutomatically(liveSourceIDs: []), [])
+    }
+
+    func testSellerIntensityWordingIsArchivedAndKeptInOriginalWords() throws {
+        var session = BeanExplorerSession()
+        let source = try session.addImageSource()
+        let request = try session.beginExtraction(
+            sourceID: source.id,
+            promptContractHash: BeanExplorerExtractionContract.approvedPromptSHA256
+        )
+        let notes = ["中低酸度咖啡", "甜黄姜", "非常甜", "中等酸度"]
+        try session.commitExtraction(
+            request: request,
+            drafts: [BeanExplorerCandidateDraft(name: "Lot", flavorNotes: notes)],
+            rejectedCount: 0
+        )
+        let draft = try XCTUnwrap(session.activeCandidates.first?.draft)
+        XCTAssertEqual(draft.flavorNotes, notes)
+        let archive = try XCTUnwrap(draft.sellerSensoryArchive)
+        XCTAssertEqual(archive.acidity.map(\.rawValue), ["中低酸度咖啡", "中等酸度"])
+        XCTAssertEqual(archive.acidity.map(\.normalizedValue), ["medium-low", "medium"])
+        XCTAssertEqual(archive.additionalRawText, ["非常甜"])
+    }
+
     func testMismatchedPromptLineageCannotBeginExtraction() throws {
         var session = BeanExplorerSession()
         let source = try session.addImageSource()
@@ -542,7 +660,7 @@ final class BeanExplorerSessionTests: XCTestCase {
         XCTAssertEqual(result.rejectDetails.first?.kind, .invalidRejectedRegion)
     }
 
-    func testExtractionParserKeepsOnlyExplicitlyRoleLabeledFarms() throws {
+    func testExtractionParserRetainsFarmsAndDropsOriginOrRoasterDuplicates() throws {
         let json = """
         {
           "schema_version": "bean-explorer-extraction-v2",
@@ -555,14 +673,14 @@ final class BeanExplorerSessionTests: XCTestCase {
             },
             {
               "package_index": 2,
-              "coffee": {"roaster": "Savage", "farm": "Savage小农项目"},
-              "evidence": {"roaster": "Savage", "farm": "Savage小农项目"},
+              "coffee": {"roaster": "April", "farm": "Gesha Village"},
+              "evidence": {"roaster": "April", "farm": "Gesha Village"},
               "uncertain_fields": []
             },
             {
               "package_index": 3,
-              "coffee": {"roaster": "Savage", "farm": "Finca Deborah"},
-              "evidence": {"roaster": "Savage", "farm": "Finca Deborah"},
+              "coffee": {"roaster": "Prodigal", "farm": "Cerro Azul"},
+              "evidence": {"roaster": "Prodigal", "farm": "Cerro Azul"},
               "uncertain_fields": []
             },
             {
@@ -573,38 +691,20 @@ final class BeanExplorerSessionTests: XCTestCase {
             },
             {
               "package_index": 5,
-              "coffee": {"roaster": "Savage", "farm": "Don Eduardo庄园"},
-              "evidence": {"roaster": "Savage", "farm": "Don Eduardo庄园"},
+              "coffee": {"roaster": "Heart", "origin": "Ethiopia", "farm": "Ethiopia"},
+              "evidence": {"roaster": "Heart", "origin": "Ethiopia", "farm": "Ethiopia"},
               "uncertain_fields": []
             },
             {
               "package_index": 6,
-              "coffee": {"roaster": "Mirra", "farm": "Hacienda San Isidro Labrador"},
-              "evidence": {"roaster": "Mirra", "farm": "Hacienda San Isidro Labrador"},
+              "coffee": {"roaster": "Savage", "origin": "Panama", "farm": "Savage"},
+              "evidence": {"roaster": "Savage", "origin": "Panama", "farm": "Savage"},
               "uncertain_fields": []
             },
             {
               "package_index": 7,
-              "coffee": {"roaster": "Brazil", "farm": "Sítio Tomazini"},
-              "evidence": {"roaster": "Brazil", "farm": "Sítio Tomazini"},
-              "uncertain_fields": []
-            },
-            {
-              "package_index": 8,
-              "coffee": {"roaster": "Brand", "farm": "Farmhouse Blend"},
-              "evidence": {"roaster": "Brand", "farm": "Farmhouse Blend"},
-              "uncertain_fields": []
-            },
-            {
-              "package_index": 9,
-              "coffee": {"roaster": "Brand", "farm": "Farmers Cooperative"},
-              "evidence": {"roaster": "Brand", "farm": "Farmers Cooperative"},
-              "uncertain_fields": []
-            },
-            {
-              "package_index": 10,
-              "coffee": {"roaster": "April", "farm": "Volcan Azul"},
-              "evidence": {"roaster": "April", "farm": "Farm: Volcan Azul"},
+              "coffee": {"roaster": "Heart", "origin": "Ethiopia", "farm": "Danche, Gedeb"},
+              "evidence": {"roaster": "Heart", "origin": "Ethiopia", "farm": "Danche, Gedeb"},
               "uncertain_fields": []
             }
           ],
@@ -616,13 +716,40 @@ final class BeanExplorerSessionTests: XCTestCase {
 
         XCTAssertEqual(
             result.candidates.map(\.farm),
-            [
-                "", "", "Finca Deborah", "Juan Herrera", "Don Eduardo庄园",
-                "Hacienda San Isidro Labrador", "Sítio Tomazini", "", "", "Volcan Azul",
-            ]
+            ["黛博拉", "Gesha Village", "Cerro Azul", "Juan Herrera", "", "", "Danche, Gedeb"]
         )
-        XCTAssertNil(result.candidates[0].evidence["farm"])
-        XCTAssertNil(result.candidates[1].evidence["farm"])
+        XCTAssertNil(result.candidates[4].evidence["farm"])
+        XCTAssertNil(result.candidates[5].evidence["farm"])
+    }
+
+    func testExtractionParserSoftensUncertainConflictAndFlavorNoteNoise() throws {
+        let manyNotes = (1...14).map { "note\($0)" }
+        let json = """
+        {
+          "schema_version": "bean-explorer-extraction-v3",
+          "packages": [{
+            "package_index": 1,
+            "coffee": {
+              "roaster": "Heart",
+              "name": "Danche",
+              "origin": "Ethiopia",
+              "process": "Washed",
+              "flavor_notes": ["", "   ", \(manyNotes.map { "\"\($0)\"" }.joined(separator: ", "))]
+            },
+            "evidence": {"roaster": "Heart", "name": "Danche", "origin": "Ethiopia", "process": "Washed"},
+            "uncertain_fields": ["origin"]
+          }],
+          "rejected_regions": []
+        }
+        """
+
+        let result = try BeanExplorerExtractionParser().parse(json, remainingCapacity: 4)
+
+        XCTAssertEqual(result.candidates.count, 1)
+        XCTAssertEqual(result.rejectedCount, 0)
+        XCTAssertEqual(result.candidates[0].origin, "")
+        XCTAssertEqual(result.candidates[0].uncertainFields, ["origin"])
+        XCTAssertEqual(result.candidates[0].flavorNotes, Array(manyNotes.prefix(12)))
     }
 
     func testExtractionParserAcceptsFencedJSONWithPreamble() throws {

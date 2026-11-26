@@ -2,11 +2,22 @@ import CoffeeJournalCore
 import SwiftUI
 
 struct TasteView: View {
+    private struct TasteDuelPrompt: Identifiable {
+        let id = UUID()
+        let coffee: Coffee
+        let tier: Verdict
+    }
+
     let store: CoffeeJournalStore
     @State private var isShowingBeanExplorer = false
+    @State private var quickComparePrompt: TasteDuelPrompt?
 
     private var summary: TasteSummary {
         TasteAnalyzer.summarize(coffees: store.coffees, logs: store.brewLogs)
+    }
+
+    private var liveSnapshot: PersonalTasteProfileSnapshot {
+        PersonalTasteProfile.liveSnapshot(store: store)
     }
 
     private var unknownSignals: [TasteProfileUnknown] {
@@ -19,6 +30,7 @@ struct TasteView: View {
                 profileHero
                 flavorFingerprint
                 evidenceBase
+                topRankedSection
                 mostLoved
                 unknowns
             }
@@ -26,7 +38,14 @@ struct TasteView: View {
         }
         .background(CoffeeTheme.background.ignoresSafeArea())
         .navigationTitle("Taste")
-        .beanExplorerPresentation(isPresented: $isShowingBeanExplorer)
+        .beanExplorerPresentation(isPresented: $isShowingBeanExplorer, store: store)
+        .sheet(item: $quickComparePrompt) { prompt in
+            PairwiseDuelSheet(
+                store: store,
+                anchorCoffee: prompt.coffee,
+                tier: prompt.tier
+            )
+        }
     }
 
     private var profileHero: some View {
@@ -52,7 +71,7 @@ struct TasteView: View {
                         .fontWeight(.bold)
                         .tracking(1.1)
                         .foregroundStyle(.white.opacity(0.82))
-                    Text(PersonalTasteProfile.headline)
+                    Text(liveSnapshot.headline)
                         .font(.title2)
                         .fontWeight(.bold)
                         .foregroundStyle(.white)
@@ -89,7 +108,7 @@ struct TasteView: View {
         VStack(alignment: .leading, spacing: 14) {
             sectionTitle("Loved-tier concentration", subtitle: "The strongest ordering signal in your rated history")
 
-            ForEach(PersonalTasteProfile.families) { family in
+            ForEach(liveSnapshot.families) { family in
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Circle()
@@ -99,7 +118,7 @@ struct TasteView: View {
                             .font(.subheadline)
                             .fontWeight(.medium)
                         Spacer()
-                        Text("\(family.lovedCount) of \(PersonalTasteProfile.lovedObservations) Loved")
+                        Text("\(family.lovedCount) of \(liveSnapshot.lovedObservations) Loved")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -111,7 +130,7 @@ struct TasteView: View {
                                 .fill(family.color)
                                 .frame(
                                     width: geometry.size.width * CGFloat(family.lovedCount) /
-                                        CGFloat(max(PersonalTasteProfile.maximumLovedFamilyCount, 1))
+                                        CGFloat(max(liveSnapshot.maximumLovedFamilyCount, 1))
                                 )
                         }
                     }
@@ -142,17 +161,17 @@ struct TasteView: View {
             ratingDistribution
 
             HStack(spacing: 10) {
-                evidenceMetric(value: "\(PersonalTasteProfile.ratedObservations)", label: "ratings")
-                evidenceMetric(value: "\(PersonalTasteProfile.substantiveNotes)", label: "first-person notes")
+                evidenceMetric(value: "\(liveSnapshot.ratedObservations)", label: "ratings")
+                evidenceMetric(value: "\(liveSnapshot.substantiveNotes)", label: "first-person notes")
                 evidenceMetric(value: "\(store.brewLogs.count)", label: "cups in app")
             }
 
-            Label(
-                "Self-selected sample: 0 Disliked ratings. Strong for comparing beans you would buy, weak at locating your lower bound.",
-                systemImage: "exclamationmark.triangle"
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            let dislikedNote = liveSnapshot.dislikedObservations == 0
+                ? "Self-selected sample: 0 Disliked ratings. Strong for comparing beans you would buy, weak at locating your lower bound."
+                : "Includes \(liveSnapshot.dislikedObservations) Disliked rating(s) alongside \(liveSnapshot.ratedObservations) rated entries."
+            Label(dislikedNote, systemImage: "exclamationmark.triangle")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .coffeeCard()
     }
@@ -161,17 +180,18 @@ struct TasteView: View {
         VStack(alignment: .leading, spacing: 8) {
             GeometryReader { geometry in
                 HStack(spacing: 2) {
-                    ForEach(PersonalTasteProfile.ratingTiers.filter { $0.count > 0 }) { tier in
+                    let denominator = CGFloat(max(liveSnapshot.ratedObservations, 1))
+                    ForEach(liveSnapshot.ratingTiers.filter { $0.count > 0 }) { tier in
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(tier.color)
-                            .frame(width: geometry.size.width * CGFloat(tier.count) / CGFloat(PersonalTasteProfile.ratedObservations))
+                            .frame(width: geometry.size.width * CGFloat(tier.count) / denominator)
                     }
                 }
             }
             .frame(height: 14)
 
             HStack(spacing: 14) {
-                ForEach(PersonalTasteProfile.ratingTiers) { tier in
+                ForEach(liveSnapshot.ratingTiers) { tier in
                     HStack(spacing: 4) {
                         Circle().fill(tier.color).frame(width: 7, height: 7)
                         Text("\(tier.name) \(tier.count)")
@@ -181,6 +201,88 @@ struct TasteView: View {
                 }
             }
         }
+    }
+
+    private var quickCompareCandidate: (coffee: Coffee, tier: Verdict)? {
+        for tier in [Verdict.loved, Verdict.liked, Verdict.ok] {
+            let tierCoffees = store.coffees.filter { $0.verdict == tier }
+            guard tierCoffees.count >= 2 else { continue }
+            for coffee in tierCoffees {
+                if !PairwiseRanker.nextOpponents(
+                    for: coffee.id,
+                    in: tier,
+                    coffees: store.coffees,
+                    comparisons: store.pairwiseComparisons,
+                    limit: 1
+                ).isEmpty {
+                    return (coffee, tier)
+                }
+            }
+        }
+        return nil
+    }
+
+    @ViewBuilder
+    private var topRankedSection: some View {
+        if !store.pairwiseComparisons.isEmpty || quickCompareCandidate != nil {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    sectionTitle("Top Ranked", subtitle: "Head-to-head preferences within rating tiers")
+                    Spacer()
+                    if let target = quickCompareCandidate {
+                        Button("Quick Compare") {
+                            quickComparePrompt = TasteDuelPrompt(coffee: target.coffee, tier: target.tier)
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(CoffeeTheme.accent)
+                    }
+                }
+
+                if store.pairwiseComparisons.isEmpty {
+                    emptyText("Compare two coffees from the same tier to break ties between favorites.")
+                } else {
+                    ForEach([Verdict.loved, Verdict.liked, Verdict.ok], id: \.self) { tier in
+                        let ids = PairwiseRanker.rankedCoffeeIDs(
+                            in: tier,
+                            coffees: store.coffees,
+                            comparisons: store.pairwiseComparisons
+                        )
+                        if ids.count >= 2,
+                           store.pairwiseComparisons.contains(where: { $0.tier == tier }) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(tier.rawValue)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(CoffeeTheme.accent)
+                                ForEach(Array(ids.prefix(3).enumerated()), id: \.element) { idx, coffeeID in
+                                    if let coffee = store.coffee(for: coffeeID) {
+                                        HStack(spacing: 8) {
+                                            Text("#\(idx + 1)")
+                                                .font(.caption.monospacedDigit().weight(.bold))
+                                                .foregroundStyle(CoffeeTheme.subtle)
+                                            Text(coffeeDisplayTitle(coffee))
+                                                .font(.subheadline)
+                                                .foregroundStyle(.primary)
+                                                .lineLimit(1)
+                                            Spacer()
+                                        }
+                                    }
+                                }
+                            }
+                            .coffeeCard()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func coffeeDisplayTitle(_ coffee: Coffee) -> String {
+        let name = coffee.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = name.isEmpty ? [coffee.origin, coffee.variety].filter { !$0.isEmpty }.joined(separator: " ") : name
+        if coffee.roaster.isEmpty {
+            return title.isEmpty ? "Coffee" : title
+        }
+        return "\(coffee.roaster) — \(title)"
     }
 
     private var mostLoved: some View {
@@ -279,14 +381,14 @@ struct TasteView: View {
 
 private extension View {
     @ViewBuilder
-    func beanExplorerPresentation(isPresented: Binding<Bool>) -> some View {
+    func beanExplorerPresentation(isPresented: Binding<Bool>, store: CoffeeJournalStore) -> some View {
 #if canImport(UIKit)
         fullScreenCover(isPresented: isPresented) {
-            BeanExplorerView()
+            BeanExplorerView(store: store)
         }
 #else
         sheet(isPresented: isPresented) {
-            BeanExplorerView()
+            BeanExplorerView(store: store)
         }
 #endif
     }

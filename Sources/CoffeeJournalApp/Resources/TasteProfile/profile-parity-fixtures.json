@@ -1,7 +1,1450 @@
 {
   "schema_version": 1,
-  "profile_id": "e3e7573f3154df791c1ba02ec54671dbc7eac64fbd95ebae61de3ced78831ab5",
-  "scorer_version": "d0974369c4a488e8931dd498588f342cb73e3e755dcd4d5f38889544d3c6e7b4",
+  "profile_id": "7c3fe9628aaba6776a94f38d4e3d4a2eeb8ba42417bbaeafc9e4b775d325c9c6",
+  "scorer_version": "331f2424c1dd2b4b43590db272a0df506df4ec9f5a1bcd0e0cd8c930427bde44",
+  "flavor_cases": [
+    {
+      "concept": "white-flower",
+      "descriptor": "白色花",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "white-flower",
+      "descriptor": "白花",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "white-flower",
+      "descriptor": "white flower",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "white-flower",
+      "descriptor": "white flowers",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "white-flower",
+      "descriptor": "白色花香",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "pineapple",
+      "descriptor": "菠萝",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "pineapple",
+      "descriptor": "菠蘿",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "pineapple",
+      "descriptor": "凤梨",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "pineapple",
+      "descriptor": "鳳梨",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "pineapple",
+      "descriptor": "pineapple",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "pineapple",
+      "descriptor": "pineapples",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "pomelo",
+      "descriptor": "文旦",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "pomelo",
+      "descriptor": "文旦柚",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "pomelo",
+      "descriptor": "柚子",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "pomelo",
+      "descriptor": "pomelo",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "pomelo",
+      "descriptor": "pummelo",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "pomelo",
+      "descriptor": "pummelos",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "apricot",
+      "descriptor": "杏",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "apricot",
+      "descriptor": "杏子",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "apricot",
+      "descriptor": "杏桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "apricot",
+      "descriptor": "apricot",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "apricot",
+      "descriptor": "apricots",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "cherry",
+      "descriptor": "樱桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "cherry",
+      "descriptor": "櫻桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "cherry",
+      "descriptor": "车厘子",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "cherry",
+      "descriptor": "車厘子",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "cherry",
+      "descriptor": "cherry",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "cherry",
+      "descriptor": "cherries",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "longjing",
+      "descriptor": "龙井",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "longjing",
+      "descriptor": "龍井",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "longjing",
+      "descriptor": "龙井茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "longjing",
+      "descriptor": "龍井茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "longjing",
+      "descriptor": "longjing",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "longjing",
+      "descriptor": "dragon well tea",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "tamarind",
+      "descriptor": "罗望子",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "tamarind",
+      "descriptor": "羅望子",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "tamarind",
+      "descriptor": "酸角",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "tamarind",
+      "descriptor": "tamarind",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "tamarind",
+      "descriptor": "tamarinds",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "wampee",
+      "descriptor": "黄皮果",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "wampee",
+      "descriptor": "黃皮果",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "wampee",
+      "descriptor": "wampee",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "wampee",
+      "descriptor": "wampi",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "lychee",
+      "descriptor": "荔枝",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "lychee",
+      "descriptor": "lychee",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "lychee",
+      "descriptor": "lychees",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "lychee",
+      "descriptor": "litchi",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "lychee",
+      "descriptor": "litchis",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "passionfruit",
+      "descriptor": "百香果",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "passionfruit",
+      "descriptor": "西番莲果",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "passionfruit",
+      "descriptor": "西番蓮果",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "passionfruit",
+      "descriptor": "passion fruit",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "passionfruit",
+      "descriptor": "passionfruit",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "kiwi",
+      "descriptor": "猕猴桃",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "kiwi",
+      "descriptor": "獼猴桃",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "kiwi",
+      "descriptor": "奇异果",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "kiwi",
+      "descriptor": "奇異果",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "kiwi",
+      "descriptor": "kiwifruit",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "kiwi",
+      "descriptor": "kiwi",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "strawberry",
+      "descriptor": "草莓",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "strawberry",
+      "descriptor": "淡雪草莓",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "strawberry",
+      "descriptor": "strawberry",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "strawberry",
+      "descriptor": "strawberries",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blueberry",
+      "descriptor": "蓝莓",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blueberry",
+      "descriptor": "藍莓",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blueberry",
+      "descriptor": "blueberry",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blueberry",
+      "descriptor": "blueberries",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "raspberry",
+      "descriptor": "树莓",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "raspberry",
+      "descriptor": "樹莓",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "raspberry",
+      "descriptor": "覆盆子",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "raspberry",
+      "descriptor": "raspberry",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "raspberry",
+      "descriptor": "raspberries",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blackcurrant",
+      "descriptor": "黑加仑",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blackcurrant",
+      "descriptor": "黑加侖",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blackcurrant",
+      "descriptor": "blackcurrant",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "blackcurrant",
+      "descriptor": "black currant",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "peach",
+      "descriptor": "白桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "peach",
+      "descriptor": "黄桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "peach",
+      "descriptor": "黃桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "peach",
+      "descriptor": "水蜜桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "peach",
+      "descriptor": "peach",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "peach",
+      "descriptor": "peaches",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "grapefruit",
+      "descriptor": "葡萄柚",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "grapefruit",
+      "descriptor": "西柚",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "grapefruit",
+      "descriptor": "grapefruit",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "grapefruit",
+      "descriptor": "grapefruits",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "lemon",
+      "descriptor": "柠檬",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "lemon",
+      "descriptor": "檸檬",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "lemon",
+      "descriptor": "黄柠檬",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "lemon",
+      "descriptor": "黃檸檬",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "lemon",
+      "descriptor": "lemon",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "lemon",
+      "descriptor": "lemons",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "orange",
+      "descriptor": "橙子",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "orange",
+      "descriptor": "甜橙",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "orange",
+      "descriptor": "血橙",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "orange",
+      "descriptor": "orange",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "orange",
+      "descriptor": "oranges",
+      "expected_families": [
+        "fruit.citrus"
+      ]
+    },
+    {
+      "concept": "jasmine",
+      "descriptor": "茉莉",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "jasmine",
+      "descriptor": "茉莉花",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "jasmine",
+      "descriptor": "jasmine",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "osmanthus",
+      "descriptor": "桂花",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "osmanthus",
+      "descriptor": "osmanthus",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "orange-blossom",
+      "descriptor": "橙花",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "orange-blossom",
+      "descriptor": "orange blossom",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "oolong",
+      "descriptor": "乌龙茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "oolong",
+      "descriptor": "烏龍茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "oolong",
+      "descriptor": "oolong",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "black-tea",
+      "descriptor": "红茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "black-tea",
+      "descriptor": "紅茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "black-tea",
+      "descriptor": "black tea",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "green-tea",
+      "descriptor": "绿茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "green-tea",
+      "descriptor": "綠茶",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "green-tea",
+      "descriptor": "green tea",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "dried-fruit",
+      "descriptor": "葡萄干",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "dried-fruit",
+      "descriptor": "葡萄乾",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "dried-fruit",
+      "descriptor": "raisin",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "dried-fruit",
+      "descriptor": "raisins",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "fig",
+      "descriptor": "无花果",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "fig",
+      "descriptor": "無花果",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "fig",
+      "descriptor": "fig",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "fig",
+      "descriptor": "figs",
+      "expected_families": [
+        "fruit.dried"
+      ]
+    },
+    {
+      "concept": "pome",
+      "descriptor": "苹果",
+      "expected_families": [
+        "fruit.pome"
+      ]
+    },
+    {
+      "concept": "pome",
+      "descriptor": "蘋果",
+      "expected_families": [
+        "fruit.pome"
+      ]
+    },
+    {
+      "concept": "pome",
+      "descriptor": "青苹果",
+      "expected_families": [
+        "fruit.pome"
+      ]
+    },
+    {
+      "concept": "pome",
+      "descriptor": "apple",
+      "expected_families": [
+        "fruit.pome"
+      ]
+    },
+    {
+      "concept": "pome",
+      "descriptor": "pear",
+      "expected_families": [
+        "fruit.pome"
+      ]
+    },
+    {
+      "concept": "pome",
+      "descriptor": "梨",
+      "expected_families": [
+        "fruit.pome"
+      ]
+    },
+    {
+      "concept": "melon",
+      "descriptor": "甜瓜",
+      "expected_families": [
+        "fruit.melon"
+      ]
+    },
+    {
+      "concept": "melon",
+      "descriptor": "哈密瓜",
+      "expected_families": [
+        "fruit.melon"
+      ]
+    },
+    {
+      "concept": "melon",
+      "descriptor": "melon",
+      "expected_families": [
+        "fruit.melon"
+      ]
+    },
+    {
+      "concept": "melon",
+      "descriptor": "honeydew",
+      "expected_families": [
+        "fruit.melon"
+      ]
+    },
+    {
+      "concept": "cocoa",
+      "descriptor": "可可",
+      "expected_families": [
+        "cocoa_nut"
+      ]
+    },
+    {
+      "concept": "cocoa",
+      "descriptor": "巧克力",
+      "expected_families": [
+        "cocoa_nut"
+      ]
+    },
+    {
+      "concept": "cocoa",
+      "descriptor": "cocoa",
+      "expected_families": [
+        "cocoa_nut"
+      ]
+    },
+    {
+      "concept": "cocoa",
+      "descriptor": "chocolate",
+      "expected_families": [
+        "cocoa_nut"
+      ]
+    },
+    {
+      "concept": "caramel",
+      "descriptor": "焦糖",
+      "expected_families": [
+        "sweet.browning"
+      ]
+    },
+    {
+      "concept": "caramel",
+      "descriptor": "caramel",
+      "expected_families": [
+        "sweet.browning"
+      ]
+    },
+    {
+      "concept": "caramel",
+      "descriptor": "蜂蜜",
+      "expected_families": [
+        "sweet.browning"
+      ]
+    },
+    {
+      "concept": "caramel",
+      "descriptor": "honey",
+      "expected_families": [
+        "sweet.browning"
+      ]
+    },
+    {
+      "concept": "lemongrass",
+      "descriptor": "柠檬草",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "lemongrass",
+      "descriptor": "檸檬草",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "lemongrass",
+      "descriptor": "香茅",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "lemongrass",
+      "descriptor": "lemongrass",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "mint",
+      "descriptor": "薄荷",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "mint",
+      "descriptor": "mint",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "mint",
+      "descriptor": "peppermint",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "rum",
+      "descriptor": "朗姆",
+      "expected_families": [
+        "fermented_alcoholic"
+      ]
+    },
+    {
+      "concept": "rum",
+      "descriptor": "rum",
+      "expected_families": [
+        "fermented_alcoholic"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "花生",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "桃花",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "棉花",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "未知风味词",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "松糖",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "tea-like",
+      "expected_families": [
+        "tea"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "菠萝蜜",
+      "expected_families": [
+        "fruit.tropical"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "无花果叶",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "無花果葉",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "almond",
+      "expected_families": [
+        "cocoa_nut"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "杏仁",
+      "expected_families": [
+        "cocoa_nut"
+      ]
+    },
+    {
+      "concept": "ginger",
+      "descriptor": "ginger",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "ginger",
+      "descriptor": "Ginger",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "ginger",
+      "descriptor": "姜",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "ginger",
+      "descriptor": "生姜",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "ginger",
+      "descriptor": "黄姜",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "ginger",
+      "descriptor": "甜黄姜",
+      "expected_families": [
+        "spice_herbal"
+      ]
+    },
+    {
+      "concept": "lilac",
+      "descriptor": "lilac",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "lilac",
+      "descriptor": "Lilac",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "lilac",
+      "descriptor": "丁香花",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "lilac",
+      "descriptor": "紫丁香",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "apricot-regional",
+      "descriptor": "杏儿",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "丁香",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "姜黄",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "姜花",
+      "expected_families": []
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "gingerbread",
+      "expected_families": []
+    },
+    {
+      "concept": "orange-blossom-es",
+      "descriptor": "flor de azahar",
+      "expected_families": [
+        "floral"
+      ]
+    },
+    {
+      "concept": "strawberry-es",
+      "descriptor": "fresa",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "strawberry-es",
+      "descriptor": "fresa confitada",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "contrast",
+      "descriptor": "fresa confitada extra",
+      "expected_families": []
+    },
+    {
+      "concept": "nectarine-zh",
+      "descriptor": "油桃",
+      "expected_families": [
+        "fruit.stone"
+      ]
+    },
+    {
+      "concept": "toffee-zh",
+      "descriptor": "太妃糖",
+      "expected_families": [
+        "sweet.browning"
+      ]
+    },
+    {
+      "concept": "cloudberry",
+      "descriptor": "云莓",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    },
+    {
+      "concept": "cloudberry",
+      "descriptor": "cloudberry",
+      "expected_families": [
+        "fruit.berry"
+      ]
+    }
+  ],
+  "seller_intensity_cases": [
+    {
+      "descriptor": "中低酸度",
+      "dimension": "acidity"
+    },
+    {
+      "descriptor": "中等酸度",
+      "dimension": "acidity"
+    },
+    {
+      "descriptor": "中低酸度咖啡",
+      "dimension": "acidity"
+    },
+    {
+      "descriptor": "非常甜",
+      "dimension": "sweetness"
+    }
+  ],
+  "roaster_alias_groups": [
+    [
+      "Terraform Coffee Roasters",
+      "Terraform",
+      "启程拓殖",
+      "啟程拓殖"
+    ],
+    [
+      "Savage Coffees",
+      "Savage Coffee",
+      "Savage"
+    ],
+    [
+      "Budha's Coffee Roastery",
+      "Budha’s Coffee Roastery",
+      "Budhas Kafferosteri",
+      "Budha's",
+      "Budha’s",
+      "Budhas",
+      "Budha"
+    ],
+    [
+      "Small Arms Big Heart",
+      "有容乃大",
+      "有容乃大 Small Arms Big Heart",
+      "Small Arms Big Heart 有容乃大"
+    ],
+    [
+      "Prodigal Coffee",
+      "Prodigal",
+      "PRODIGAL COFFEE"
+    ]
+  ],
+  "origin_alias_groups": [
+    [
+      "Bolivia",
+      "玻利维亚",
+      "玻利維亞"
+    ],
+    [
+      "Brazil",
+      "巴西"
+    ],
+    [
+      "Burundi",
+      "布隆迪"
+    ],
+    [
+      "China",
+      "中国",
+      "中國"
+    ],
+    [
+      "Colombia",
+      "哥伦比亚",
+      "哥倫比亞",
+      "Columbia"
+    ],
+    [
+      "Costa Rica",
+      "哥斯达黎加",
+      "哥斯大黎加"
+    ],
+    [
+      "Ecuador",
+      "厄瓜多尔",
+      "厄瓜多爾"
+    ],
+    [
+      "El Salvador",
+      "萨尔瓦多",
+      "薩爾瓦多"
+    ],
+    [
+      "Ethiopia",
+      "埃塞俄比亚",
+      "埃塞俄比亞",
+      "衣索比亞",
+      "埃塞",
+      "Éthiopie",
+      "Ethiopie"
+    ],
+    [
+      "Guatemala",
+      "危地马拉",
+      "瓜地馬拉"
+    ],
+    [
+      "Honduras",
+      "洪都拉斯",
+      "宏都拉斯"
+    ],
+    [
+      "India",
+      "印度"
+    ],
+    [
+      "Indonesia",
+      "印度尼西亚",
+      "印度尼西亞",
+      "印尼"
+    ],
+    [
+      "Kenya",
+      "肯尼亚",
+      "肯尼亞",
+      "肯亞"
+    ],
+    [
+      "Mexico",
+      "墨西哥"
+    ],
+    [
+      "Nicaragua",
+      "尼加拉瓜"
+    ],
+    [
+      "Panama",
+      "巴拿马",
+      "巴拿馬"
+    ],
+    [
+      "Papua New Guinea",
+      "巴布亚新几内亚",
+      "巴布亞紐幾內亞"
+    ],
+    [
+      "Peru",
+      "秘鲁",
+      "秘魯"
+    ],
+    [
+      "Rwanda",
+      "卢旺达",
+      "盧旺達",
+      "盧安達"
+    ],
+    [
+      "Tanzania",
+      "坦桑尼亚",
+      "坦桑尼亞",
+      "坦尚尼亞"
+    ],
+    [
+      "Thailand",
+      "泰国",
+      "泰國"
+    ],
+    [
+      "Uganda",
+      "乌干达",
+      "烏干達"
+    ],
+    [
+      "United States",
+      "美国",
+      "美國",
+      "USA"
+    ],
+    [
+      "Vietnam",
+      "越南"
+    ],
+    [
+      "Yemen",
+      "也门",
+      "葉門"
+    ]
+  ],
   "score_cases": [
     {
       "candidate": {
@@ -37,23 +1480,26 @@
         "roaster": "Fixture Roaster A",
         "name": "Citrus Lot",
         "score_mode": "portable_profile",
-        "profile_fit_score": 68.9,
-        "profile_novelty_score": 10.0,
+        "profile_fit_score": 68.7,
+        "profile_novelty_score": 0.0,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 68.9,
-        "novelty_score": 10.0,
+        "fit_score": 68.7,
+        "novelty_score": 0.0,
         "components": {
-          "sensory_fit": 64.1,
-          "origin_fit": 65.0,
-          "process_fit": 60.2,
-          "base_fit": 63.9,
+          "sensory_fit": 64.3,
+          "origin_fit": 63.3,
+          "process_fit": 59.8,
+          "base_fit": 63.7,
           "quality_claim_bonus": 0.0,
           "top_tier_affinity_bonus": 5.0,
           "estate_signature_bonus": 0.0,
-          "roaster_affinity_bonus": 0.0
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
         },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
         "estate_signature": null,
         "descriptor_categories": [
           "fruit.citrus",
@@ -63,15 +1509,15 @@
         "family_breakdown": [
           {
             "category": "fruit.citrus",
-            "n": 30,
-            "weighted_rating": 1.945,
-            "score": 64.8
+            "n": 28,
+            "weighted_rating": 1.929,
+            "score": 64.1
           },
           {
             "category": "fruit.stone",
-            "n": 28,
-            "weighted_rating": 1.902,
-            "score": 63.4
+            "n": 26,
+            "weighted_rating": 1.942,
+            "score": 64.5
           }
         ],
         "top_tier_hits": [
@@ -81,16 +1527,17 @@
         "familiar_bridges": [
           {
             "category": "fruit.citrus",
-            "top_tier_count": 5,
-            "observations": 30
+            "top_tier_count": 3,
+            "observations": 28
           },
           {
             "category": "fruit.stone",
-            "top_tier_count": 5,
-            "observations": 28
+            "top_tier_count": 4,
+            "observations": 26
           }
         ],
         "novelty_dimensions": [],
+        "missing_inputs": [],
         "missing_signals": [
           "direct_history"
         ],
@@ -134,23 +1581,26 @@
         "roaster": "Fixture Roaster B",
         "name": "Berry Lot",
         "score_mode": "portable_profile",
-        "profile_fit_score": 67.1,
-        "profile_novelty_score": 10.0,
+        "profile_fit_score": 65.8,
+        "profile_novelty_score": 0.0,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 67.1,
-        "novelty_score": 10.0,
+        "fit_score": 65.8,
+        "novelty_score": 0.0,
         "components": {
-          "sensory_fit": 62.0,
-          "origin_fit": 57.3,
-          "process_fit": 69.9,
-          "base_fit": 62.1,
+          "sensory_fit": 62.7,
+          "origin_fit": 56.4,
+          "process_fit": 67.7,
+          "base_fit": 62.2,
           "quality_claim_bonus": 0.0,
-          "top_tier_affinity_bonus": 5.0,
+          "top_tier_affinity_bonus": 3.5,
           "estate_signature_bonus": 0.0,
-          "roaster_affinity_bonus": 0.0
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
         },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
         "estate_signature": null,
         "descriptor_categories": [
           "floral",
@@ -161,14 +1611,14 @@
           {
             "category": "floral",
             "n": 21,
-            "weighted_rating": 1.869,
-            "score": 62.3
+            "weighted_rating": 1.857,
+            "score": 62.2
           },
           {
             "category": "fruit.berry",
             "n": 19,
-            "weighted_rating": 1.852,
-            "score": 61.7
+            "weighted_rating": 1.895,
+            "score": 63.2
           }
         ],
         "top_tier_hits": [
@@ -183,6 +1633,7 @@
           }
         ],
         "novelty_dimensions": [],
+        "missing_inputs": [],
         "missing_signals": [
           "direct_history"
         ],
@@ -226,23 +1677,26 @@
         "roaster": "Fixture Roaster C",
         "name": "Tropical Lot",
         "score_mode": "portable_profile",
-        "profile_fit_score": 74.4,
+        "profile_fit_score": 68.3,
         "profile_novelty_score": 37.5,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 74.4,
+        "fit_score": 68.3,
         "novelty_score": 37.5,
         "components": {
-          "sensory_fit": 72.6,
-          "origin_fit": 66.7,
-          "process_fit": 50.0,
-          "base_fit": 69.4,
+          "sensory_fit": 64.4,
+          "origin_fit": 63.8,
+          "process_fit": 63.2,
+          "base_fit": 64.2,
           "quality_claim_bonus": 0.0,
-          "top_tier_affinity_bonus": 5.0,
+          "top_tier_affinity_bonus": 3.5,
           "estate_signature_bonus": 0.0,
-          "roaster_affinity_bonus": 0.0
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.6
         },
+        "roast_style": "expressive_ferment",
+        "rarity_highlights": [],
         "estate_signature": null,
         "descriptor_categories": [
           "fruit.tropical",
@@ -252,15 +1706,15 @@
         "family_breakdown": [
           {
             "category": "fruit.tropical",
-            "n": 19,
-            "weighted_rating": 2.004,
-            "score": 66.8
+            "n": 18,
+            "weighted_rating": 2.028,
+            "score": 66.7
           },
           {
             "category": "spice_herbal",
-            "n": 3,
-            "weighted_rating": 2.351,
-            "score": 78.4
+            "n": 6,
+            "weighted_rating": 1.833,
+            "score": 62.1
           }
         ],
         "top_tier_hits": [
@@ -270,14 +1724,14 @@
         "familiar_bridges": [
           {
             "category": "fruit.tropical",
-            "top_tier_count": 3,
-            "observations": 19
+            "top_tier_count": 4,
+            "observations": 18
           }
         ],
         "novelty_dimensions": [
-          "a process absent from this profile snapshot",
-          "flavor families with sparse snapshot coverage"
+          "a process absent from this profile snapshot"
         ],
+        "missing_inputs": [],
         "missing_signals": [
           "direct_history"
         ],
@@ -320,23 +1774,26 @@
         "roaster": "Fixture Roaster A",
         "name": "Cocoa",
         "score_mode": "portable_profile",
-        "profile_fit_score": 65.8,
-        "profile_novelty_score": 35.0,
+        "profile_fit_score": 63.9,
+        "profile_novelty_score": 20.0,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 65.8,
-        "novelty_score": 35.0,
+        "fit_score": 63.9,
+        "novelty_score": 20.0,
         "components": {
-          "sensory_fit": 66.7,
-          "origin_fit": 65.0,
-          "process_fit": 60.2,
-          "base_fit": 65.8,
+          "sensory_fit": 64.5,
+          "origin_fit": 63.3,
+          "process_fit": 59.8,
+          "base_fit": 63.9,
           "quality_claim_bonus": 0.0,
           "top_tier_affinity_bonus": 0.0,
           "estate_signature_bonus": 0.0,
-          "roaster_affinity_bonus": 0.0
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
         },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
         "estate_signature": null,
         "descriptor_categories": [
           "cocoa_nut"
@@ -347,7 +1804,7 @@
             "category": "cocoa_nut",
             "n": 3,
             "weighted_rating": 2.0,
-            "score": 66.7
+            "score": 64.5
           }
         ],
         "top_tier_hits": [],
@@ -355,6 +1812,7 @@
         "novelty_dimensions": [
           "flavor families with sparse snapshot coverage"
         ],
+        "missing_inputs": [],
         "missing_signals": [
           "direct_history"
         ],
@@ -396,23 +1854,26 @@
         "roaster": "Fixture Roaster A",
         "name": "Pome",
         "score_mode": "portable_profile",
-        "profile_fit_score": 58.6,
-        "profile_novelty_score": 10.0,
+        "profile_fit_score": 60.9,
+        "profile_novelty_score": 0.0,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 58.6,
-        "novelty_score": 10.0,
+        "fit_score": 60.9,
+        "novelty_score": 0.0,
         "components": {
-          "sensory_fit": 57.1,
-          "origin_fit": 65.0,
-          "process_fit": 60.2,
-          "base_fit": 58.6,
+          "sensory_fit": 60.6,
+          "origin_fit": 63.3,
+          "process_fit": 59.8,
+          "base_fit": 60.9,
           "quality_claim_bonus": 0.0,
           "top_tier_affinity_bonus": 0.0,
           "estate_signature_bonus": 0.0,
-          "roaster_affinity_bonus": 0.0
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
         },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
         "estate_signature": null,
         "descriptor_categories": [
           "fruit.pome"
@@ -421,14 +1882,15 @@
         "family_breakdown": [
           {
             "category": "fruit.pome",
-            "n": 7,
-            "weighted_rating": 1.713,
-            "score": 57.1
+            "n": 6,
+            "weighted_rating": 1.75,
+            "score": 60.6
           }
         ],
         "top_tier_hits": [],
         "familiar_bridges": [],
         "novelty_dimensions": [],
+        "missing_inputs": [],
         "missing_signals": [
           "direct_history"
         ],
@@ -471,23 +1933,26 @@
         "roaster": "Fixture Roaster A",
         "name": "Multi-origin blend",
         "score_mode": "portable_profile",
-        "profile_fit_score": 66.6,
-        "profile_novelty_score": 10.0,
+        "profile_fit_score": 68.7,
+        "profile_novelty_score": 0.0,
         "history_adjustment": null,
         "personalized_fit_score": null,
         "personalized_novelty_score": null,
-        "fit_score": 66.6,
-        "novelty_score": 10.0,
+        "fit_score": 68.7,
+        "novelty_score": 0.0,
         "components": {
-          "sensory_fit": 64.1,
-          "origin_fit": 50.0,
-          "process_fit": 60.2,
-          "base_fit": 61.6,
+          "sensory_fit": 64.3,
+          "origin_fit": 63.2,
+          "process_fit": 59.8,
+          "base_fit": 63.7,
           "quality_claim_bonus": 0.0,
           "top_tier_affinity_bonus": 5.0,
           "estate_signature_bonus": 0.0,
-          "roaster_affinity_bonus": 0.0
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
         },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
         "estate_signature": null,
         "descriptor_categories": [
           "fruit.citrus",
@@ -497,15 +1962,15 @@
         "family_breakdown": [
           {
             "category": "fruit.citrus",
-            "n": 30,
-            "weighted_rating": 1.945,
-            "score": 64.8
+            "n": 28,
+            "weighted_rating": 1.929,
+            "score": 64.1
           },
           {
             "category": "fruit.stone",
-            "n": 28,
-            "weighted_rating": 1.902,
-            "score": 63.4
+            "n": 26,
+            "weighted_rating": 1.942,
+            "score": 64.5
           }
         ],
         "top_tier_hits": [
@@ -515,16 +1980,17 @@
         "familiar_bridges": [
           {
             "category": "fruit.citrus",
-            "top_tier_count": 5,
-            "observations": 30
+            "top_tier_count": 3,
+            "observations": 28
           },
           {
             "category": "fruit.stone",
-            "top_tier_count": 5,
-            "observations": 28
+            "top_tier_count": 4,
+            "observations": 26
           }
         ],
         "novelty_dimensions": [],
+        "missing_inputs": [],
         "missing_signals": [
           "direct_history"
         ],
@@ -532,6 +1998,409 @@
         "family_labels": [
           "Citrus",
           "Stone fruit"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "id": "single-origin-missing-origin",
+        "roaster": "Fixture Roaster A",
+        "name": "Citrus Lot",
+        "origin": "",
+        "process": "Washed",
+        "descriptors": [
+          "orange",
+          "nectarine",
+          "clean"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "process": "extracted",
+          "flavor_notes": "extracted"
+        },
+        "unresolved_fields": [
+          "origin"
+        ]
+      },
+      "expected": {
+        "candidate_id": "single-origin-missing-origin",
+        "roaster": "Fixture Roaster A",
+        "name": "Citrus Lot",
+        "score_mode": "portable_profile",
+        "profile_fit_score": 59.2,
+        "profile_novelty_score": 0.0,
+        "history_adjustment": null,
+        "personalized_fit_score": null,
+        "personalized_novelty_score": null,
+        "fit_score": 59.2,
+        "novelty_score": 0.0,
+        "components": {
+          "sensory_fit": 64.3,
+          "origin_fit": 0.0,
+          "process_fit": 59.8,
+          "base_fit": 54.2,
+          "quality_claim_bonus": 0.0,
+          "top_tier_affinity_bonus": 5.0,
+          "estate_signature_bonus": 0.0,
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
+        },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
+        "estate_signature": null,
+        "descriptor_categories": [
+          "fruit.citrus",
+          "fruit.stone"
+        ],
+        "unmatched_descriptors": [],
+        "family_breakdown": [
+          {
+            "category": "fruit.citrus",
+            "n": 28,
+            "weighted_rating": 1.929,
+            "score": 64.1
+          },
+          {
+            "category": "fruit.stone",
+            "n": 26,
+            "weighted_rating": 1.942,
+            "score": 64.5
+          }
+        ],
+        "top_tier_hits": [
+          "fruit.citrus",
+          "fruit.stone"
+        ],
+        "familiar_bridges": [
+          {
+            "category": "fruit.citrus",
+            "top_tier_count": 3,
+            "observations": 28
+          },
+          {
+            "category": "fruit.stone",
+            "top_tier_count": 4,
+            "observations": 26
+          }
+        ],
+        "novelty_dimensions": [],
+        "missing_inputs": [
+          "origin"
+        ],
+        "missing_signals": [
+          "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Citrus, Stone fruit, which recur in your higher-rated coffees. Information incomplete: Origin is missing; its contribution to Fit and Novelty is 0. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Citrus",
+          "Stone fruit"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "id": "whitespace-origin",
+        "roaster": "Fixture Roaster A",
+        "name": "Citrus Lot",
+        "origin": "  \n",
+        "process": "Washed",
+        "descriptors": [
+          "orange",
+          "nectarine",
+          "clean"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "process": "extracted",
+          "flavor_notes": "extracted"
+        },
+        "unresolved_fields": [
+          "origin"
+        ]
+      },
+      "expected": {
+        "candidate_id": "whitespace-origin",
+        "roaster": "Fixture Roaster A",
+        "name": "Citrus Lot",
+        "score_mode": "portable_profile",
+        "profile_fit_score": 59.2,
+        "profile_novelty_score": 0.0,
+        "history_adjustment": null,
+        "personalized_fit_score": null,
+        "personalized_novelty_score": null,
+        "fit_score": 59.2,
+        "novelty_score": 0.0,
+        "components": {
+          "sensory_fit": 64.3,
+          "origin_fit": 0.0,
+          "process_fit": 59.8,
+          "base_fit": 54.2,
+          "quality_claim_bonus": 0.0,
+          "top_tier_affinity_bonus": 5.0,
+          "estate_signature_bonus": 0.0,
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
+        },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
+        "estate_signature": null,
+        "descriptor_categories": [
+          "fruit.citrus",
+          "fruit.stone"
+        ],
+        "unmatched_descriptors": [],
+        "family_breakdown": [
+          {
+            "category": "fruit.citrus",
+            "n": 28,
+            "weighted_rating": 1.929,
+            "score": 64.1
+          },
+          {
+            "category": "fruit.stone",
+            "n": 26,
+            "weighted_rating": 1.942,
+            "score": 64.5
+          }
+        ],
+        "top_tier_hits": [
+          "fruit.citrus",
+          "fruit.stone"
+        ],
+        "familiar_bridges": [
+          {
+            "category": "fruit.citrus",
+            "top_tier_count": 3,
+            "observations": 28
+          },
+          {
+            "category": "fruit.stone",
+            "top_tier_count": 4,
+            "observations": 26
+          }
+        ],
+        "novelty_dimensions": [],
+        "missing_inputs": [
+          "origin"
+        ],
+        "missing_signals": [
+          "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Citrus, Stone fruit, which recur in your higher-rated coffees. Information incomplete: Origin is missing; its contribution to Fit and Novelty is 0. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Citrus",
+          "Stone fruit"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "id": "user-confirmed-flavor-alias",
+        "roaster": "Fixture Roaster A",
+        "name": "Citrus Lot",
+        "origin": "Colombia",
+        "process": "Washed",
+        "descriptors": [
+          "pineapple",
+          "紫罗兰"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "roaster",
+          "name",
+          "origin",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "roaster": "userEntered",
+          "name": "userEntered",
+          "origin": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": [],
+        "confirmed_flavor_aliases": {
+          "紫罗兰": "floral"
+        }
+      },
+      "expected": {
+        "candidate_id": "user-confirmed-flavor-alias",
+        "roaster": "Fixture Roaster A",
+        "name": "Citrus Lot",
+        "score_mode": "portable_profile",
+        "profile_fit_score": 67.3,
+        "profile_novelty_score": 0.0,
+        "history_adjustment": null,
+        "personalized_fit_score": null,
+        "personalized_novelty_score": null,
+        "fit_score": 67.3,
+        "novelty_score": 0.0,
+        "components": {
+          "sensory_fit": 64.4,
+          "origin_fit": 63.3,
+          "process_fit": 59.8,
+          "base_fit": 63.8,
+          "quality_claim_bonus": 0.0,
+          "top_tier_affinity_bonus": 3.5,
+          "estate_signature_bonus": 0.0,
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
+        },
+        "roast_style": "light_filter",
+        "rarity_highlights": [],
+        "estate_signature": null,
+        "descriptor_categories": [
+          "floral",
+          "fruit.tropical"
+        ],
+        "unmatched_descriptors": [],
+        "family_breakdown": [
+          {
+            "category": "floral",
+            "n": 21,
+            "weighted_rating": 1.857,
+            "score": 62.2
+          },
+          {
+            "category": "fruit.tropical",
+            "n": 18,
+            "weighted_rating": 2.028,
+            "score": 66.7
+          }
+        ],
+        "top_tier_hits": [
+          "floral",
+          "fruit.tropical"
+        ],
+        "familiar_bridges": [
+          {
+            "category": "fruit.tropical",
+            "top_tier_count": 4,
+            "observations": 18
+          }
+        ],
+        "novelty_dimensions": [],
+        "missing_inputs": [],
+        "missing_signals": [
+          "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Tropical fruit, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Floral",
+          "Tropical fruit"
+        ]
+      }
+    },
+    {
+      "candidate": {
+        "id": "batian-classified-roast",
+        "roaster": "Heart Roasters",
+        "name": "Jacob Kibiri AB",
+        "origin": "Kenya",
+        "process": "Washed",
+        "descriptors": [
+          "cloudberry",
+          "xylo_flavor_token"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "roaster",
+          "name",
+          "origin",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "roaster": "userEntered",
+          "name": "userEntered",
+          "origin": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": [],
+        "variety": "Batian",
+        "classified_flavor_families": {
+          "xylo_flavor_token": [
+            "floral"
+          ]
+        }
+      },
+      "expected": {
+        "candidate_id": "batian-classified-roast",
+        "roaster": "Heart Roasters",
+        "name": "Jacob Kibiri AB",
+        "score_mode": "portable_profile",
+        "profile_fit_score": 66.2,
+        "profile_novelty_score": 28.5,
+        "history_adjustment": null,
+        "personalized_fit_score": null,
+        "personalized_novelty_score": null,
+        "fit_score": 66.2,
+        "novelty_score": 28.5,
+        "components": {
+          "sensory_fit": 62.7,
+          "origin_fit": 64.5,
+          "process_fit": 59.8,
+          "base_fit": 62.7,
+          "quality_claim_bonus": 0.0,
+          "top_tier_affinity_bonus": 3.5,
+          "estate_signature_bonus": 0.0,
+          "roaster_affinity_bonus": 0.0,
+          "roast_style_bonus": 0.0
+        },
+        "roast_style": "light_filter",
+        "rarity_highlights": [
+          "Rare cultivar: Batian"
+        ],
+        "estate_signature": null,
+        "descriptor_categories": [
+          "floral",
+          "fruit.berry"
+        ],
+        "unmatched_descriptors": [],
+        "family_breakdown": [
+          {
+            "category": "floral",
+            "n": 21,
+            "weighted_rating": 1.857,
+            "score": 62.2
+          },
+          {
+            "category": "fruit.berry",
+            "n": 19,
+            "weighted_rating": 1.895,
+            "score": 63.2
+          }
+        ],
+        "top_tier_hits": [
+          "floral",
+          "fruit.berry"
+        ],
+        "familiar_bridges": [
+          {
+            "category": "fruit.berry",
+            "top_tier_count": 3,
+            "observations": 19
+          }
+        ],
+        "novelty_dimensions": [],
+        "missing_inputs": [],
+        "missing_signals": [
+          "direct_history"
+        ],
+        "recommendation_reason": "Why this pick: its seller notes connect to Berries, which recur in your higher-rated coffees. Seller notes are claims, not guaranteed cup results.",
+        "family_labels": [
+          "Floral",
+          "Berries"
         ]
       }
     }
@@ -624,41 +2493,39 @@
         }
       ],
       "expected_ranking": [
-        "fixture-unknown-experimental",
         "fixture-colombia-washed",
+        "fixture-unknown-experimental",
         "fixture-ethiopia-natural"
       ],
-      "expected_best": "fixture-unknown-experimental",
-      "expected_frontier": "fixture-colombia-washed",
+      "expected_best": "fixture-colombia-washed",
+      "expected_frontier": "fixture-unknown-experimental",
       "expected_bands": [
         [
+          "fixture-colombia-washed",
           "fixture-unknown-experimental"
-        ],
-        [
-          "fixture-colombia-washed"
         ],
         [
           "fixture-ethiopia-natural"
         ]
       ],
       "expected_bridges": {
-        "fixture-unknown-experimental": [
-          {
-            "category": "fruit.tropical",
-            "top_tier_count": 3,
-            "observations": 19
-          }
-        ],
         "fixture-colombia-washed": [
           {
             "category": "fruit.citrus",
-            "top_tier_count": 5,
-            "observations": 30
+            "top_tier_count": 3,
+            "observations": 28
           },
           {
             "category": "fruit.stone",
-            "top_tier_count": 5,
-            "observations": 28
+            "top_tier_count": 4,
+            "observations": 26
+          }
+        ],
+        "fixture-unknown-experimental": [
+          {
+            "category": "fruit.tropical",
+            "top_tier_count": 4,
+            "observations": 18
           }
         ],
         "fixture-ethiopia-natural": [
@@ -893,6 +2760,64 @@
         "unresolved_fields": []
       },
       "expected_reason": "Add at least one seller flavor note recognized by the profile."
+    },
+    {
+      "candidate": {
+        "id": "missing-optional-name",
+        "roaster": "Fixture Roaster A",
+        "name": "",
+        "origin": "Colombia",
+        "process": "Washed",
+        "descriptors": [
+          "orange",
+          "nectarine",
+          "clean"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "origin",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "origin": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": [
+          "name"
+        ]
+      },
+      "expected_reason": null
+    },
+    {
+      "candidate": {
+        "id": "missing-optional-roaster",
+        "roaster": "",
+        "name": "Citrus Lot",
+        "origin": "Colombia",
+        "process": "Washed",
+        "descriptors": [
+          "orange",
+          "nectarine",
+          "clean"
+        ],
+        "is_confirmed": true,
+        "confirmed_fields": [
+          "origin",
+          "process",
+          "flavor_notes"
+        ],
+        "field_provenance": {
+          "origin": "userEntered",
+          "process": "userEntered",
+          "flavor_notes": "userEntered"
+        },
+        "unresolved_fields": [
+          "roaster"
+        ]
+      },
+      "expected_reason": null
     },
     {
       "candidate": {
@@ -1191,6 +3116,41 @@
         ],
         [
           "no-bridge"
+        ]
+      ]
+    },
+    {
+      "name": "frontier_is_null_when_novelty_spread_is_flat",
+      "rows": [
+        {
+          "candidate_id": "best",
+          "profile_fit_score": 82.0,
+          "profile_novelty_score": 15.0,
+          "familiar_bridges": [
+            {}
+          ]
+        },
+        {
+          "candidate_id": "flat-second",
+          "profile_fit_score": 78.0,
+          "profile_novelty_score": 15.04,
+          "familiar_bridges": [
+            {}
+          ]
+        }
+      ],
+      "expected_ranking": [
+        "best",
+        "flat-second"
+      ],
+      "expected_best": "best",
+      "expected_frontier": null,
+      "expected_bands": [
+        [
+          "best"
+        ],
+        [
+          "flat-second"
         ]
       ]
     }
